@@ -49,9 +49,9 @@
 .cell[aria-disabled="true"] { cursor: default; }
 .cell[aria-disabled="false"]:hover { background: #274256; border-color: var(--cyan); }
 .cell:focus-visible { z-index: 1; outline-offset: 1px; }
-.cell.winning { background: #214a42; border-color: var(--green); }
+.cell.winning { background: #1a322f; border-color: var(--green); }
 .cell.last, .cell.last:hover {
-  background: #664320;
+  background: #30251a;
   border-color: var(--focus);
   box-shadow: inset 0 0 0 2px var(--focus), 0 2px 0 #372711;
 }
@@ -96,8 +96,8 @@
 }
 .eval-toggle:hover { background: var(--panel2); }
 .eval-labels { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 9px; font-size: 12px; font-weight: 700; }
-.eval-label-x { color: var(--x); }
-.eval-label-o { color: var(--o); }
+.eval-label-x { color: var(--player-blue-text); }
+.eval-label-o { color: var(--player-red-text); }
 .eval-track { position: relative; height: 12px; margin-top: 5px; overflow: hidden; border-radius: 999px; background: var(--o); }
 .eval-track::after { content: ""; position: absolute; top: 0; left: 50%; bottom: 0; width: 1px; background: #fff9; }
 .eval-x { height: 100%; width: 50%; background: var(--x); transition: width .22s ease; }
@@ -126,8 +126,8 @@
 .history-move:hover { border-color: #7895a5; background: #274256; }
 .history-move[aria-current="step"] { border-color: var(--cyan); background: #284859; font-weight: 700; }
 .move-number { color: var(--muted); }
-.move-mark-x { color: var(--x); font-weight: 700; }
-.move-mark-o { color: var(--o); font-weight: 700; }
+.move-mark-x { color: var(--player-blue-text); font-weight: 700; }
+.move-mark-o { color: var(--player-red-text); font-weight: 700; }
 #history-empty { color: var(--muted); font-size: 13px; margin-top: 12px; }
 
 .settings-surface { max-width: 920px; }

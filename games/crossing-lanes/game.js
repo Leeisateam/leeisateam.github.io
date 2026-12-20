@@ -409,7 +409,9 @@
     const middle = (top + bottom) / 2;
     const maxMove = moves.length;
     const x = move => left + (right - left) * move / Math.max(1, maxMove);
-    const colors = ["#aab8ff", "#ffc58f", "#cad5e9"];
+    const palette = getComputedStyle(chart);
+    const colors = ["--alice", "--bob"].map(name => palette.getPropertyValue(name).trim());
+    colors.push("#cad5e9");
     function segment(x1, y1, x2, y2, color) {
       ctx.strokeStyle = color;
       ctx.beginPath();
@@ -421,7 +423,12 @@
     ctx.font = "13px system-ui, sans-serif";
     ctx.textBaseline = "middle";
     ctx.textAlign = "right";
-    for (const [label, y, color] of [["Alice", top, colors[0]], ["Unclear", middle, colors[2]], ["Bob", bottom, colors[1]]]) {
+    const labels = [
+      ["Alice", top, palette.getPropertyValue("--player-blue-text").trim()],
+      ["Unclear", middle, colors[2]],
+      ["Bob", bottom, palette.getPropertyValue("--player-red-text").trim()]
+    ];
+    for (const [label, y, color] of labels) {
       ctx.fillStyle = color;
       ctx.fillText(label, left - 8, y);
       segment(left, y, right, y, "#465472");

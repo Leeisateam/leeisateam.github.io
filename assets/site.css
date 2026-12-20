@@ -1,7 +1,7 @@
-/* Ice Melt's palette, typography, and background, shared by every page. */
+/* Shared typography, page background, and game palettes. */
 :root {
   color-scheme: dark;
-  --bg: #101f2c;
+  --bg: #000000;
   --panel: #162b3d;
   --panel2: #1b3347;
   --line: #304d60;
@@ -15,8 +15,12 @@
   --board: #0b1f30;
   --focus: #ffce92;
   --round: 16px;
-  --x: var(--cyan);
-  --o: var(--amber);
+  --player-blue: #0183FF;
+  --player-red: #F01A17;
+  --player-blue-text: color-mix(in srgb, var(--player-blue), white 60%);
+  --player-red-text: color-mix(in srgb, var(--player-red), white 60%);
+  --x: var(--player-blue);
+  --o: var(--player-red);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -24,10 +28,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 16% 0%, #244359 0%, transparent 43%),
-    radial-gradient(ellipse at 98% 82%, #16384b 0%, transparent 40%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-size: 15px;
 }
@@ -38,7 +39,7 @@ button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 .shell { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
-.topbar { background: #102230; border-bottom: 1px solid var(--line); }
+.topbar { background: var(--bg); border-bottom: 1px solid var(--line); }
 .topbar .shell {
   min-height: 68px;
   display: flex;
@@ -230,8 +231,8 @@ main.shell { padding-block: 38px 60px; }
   grid-template-rows: repeat(5, 1fr);
   place-items: center;
   border: 1px solid #536a87;
-  border-top: 2px solid #aab8ff;
-  border-right: 2px solid #ffc58f;
+  border-top: 2px solid var(--player-blue);
+  border-right: 2px solid var(--player-red);
   border-radius: 6px;
   background:
     linear-gradient(90deg, #7486a44a 1px, transparent 1px) 0 0 / 20% 20%,
@@ -245,13 +246,13 @@ main.shell { padding-block: 38px 60px; }
   width: 16px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #aab8ff;
-  color: #192445;
+  background: var(--player-blue);
+  color: var(--bg);
   font-size: 12px;
   font-weight: 800;
   line-height: 1;
 }
-.lanes-token.bob { border-radius: 3px; background: #ffc58f; color: #462f29; }
+.lanes-token.bob { border-radius: 3px; background: var(--player-red); }
 .lanes-token:nth-child(1) { grid-area: 5 / 2; }
 .lanes-token:nth-child(2) { grid-area: 4 / 3; }
 .lanes-token:nth-child(3) { grid-area: 5 / 4; }
