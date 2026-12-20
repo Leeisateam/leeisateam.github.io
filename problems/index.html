@@ -6,6 +6,8 @@
   <meta name="color-scheme" content="dark">
   <title>Problems | Play &amp; Proof</title>
   <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="problems.css">
+  <script src="problemset.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -24,7 +26,76 @@
 
   <main class="shell">
     <div class="hero"><h1>Problems</h1></div>
-    <div class="surface"><p>No problems have been posted yet.</p></div>
+
+    <form class="problem-filters" id="problem-filters" aria-label="Filter problems" hidden>
+      <div class="problem-filter-controls">
+        <input class="problem-search" id="problem-search" type="search" aria-label="Search problems"
+          placeholder="Search titles or tags" autocomplete="off">
+
+        <details class="problem-tag-picker" id="problem-tag-picker">
+          <summary class="button"><span id="problem-tag-label">Tags</span></summary>
+          <div class="problem-tag-popup">
+            <p>Match all selected tags</p>
+            <div id="problem-tag-options"></div>
+          </div>
+        </details>
+
+        <button class="button" type="reset">Reset filters</button>
+      </div>
+
+      <fieldset class="difficulty-filter">
+        <legend class="problem-sr-only">Difficulty</legend>
+        <div class="difficulty-heading" aria-hidden="true">
+          <span>Difficulty</span>
+          <span id="difficulty-values">800 – 4000+</span>
+        </div>
+        <div class="difficulty-slider" id="difficulty-slider">
+          <div class="difficulty-rail" id="difficulty-rail" aria-hidden="true"></div>
+          <input id="difficulty-min" type="range" min="800" max="4000" step="100" value="800"
+            aria-label="Minimum difficulty" aria-valuetext="800 and below">
+          <input id="difficulty-max" type="range" min="800" max="4000" step="100" value="4000"
+            aria-label="Maximum difficulty" aria-valuetext="4000 and above">
+        </div>
+        <div class="difficulty-ticks" aria-hidden="true">
+          <span>800</span><span>1600</span><span>2400</span><span>3200</span><span>4000+</span>
+        </div>
+      </fieldset>
+    </form>
+
+    <p class="problem-count" id="problem-count" role="status" hidden></p>
+    <div class="problem-table-wrap">
+      <table class="problem-table" aria-label="Problemset">
+        <thead>
+          <tr>
+            <th scope="col" aria-sort="ascending">
+              <button type="button" data-sort="title" disabled>Problem<span class="sort-arrow" aria-hidden="true"></span></button>
+            </th>
+            <th scope="col">Tags</th>
+            <th scope="col" class="difficulty-column">
+              <button type="button" data-sort="difficulty" disabled>Difficulty<span class="sort-arrow" aria-hidden="true"></span></button>
+            </th>
+            <th scope="col" class="favourite-column">
+              <button type="button" data-sort="favourite" disabled>
+                <span class="favourite-column-label">Favourite</span><span class="favourite-column-icon" aria-hidden="true">♡</span><span class="sort-arrow" aria-hidden="true"></span>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="problem-rows">
+          <tr data-problem-id="1">
+            <th scope="row"><a href="1/">Ice Melt</a></th>
+            <td>
+              <ul class="problem-tags" aria-label="Tags">
+                <li>Game Theory</li><li>Graph Theory</li><li>Minimax</li>
+              </ul>
+            </td>
+            <td class="difficulty-column">3600</td>
+            <td class="favourite-column"><button class="problem-favourite" type="button" aria-pressed="false" hidden><span aria-hidden="true">♡</span></button></td>
+          </tr>
+          <tr id="problem-empty" hidden><td colspan="4">No problems match these filters.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </main>
 </body>
 </html>
