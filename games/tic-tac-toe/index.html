@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Tic-tac-toe | Play &amp; Proof</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="game.css">
+  <script src="engine.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell">
+      <a class="wordmark" href="../../index.html">
+        <span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        Play &amp; Proof
+      </a>
+      <nav class="tabs" aria-label="Site sections">
+        <a class="tab" href="../../index.html" aria-current="true">Games</a>
+        <a class="tab" href="../../problems/index.html">Problems</a>
+        <a class="tab" href="../../about/index.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="game-view">
+      <div class="hero">
+        <div>
+          <h1 id="game-heading" tabindex="-1">Tic-tac-toe</h1>
+          <p id="game-objective">Get 5 in a row horizontally, vertically or diagonally.</p>
+        </div>
+        <button class="button" id="open-options" type="button"><span class="options-icon" aria-hidden="true">⚙</span> Options</button>
+      </div>
+
+      <div class="game-layout">
+        <div class="status" id="status" data-state="x" role="status" aria-live="polite" aria-atomic="true">
+          <p class="status-kicker">Game status</p>
+          <h2 id="turn-title">Your turn</h2>
+          <p id="turn-detail">Choose an empty square to place X.</p>
+        </div>
+        <div class="play-area">
+          <div class="board-panel">
+            <div class="board" id="board" role="group" aria-label="Tic-tac-toe board"></div>
+          </div>
+          <section class="history-panel" aria-labelledby="history-heading">
+            <div class="history-header">
+              <h2 id="history-heading">Move history</h2>
+              <span id="history-count">Move 0 of 0</span>
+            </div>
+            <div class="history-controls">
+              <button class="button" id="undo" type="button">Undo</button>
+              <button class="button" id="history-start" type="button">Start</button>
+              <button class="button" id="history-prev" type="button" aria-label="Previous move">← Previous</button>
+              <button class="button" id="history-next" type="button" aria-label="Next move">Next →</button>
+              <button class="button" id="history-live" type="button">Live</button>
+            </div>
+            <p id="history-empty">Moves will appear here as you play.</p>
+            <ol id="history-list" class="history-list" aria-label="Moves (row, column)"></ol>
+          </section>
+        </div>
+        <section class="match" aria-labelledby="match-heading">
+          <h2 id="match-heading">Match</h2>
+          <ul class="players">
+            <li id="player-x"><span class="mark x" aria-hidden="true"></span><span class="player-role">X</span><span id="x-name">You</span><span class="player-turn" id="x-turn"></span></li>
+            <li id="player-o"><span class="mark o" aria-hidden="true"></span><span class="player-role">O</span><span id="o-name">Bot</span><span class="player-turn" id="o-turn"></span></li>
+          </ul>
+          <section class="evaluation" aria-labelledby="eval-heading">
+            <div class="eval-header">
+              <h3 id="eval-heading" class="eval-heading" style="margin:0">Position evaluation</h3>
+              <button id="toggle-eval" class="eval-toggle" type="button" aria-controls="eval-content" aria-expanded="true">Hide</button>
+            </div>
+            <div id="eval-content">
+              <div class="eval-labels" aria-hidden="true"><span class="eval-label-x">X</span><span class="eval-label-o">O</span></div>
+              <div class="eval-track" aria-hidden="true"><div id="eval-x" class="eval-x"></div></div>
+              <p id="eval-verdict">Draw with perfect play</p>
+              <p id="eval-detail">Exact minimax evaluation</p>
+            </div>
+          </section>
+          <dl class="facts">
+            <div><dt>Mode</dt><dd id="match-mode">1 player</dd></div>
+            <div><dt>Board</dt><dd id="match-board">9 × 9</dd></div>
+            <div><dt>To win</dt><dd id="match-win">5 in a row</dd></div>
+            <div id="match-bot-row"><dt>Bot difficulty</dt><dd id="match-bot">10 / 10</dd></div>
+          </dl>
+          <div class="actions">
+            <button class="button" id="restart" type="button">Restart</button>
+            <button class="button" id="pause" type="button" hidden>Pause</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="options-view" hidden>
+      <div class="hero">
+        <div>
+          <h1 id="options-heading" tabindex="-1">Game options</h1>
+          <p>Set the rules for a new match.</p>
+        </div>
+      </div>
+      <div class="surface settings-surface">
+        <div class="settings-grid">
+          <div class="field">
+            <span id="width-label">Board width</span>
+            <div id="board-width" class="choices dimension-choices" role="group" aria-labelledby="width-label"></div>
+          </div>
+          <div class="field">
+            <span id="height-label">Board height</span>
+            <div id="board-height" class="choices dimension-choices" role="group" aria-labelledby="height-label"></div>
+          </div>
+          <div class="field">
+            <span id="target-label">Pieces in a row to win</span>
+            <div id="win-length" class="choices target-choices" role="group" aria-labelledby="target-label" aria-describedby="target-help"></div>
+            <small id="target-help">The winning streak must fit on the board.</small>
+          </div>
+          <div class="field">
+            <span id="mode-label">Players</span>
+            <div id="player-mode" class="choices mode-choices" role="group" aria-labelledby="mode-label"></div>
+          </div>
+          <div class="field side-field">
+            <span id="side-label">Play as</span>
+            <div id="player-side" class="choices side-choices" role="group" aria-labelledby="side-label" aria-describedby="side-help"></div>
+            <small id="side-help">Player 1 (X) always moves first.</small>
+          </div>
+          <div class="field difficulty-field">
+            <span id="difficulty-label">Bot difficulty</span>
+            <div id="bot-level" class="choices difficulty-choices" role="group" aria-labelledby="difficulty-label" aria-describedby="difficulty-help"></div>
+            <small id="difficulty-help">Level 1 moves randomly. Level 10 searches the deepest.</small>
+          </div>
+          <div class="field setup-field">
+            <span id="setup-label">Starting position</span>
+            <div id="setup-mode" class="choices setup-choices" role="group" aria-labelledby="setup-label"></div>
+            <div id="position-editor" class="editor" hidden>
+              <div class="editor-board-wrap">
+                <div class="board" id="editor-board" role="group" aria-label="Starting position editor"></div>
+              </div>
+              <div class="editor-actions">
+                <span id="brush-label">Place or erase pieces</span>
+                <div id="editor-brush" class="choices brush-choices" role="group" aria-labelledby="brush-label"></div>
+                <span id="next-label">Side to move</span>
+                <div id="opening-turn" class="choices next-choices" role="group" aria-labelledby="next-label"></div>
+                <button class="button" type="button" id="clear-editor">Clear board</button>
+                <small>Choose X, O or Erase, then click a square. You may set up an arbitrary position.</small>
+              </div>
+            </div>
+            <p id="setup-warning" class="setup-warning" aria-live="polite" hidden></p>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="button" id="cancel-options" type="button">Back to game</button>
+          <button class="button primary" id="start-game" type="button">Start game</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

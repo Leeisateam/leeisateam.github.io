@@ -1,1 +1,86 @@
-<h1>Leeisateam's website</h1>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Play Tic-tac-toe, Ice Melt, and Crossing Lanes against the computer or a friend.">
+  <title>Games | Play &amp; Proof</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell">
+      <a class="wordmark" href="index.html">
+        <span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        Play &amp; Proof
+      </a>
+      <nav class="tabs" aria-label="Site sections">
+        <a class="tab" href="index.html" aria-current="page">Games</a>
+        <a class="tab" href="problems/index.html">Problems</a>
+        <a class="tab" href="about/index.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="hero"><h1>Games</h1></div>
+    <div class="game-catalog">
+      <a class="game-card" href="games/tic-tac-toe/index.html" aria-labelledby="tic-title" aria-describedby="tic-description">
+        <span class="game-card-art tic-art" aria-hidden="true">
+          <span class="tic-preview">
+            <span class="preview-cell"><span class="mark x"></span></span>
+            <span class="preview-cell"><span class="mark o"></span></span>
+            <span class="preview-cell"></span>
+            <span class="preview-cell"></span>
+            <span class="preview-cell"><span class="mark x"></span></span>
+            <span class="preview-cell"><span class="mark o"></span></span>
+            <span class="preview-cell"></span>
+            <span class="preview-cell"></span>
+            <span class="preview-cell"><span class="mark x"></span></span>
+          </span>
+        </span>
+        <span class="game-card-info">
+          <span class="game-card-title" id="tic-title">Tic-tac-toe</span>
+          <span class="game-card-description" id="tic-description">Get five in a row, or set your own board size and winning streak.</span>
+          <span class="game-card-action">Play</span>
+        </span>
+      </a>
+
+      <a class="game-card" href="games/ice-melt/index.html" aria-labelledby="ice-title" aria-describedby="ice-description">
+        <span class="game-card-art ice-art" aria-hidden="true">
+          <span class="ice-preview">
+            <span class="ice-gap"></span>
+            <span class="ice-gap"></span>
+            <span class="ice-gap"></span>
+            <img src="games/ice-melt/favicon.png" alt="" width="54" height="54">
+          </span>
+        </span>
+        <span class="game-card-info">
+          <span class="game-card-title" id="ice-title">Ice Melt</span>
+          <span class="game-card-description" id="ice-description">Outlast Amber as Rockhopper, or melt the ice to cut off Rockhopper’s escape.</span>
+          <span class="game-card-action">Play</span>
+        </span>
+      </a>
+
+      <a class="game-card" href="games/crossing-lanes/index.html" aria-labelledby="lanes-title" aria-describedby="lanes-description">
+        <span class="game-card-art lanes-art" aria-hidden="true">
+          <span class="lanes-preview">
+            <span class="lanes-token">↑</span>
+            <span class="lanes-token">↑</span>
+            <span class="lanes-token">↑</span>
+            <span class="lanes-token bob">→</span>
+            <span class="lanes-token bob">→</span>
+            <span class="lanes-token bob">→</span>
+          </span>
+        </span>
+        <span class="game-card-info">
+          <span class="game-card-title" id="lanes-title">Crossing Lanes</span>
+          <span class="game-card-description" id="lanes-description">Move through intersecting lanes and leave your opponent with no legal move.</span>
+          <span class="game-card-action">Play</span>
+        </span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
