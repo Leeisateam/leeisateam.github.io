@@ -3,14 +3,18 @@
 
   const engine = window.CrossingEngine;
   const scriptURL = document.currentScript.src;
-  const players = ["Alice", "Bob"];
+  const players = ["Blue", "Red"];
   const strengths = { casual: "Casual", standard: "Standard", expert: "Expert" };
   const MIN_SIZE = 3;
   // Opening winners from the puzzle's verified sizes. Size 9 is open.
   const openingWinner = { 3: 1, 4: 0, 5: 1, 6: 0, 7: 1, 8: 0 };
   const defaultSettings = { n: 5, mode: "solo", sideChoice: "auto", human: 1, strength: "standard" };
   const storageKey = "crossing-lanes:match:v1";
-  const recordsKey = "crossing-lanes:expert-records:v1";
+  const recordsKey = "crossing-lanes:expert-records:v2";
+  const legacyRecordsKey = "crossing-lanes:expert-records:v1";
+  const speeds = { fast: 140, normal: 650, slow: 1400 };
+  const strengthFor = side => config.mode === "ai" ? (side === 0 ? config.aiBlue : config.aiRed) : config.strength;
+  const cleanStrength = value => Object.prototype.hasOwnProperty.call(strengths, value) ? value : "standard";
   const get = id => document.getElementById(id);
   const board = get("board");
   const turnBar = get("turn-bar");
@@ -27,6 +31,9 @@
   const settingsForm = get("game-settings");
   const rulesDialog = get("rules");
   const chart = get("evaluation-chart");
+  const editorDialog = get("editor");
+  const editorBoard = get("editor-board");
+  const reviewPanel = get("review-panel");
   const expertRecords = readRecords();
 
   let config;
@@ -43,16 +50,27 @@
   let botTimer = 0;
   let currentHint = null;
   let boardFeedback = "";
+  let customStart = false;
+  let aiPaused = false;
+  let editorPosition = null;
+  let editorSelected = null;
+  let reviewChecked = new Set();
+  let ponderCache = new Map();
+  let workerUnavailable = false;
+  let movingPiece = null;
 
   const view = () => positions[cursor];
   const live = () => cursor === moves.length;
-  const modalOpen = () => !settingsPanel.hidden || rulesDialog.open;
-  const botTurn = () => live() && config.mode === "solo" && view().turn !== config.human;
-  const canPlay = () => live() && !botTurn() && !modalOpen();
+  const modalOpen = () => !settingsPanel.hidden || rulesDialog.open || editorDialog.open;
+  const botTurn = () => live() && (config.mode === "ai" || (config.mode === "solo" && view().turn !== config.human));
+  const canPlay = () => live() && config.mode !== "ai" && !botTurn() && !modalOpen();
+  const gameFinished = () => !engine.legalMoves(positions.at(-1)).length;
+  const positionKey = p => [p.n, p.turn, ...p.blue, ...p.red].join(",");
+  const ponderKey = p => strengthFor(p.turn) + ":" + positionKey(p);
   const fileMode = location.protocol === "file:";
   const coordinate = ([x, y]) => String.fromCharCode(97 + x) + (y + 1);
   const moveText = move => coordinate(move.from) + "–" + coordinate(move.to);
-  const sideClass = side => side === 0 ? "alice" : "bob";
+  const sideClass = side => side === 0 ? "blue" : "red";
   const countText = (count, singular) => `${count} ${singular}${count === 1 ? "" : "s"}`;
 
   function validSettings(raw, preserveLegacySide = false) {
@@ -64,22 +82,35 @@
     }
     return {
       n,
-      mode: raw?.mode === "local" ? "local" : "solo",
+      mode: ["local", "ai"].includes(raw?.mode) ? raw.mode : "solo",
       sideChoice,
       human: sideChoice === "auto" ? openingWinner[n] ?? 0 : Number(sideChoice),
-      strength: Object.prototype.hasOwnProperty.call(strengths, raw?.strength) ? raw.strength : defaultSettings.strength
+      strength: cleanStrength(raw?.strength),
+      aiBlue: cleanStrength(raw?.aiBlue),
+      aiRed: cleanStrength(raw?.aiRed),
+      speed: Object.prototype.hasOwnProperty.call(speeds, raw?.speed) ? raw.speed : "normal"
     };
   }
 
   function readRecords() {
     try {
-      const saved = JSON.parse(localStorage.getItem(recordsKey) || "{}");
-      return Object.fromEntries(Object.entries(saved).filter(([key, entry]) => {
-        if (!/^[3-9]:[01]$/.test(key)) return false;
+      const saved = JSON.parse(localStorage.getItem(recordsKey) || "{}") || {};
+      const legacy = JSON.parse(localStorage.getItem(legacyRecordsKey) || "{}") || {};
+      const records = {};
+      for (const key of new Set([...Object.keys(saved), ...Object.keys(legacy)])) {
+        if (!/^[3-9]:[01]$/.test(key)) continue;
         const n = Number(key[0]);
-        return Number.isInteger(entry?.moves) && entry.moves > 0 && entry.moves <= 2 * (n - 1) ** 2
-          && typeof entry.won === "boolean";
-      }));
+        const valid = count => Number.isInteger(count) && count > 0 && count <= 2 * (n - 1) ** 2;
+        const old = legacy[key];
+        const entry = saved[key];
+        const wins = [entry?.win, old?.won === true ? old.moves : null].filter(valid);
+        const losses = [entry?.loss, old?.won === false ? old.moves : null].filter(valid);
+        if (wins.length || losses.length) records[key] = {
+          win: wins.length ? Math.min(...wins) : null,
+          loss: losses.length ? Math.max(...losses) : null
+        };
+      }
+      return records;
     } catch {
       return {};
     }
@@ -90,7 +121,7 @@
     for (const [key, record] of Object.entries(expertRecords).sort(([a], [b]) => a.localeCompare(b))) {
       const [n, side] = key.split(":").map(Number);
       const row = document.createElement("tr");
-      for (const value of [`${n} × ${n}`, players[side], record.moves, record.won ? "Win" : "Loss"]) {
+      for (const value of [`${n} × ${n}`, players[side], record.win ?? "—", record.loss ?? "—"]) {
         const cell = document.createElement("td");
         cell.textContent = value;
         row.append(cell);
@@ -104,12 +135,14 @@
   }
 
   function recordExpertFinish(position) {
-    if (config.mode !== "solo" || config.strength !== "expert" || engine.legalMoves(position).length) return;
+    if (customStart || config.mode !== "solo" || config.strength !== "expert" ||
+        !moves.length || engine.legalMoves(position).length) return;
     const key = `${config.n}:${config.human}`;
-    const value = { moves: moves.length, won: position.turn !== config.human };
-    const best = expertRecords[key];
-    if (best && (best.moves > value.moves || (best.moves === value.moves && (best.won || !value.won)))) return;
-    expertRecords[key] = value;
+    const record = expertRecords[key] ?? { win: null, loss: null };
+    const won = position.turn !== config.human;
+    if (won) record.win = record.win === null ? moves.length : Math.min(record.win, moves.length);
+    else record.loss = record.loss === null ? moves.length : Math.max(record.loss, moves.length);
+    expertRecords[key] = record;
     try {
       localStorage.setItem(recordsKey, JSON.stringify(expertRecords));
     } catch {
@@ -120,7 +153,7 @@
 
   function persist() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ settings: config, lanes: moves.map(move => move.lane) }));
+      localStorage.setItem(storageKey, JSON.stringify({ settings: config, start: customStart ? positions[0] : undefined, lanes: moves.map(move => move.lane) }));
     } catch {
       // The whole match remains playable with storage disabled.
     }
@@ -130,16 +163,23 @@
     try {
       const raw = JSON.parse(localStorage.getItem(storageKey) || "null");
       const settings = validSettings(raw?.settings, Boolean(raw?.lanes?.length));
-      const game = raw?.settings?.n === settings.n ? engine.loadHistory(settings.n, raw.lanes) : null;
-      return { settings, game };
+      const game = raw?.settings?.n === settings.n ? engine.loadHistory(settings.n, raw.lanes, raw.start) : null;
+      return { settings, game, custom: Boolean(game && raw.start) };
     } catch {
       return { settings: { ...defaultSettings }, game: null };
     }
   }
 
-  function loadMatch(settings, history) {
+  function loadMatch(settings, history, custom = false, paused = false) {
     cancelWork();
-    config = settings;
+    cancelAnimation();
+    config = validSettings(settings);
+    customStart = custom;
+    aiPaused = paused;
+    workerUnavailable = false;
+    ponderCache = new Map();
+    reviewChecked = new Set();
+    reviewPanel.open = false;
     const game = history ?? engine.loadHistory(config.n, []);
     positions = game.positions;
     moves = game.moves;
@@ -227,10 +267,11 @@
     cueCells = [];
     const occupied = Array(n * n).fill(null);
     for (let lane = 1; lane < n; lane += 1) {
-      occupied[cellIndex(lane, position.alice[lane])] = { side: 0, lane, distance: position.alice[lane] };
-      occupied[cellIndex(position.bob[lane], lane)] = { side: 1, lane, distance: position.bob[lane] };
+      occupied[cellIndex(lane, position.blue[lane])] = { side: 0, lane, distance: position.blue[lane] };
+      occupied[cellIndex(position.red[lane], lane)] = { side: 1, lane, distance: position.red[lane] };
     }
 
+    const movable = [0, 1].map(side => new Set(side === position.turn ? legal : engine.legalMoves(position, side)));
     const starts = new Map();
     const destinations = new Map();
     if (canPlay()) {
@@ -269,9 +310,10 @@
       button.setAttribute("aria-disabled", cell.lane ? "false" : "true");
       button.tabIndex = i === keyboardIndex ? 0 : -1;
       piece.hidden = !occupant;
-      if (occupant) piece.className = `piece ${sideClass(occupant.side)}${finished ? " finished" : ""}`;
+      const blocked = occupant && !movable[occupant.side].has(occupant.lane);
+      if (occupant) piece.className = `piece ${sideClass(occupant.side)}${finished ? " finished" : ""}${blocked ? " immovable" : ""}`;
       const label = [coordinate([x, y])];
-      if (occupant) label.push(`${players[occupant.side]} piece${finished ? " at its edge" : ""}`);
+      if (occupant) label.push(`${players[occupant.side]} piece${finished ? " at its edge" : blocked ? ", blocked" : ""}`);
       if (!occupant && !target) label.push("empty");
       if (origin) label.push("can move");
       if (target) label.push(`destination for ${players[position.turn]}`);
@@ -293,11 +335,18 @@
       title = cursor === 0 ? "Starting position" : `Reviewing move ${cursor}`;
       description = won ? `${players[side]} won here.` : `${players[position.turn]} to move. Select Live to return.`;
     } else if (won) {
-      title = `${players[side]} wins`;
-      description = `${players[position.turn]} is out of legal moves after ${countText(moves.length, "move")}.`;
+      const moveCount = countText(moves.length, "move");
+      if (config.mode === "solo") {
+        const humanWon = side === config.human;
+        title = humanWon ? "Victory!" : "Defeat!";
+        description = `You ${humanWon ? "won" : "lost"} after ${moveCount}.`;
+      } else {
+        title = `${players[side]} wins`;
+        description = `${players[position.turn]} is out of legal moves after ${moveCount}.`;
+      }
     } else if (botTurn()) {
-      title = `${players[side]} is thinking…`;
-      description = `The bot plays ${players[side]}.`;
+      title = config.mode === "ai" ? (aiPaused ? "Paused" : `${players[side]} bot is thinking…`) : "Bot is thinking…";
+      description = config.mode === "ai" ? `${players[side]} to move · ${strengths[strengthFor(side)]}` : `The bot plays ${players[side]}.`;
     } else {
       title = config.mode === "solo" ? `Your turn as ${players[side]}` : `${players[side]} to move`;
       const direction = side === 0 ? "up" : "right";
@@ -305,13 +354,20 @@
     }
     setText(turnTitle, title);
     setText(turnDescription, description);
-    setText(get("match-mode"), config.mode === "local" ? "Two players" : `Solo · ${strengths[config.strength]}`);
+    setText(get("match-mode"), (config.mode === "local" ? "Two players" : config.mode === "ai" ? "AI vs AI" : `Solo · ${strengths[config.strength]}`) + (customStart ? " · Custom" : ""));
+    get("rematch").hidden = !won || !live();
+    get("new-game").classList.toggle("primary", !won || !live());
+    get("ai-controls").hidden = config.mode !== "ai" || won || !live() || !settingsPanel.hidden;
+    setText(get("ai-pause"), aiPaused ? "Resume" : "Pause");
+    get("ai-pause").setAttribute("aria-pressed", String(aiPaused));
+    get("ai-speed").value = config.speed;
+    hintButton.hidden = config.mode === "ai";
 
-    for (const [i, name] of ["alice", "bob"].entries()) {
+    for (const [i, name] of ["blue", "red"].entries()) {
       const count = i === position.turn ? legal.length : engine.legalMoves(position, i).length;
       const team = get(name + "-player");
       team.classList.toggle("active", !won && i === position.turn);
-      const role = config.mode === "local" ? (i === 0 ? "Moves up" : "Moves right") : (i === config.human ? "You" : "Bot");
+      const role = config.mode === "local" ? (i === 0 ? "Moves up" : "Moves right") : config.mode === "ai" ? strengths[strengthFor(i)] + " bot" : (i === config.human ? "You" : "Bot");
       setText(get(name + "-role"), role);
       setText(get(name + "-mobility"), countText(count, "legal move"));
     }
@@ -337,6 +393,8 @@
 
   function renderHistory() {
     setText(get("move-count"), countText(moves.length, "move"));
+    setText(get("history-first-side"), players[positions[0].turn]);
+    setText(get("history-second-side"), players[1 - positions[0].turn]);
     get("history-empty").hidden = moves.length > 0;
     get("history-table").hidden = moves.length === 0;
     get("first").disabled = cursor === 0;
@@ -410,7 +468,7 @@
     const maxMove = moves.length;
     const x = move => left + (right - left) * move / Math.max(1, maxMove);
     const palette = getComputedStyle(chart);
-    const colors = ["--alice", "--bob"].map(name => palette.getPropertyValue(name).trim());
+    const colors = ["--player-blue", "--player-red"].map(name => palette.getPropertyValue(name).trim());
     colors.push("#cad5e9");
     function segment(x1, y1, x2, y2, color) {
       ctx.strokeStyle = color;
@@ -424,9 +482,9 @@
     ctx.textBaseline = "middle";
     ctx.textAlign = "right";
     const labels = [
-      ["Alice", top, palette.getPropertyValue("--player-blue-text").trim()],
+      ["Blue", top, palette.getPropertyValue("--player-blue-text").trim()],
       ["Unclear", middle, colors[2]],
-      ["Bob", bottom, palette.getPropertyValue("--player-red-text").trim()]
+      ["Red", bottom, palette.getPropertyValue("--player-red-text").trim()]
     ];
     for (const [label, y, color] of labels) {
       ctx.fillStyle = color;
@@ -451,8 +509,8 @@
         continue;
       }
       count += 1;
-      const aliceScore = position.turn === 0 ? result.score : -result.score;
-      const side = !result.exact && Math.abs(aliceScore) < 10 ? 2 : Number(aliceScore < 0);
+      const blueScore = position.turn === 0 ? result.score : -result.score;
+      const side = !result.exact && Math.abs(blueScore) < 10 ? 2 : Number(blueScore < 0);
       const point = { x: x(move), y: [top, bottom, middle][side], exact: result.exact };
       if (previous) {
         ctx.setLineDash(previous.exact && point.exact ? [] : [3, 4]);
@@ -491,20 +549,78 @@
       setText(detail, botTurn() ? "The bot is searching this position." : "");
       return;
     }
-    const aliceScore = current.turn === 0 ? result.score : -result.score;
+    const blueScore = current.turn === 0 ? result.score : -result.score;
     if (result.exact) {
-      const winner = aliceScore > 0 ? players[0] : players[1];
+      const winner = blueScore > 0 ? players[0] : players[1];
       setText(verdict, result.plies === 0 ? `${winner} wins` : `${winner} can force a win`);
       setText(detail, result.plies === 0 ? "Game over" : `Exact · ${countText(result.plies, "move")} with best play`);
-      get("eval-alice").style.width = aliceScore > 0 ? "100%" : "0%";
+      get("eval-blue").style.width = blueScore > 0 ? "100%" : "0%";
     } else {
-      const advantage = Math.abs(aliceScore) < 10 ? "No clear edge" : `${aliceScore > 0 ? "Alice" : "Bob"} has the edge`;
+      const advantage = Math.abs(blueScore) < 10 ? "No clear edge" : `${blueScore > 0 ? "Blue" : "Red"} has the edge`;
       setText(verdict, advantage);
       const description = result.depth ? `Estimate · ${countText(result.depth, "move")} of lookahead` : "Estimate · static position";
       setText(detail, description);
-      get("eval-alice").style.width = `${50 + 43 * Math.tanh(aliceScore / 110)}%`;
+      get("eval-blue").style.width = `${50 + 43 * Math.tanh(blueScore / 110)}%`;
     }
     track.hidden = false;
+  }
+
+  function rememberEvaluation(position, result, quick = false) {
+    const previous = evaluationCache.get(position);
+    if (!previous || (!previous.exact && (result.exact || result.depth >= previous.depth))) {
+      evaluationCache.set(position, { ...result, quick: quick && !result.exact });
+    } else if (previous.quick && !quick) {
+      evaluationCache.set(position, { ...previous, quick: false });
+    }
+  }
+
+  // A winning move advantage is measured from the player who made the move.
+  // After that move, the opponent is the side to move.
+  function reviewSwing(before, after) {
+    if (!before || !after) return null;
+    const winBefore = before.score > (before.exact ? 0 : 10);
+    const lossAfter = after.score > (after.exact ? 0 : 10);
+    if (!winBefore || !lossAfter) return null;
+    return before.exact && after.exact ? "Proven missed win" : "Estimated swing";
+  }
+
+  function renderReview() {
+    const finished = gameFinished();
+    reviewPanel.hidden = !finished;
+    if (!finished || !reviewPanel.open) return;
+    const checked = positions.filter(p => reviewChecked.has(p) || evaluationCache.get(p)?.exact).length;
+    const rows = document.createDocumentFragment();
+    let proven = 0;
+    let estimated = 0;
+    for (let i = 0; i < moves.length; i += 1) {
+      const before = evaluationCache.get(positions[i]);
+      const after = evaluationCache.get(positions[i + 1]);
+      const swing = reviewSwing(before, after);
+      if (!swing) continue;
+      if (swing === "Proven missed win") proven += 1;
+      else estimated += 1;
+      const li = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "review-button";
+      button.dataset.review = String(i);
+      const title = document.createElement("strong");
+      title.textContent = `Move ${i + 1} · ${players[moves[i].side]} · ${moveText(moves[i])}`;
+      const detail = document.createElement("span");
+      const alternative = before.lane && before.lane !== moves[i].lane
+        ? ` · Try ${moveText(engine.moveDetails(positions[i], before.lane))}` : "";
+      detail.textContent = swing + alternative;
+      button.append(title, detail);
+      li.append(button);
+      rows.append(li);
+    }
+    const summary = checked < positions.length
+      ? `Analysed ${checked} of ${positions.length} positions.`
+      : proven || estimated
+        ? `${countText(proven, "proven missed win")} · ${countText(estimated, "estimated swing")}.`
+        : "No winning-to-losing swings found within the search budget.";
+    setText(get("review-progress"), summary + (estimated ? " Estimates are not proofs." : ""));
+    get("review-list").replaceChildren(rows);
   }
 
   function update() {
@@ -517,7 +633,37 @@
     renderStatus(current, legal);
     renderHistory();
     renderAnalysis();
+    renderReview();
     schedule();
+  }
+
+  function cancelAnimation() {
+    if (!movingPiece) return;
+    movingPiece.wrapper.classList.remove("moving");
+    movingPiece.animation.cancel();
+    movingPiece = null;
+  }
+
+  function animateMove(move, origin) {
+    const destination = cells[cellIndex(...move.to)];
+    if (!origin || typeof destination.piece.animate !== "function" ||
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = destination.piece.getBoundingClientRect();
+    if (!rect.width) return;
+    const dx = origin.left + origin.width / 2 - rect.left - rect.width / 2;
+    const dy = origin.top + origin.height / 2 - rect.top - rect.height / 2;
+    const wrapper = destination.button.parentElement;
+    wrapper.classList.add("moving");
+    const animation = destination.piece.animate([
+      { transform: `translate(${dx}px, ${dy}px)` },
+      { transform: "translate(0, 0)" }
+    ], { duration: 120, easing: "ease-out" });
+    movingPiece = { wrapper, animation };
+    animation.onfinish = animation.oncancel = () => {
+      if (movingPiece?.animation !== animation) return;
+      wrapper.classList.remove("moving");
+      movingPiece = null;
+    };
   }
 
   function play(lane, focusDestination = false) {
@@ -526,7 +672,9 @@
     const child = engine.advance(current, lane);
     if (!child) return;
     cancelWork();
+    cancelAnimation();
     const move = engine.moveDetails(current, lane);
+    const origin = cells[cellIndex(...move.from)]?.piece.getBoundingClientRect();
     moves = [...moves, move];
     positions.push(child);
     cursor = moves.length;
@@ -534,14 +682,17 @@
     boardFeedback = "";
     if (focusDestination) keyboardIndex = cellIndex(...move.to);
     recordExpertFinish(child);
+    if (!engine.legalMoves(child).length) reviewPanel.open = true;
     persist();
     update();
+    animateMove(move, origin);
     if (focusDestination) cells[keyboardIndex].button.focus({ preventScroll: true });
   }
 
   function seek(index) {
     if (!Number.isInteger(index) || index < 0 || index > moves.length || cursor === index) return;
     cancelWork();
+    cancelAnimation();
     cursor = index;
     currentHint = null;
     boardFeedback = "";
@@ -549,7 +700,7 @@
   }
 
   function undoCount() {
-    if (config.mode === "local") return Number(moves.length > 0);
+    if (config.mode !== "solo") return Number(moves.length > 0);
     for (let i = moves.length - 1; i >= 0; i -= 1) {
       if (moves[i].side === config.human) return moves.length - i;
     }
@@ -560,8 +711,13 @@
     const count = undoCount();
     if (!live() || !count) return;
     cancelWork();
+    cancelAnimation();
+    if (config.mode === "ai") aiPaused = true;
     moves = moves.slice(0, -count);
-    for (const position of positions.slice(-count)) evaluationCache.delete(position);
+    for (const position of positions.slice(-count)) {
+      evaluationCache.delete(position);
+      reviewChecked.delete(position);
+    }
     positions = positions.slice(0, -count);
     cursor = moves.length;
     currentHint = null;
@@ -594,45 +750,66 @@
     }
   }
 
-  function searchOptions(kind) {
-    const exactBudget = view().n === engine.EXACT_SIZE ? 1900 : 1250;
-    if (kind === "history") return { solve: view().n <= 5, depth: 12, budget: 90 };
-    if (kind !== "bot") return { solve: true, budget: exactBudget };
-    if (config.strength === "casual") return { depth: 2, variety: 54, budget: 90 };
-    if (config.strength === "standard") return { depth: 9, budget: 350 };
+  function searchOptions(kind, current) {
+    const exactBudget = current.n === engine.EXACT_SIZE ? 1900 : 1250;
+    if (kind === "history") return { solve: current.n <= 5, depth: 12, budget: 90 };
+    if (kind === "review") return { solve: true, depth: 14, budget: current.n <= 5 ? 200 : current.n === 6 ? 500 : 300 };
+    if (kind !== "bot" && kind !== "ponder") return { solve: true, budget: exactBudget };
+    const strength = strengthFor(current.turn);
+    if (strength === "casual") return { depth: 2, variety: 54, budget: 90 };
+    if (strength === "standard") return { depth: 9, budget: 350 };
     return { solve: true, budget: exactBudget };
   }
 
   function startSearch(kind, current = view()) {
-    const options = searchOptions(kind);
+    const options = searchOptions(kind, current);
     cancelWork();
-    const job = { kind, position: current, worker: null, url: null, timer: 0, fallbackTimer: 0 };
+    const job = { kind, position: current, root: view(), worker: null, url: null, timer: 0, fallbackTimer: 0 };
     activeSearch = job;
     function finish(result) {
       if (activeSearch !== job) return;
       release(job);
       activeSearch = null;
-      if (modalOpen() || (kind === "history" ? !positions.includes(current) : current !== view())) return;
+      if (modalOpen()) return;
+      if (kind === "ponder") {
+        if (!live() || botTurn() || job.root !== view()) return;
+      } else if (kind === "history" || kind === "review") {
+        if (!positions.includes(current)) return;
+      } else if (current !== view()) return;
       const movesHere = engine.legalMoves(current);
-      if (movesHere.length && !movesHere.includes(result.lane)) {
-        result = { lane: movesHere[0], score: 0, exact: false, plies: null, depth: 0 };
+      if (!Number.isFinite(result.score) || (movesHere.length && !movesHere.includes(result.lane))) {
+        result = { lane: movesHere[0] ?? null, score: 0, exact: false, plies: null, depth: 0 };
       }
       if (kind === "bot") {
-        if (result.exact) evaluationCache.set(current, result);
-        if (botTurn() && result.lane) play(result.lane);
-      } else if (kind === "history") {
-        evaluationCache.set(current, { ...result, quick: !result.exact });
-        renderChart();
+        if (result.exact) rememberEvaluation(current, result);
+        if (botTurn() && !(config.mode === "ai" && aiPaused) && result.lane) play(result.lane);
+      } else if (kind === "ponder") {
+        if (ponderCache.size >= 128) ponderCache.delete(ponderCache.keys().next().value);
+        ponderCache.set(ponderKey(current), result);
+        schedule();
+      } else if (kind === "history" || kind === "review") {
+        rememberEvaluation(current, result, true);
+        if (kind === "review") reviewChecked.add(current);
+        renderAnalysis();
+        renderReview();
         schedule();
       } else {
-        evaluationCache.set(current, result);
-        if (kind === "hint") currentHint = { position: current, result };
+        rememberEvaluation(current, result);
+        if (kind === "hint") currentHint = { position: current, result: evaluationCache.get(current) };
         update();
       }
     }
+
     function fallback() {
       if (activeSearch !== job) return;
       release(job);
+      if (kind === "ponder") {
+        // Never run speculative work on the main thread.
+        workerUnavailable = true;
+        activeSearch = null;
+        schedule();
+        return;
+      }
       job.fallbackTimer = window.setTimeout(() => {
         if (activeSearch !== job) return;
         try {
@@ -665,22 +842,62 @@
     }
   }
 
+  function nextPonderPosition(current) {
+    if (workerUnavailable || document.hidden || !live() || config.mode !== "solo" ||
+        current.turn !== config.human || config.strength === "casual") return null;
+    const lanes = engine.legalMoves(current);
+    const preferred = evaluationCache.get(current)?.lane;
+    if (lanes.includes(preferred)) {
+      lanes.splice(lanes.indexOf(preferred), 1);
+      lanes.unshift(preferred);
+    }
+    for (const lane of lanes) {
+      const child = engine.advance(current, lane);
+      if (engine.legalMoves(child).length && !ponderCache.has(ponderKey(child))) return child;
+    }
+    return null;
+  }
+
   function schedule() {
-    if (modalOpen() || activeSearch || botTimer) return;
+    if (modalOpen() || activeSearch || botTimer || document.hidden) return;
     const current = view();
     const hasMove = engine.legalMoves(current).length > 0;
-    if (hasMove && botTurn()) {
+    if (hasMove && botTurn() && !(config.mode === "ai" && aiPaused)) {
+      const delay = config.mode === "ai" ? speeds[config.speed] : 210;
       botTimer = window.setTimeout(() => {
         botTimer = 0;
-        if (!modalOpen() && botTurn()) startSearch("bot");
-      }, 210);
+        if (modalOpen() || document.hidden || !botTurn() || (config.mode === "ai" && aiPaused)) return;
+        const actual = view();
+        const cached = config.mode === "solo" ? ponderCache.get(ponderKey(actual)) : null;
+        if (cached?.lane && engine.legalMoves(actual).includes(cached.lane)) {
+          if (cached.exact) rememberEvaluation(actual, cached);
+          play(cached.lane);
+        } else {
+          startSearch("bot");
+        }
+      }, delay);
       return;
     }
-    if (!analysisPanel.open) return;
     const result = evaluationCache.get(current);
-    if (hasMove && (!result || result.quick)) {
+    if (analysisPanel.open && hasMove && (!result || result.quick)) {
       startSearch("analysis");
-    } else {
+      return;
+    }
+    if (reviewPanel.open && gameFinished()) {
+      const missing = positions.find(p => !reviewChecked.has(p) && !evaluationCache.get(p)?.exact);
+      if (missing) {
+        startSearch("review", missing);
+        return;
+      }
+    }
+    // During a solo match, search each possible bot reply in the background.
+    // Actual moves, hints, and visible analysis always pre-empt speculation.
+    const child = nextPonderPosition(current);
+    if (child) {
+      startSearch("ponder", child);
+      return;
+    }
+    if (analysisPanel.open) {
       const missing = positions.find(position => !evaluationCache.has(position));
       if (missing) startSearch("history", missing);
     }
@@ -771,6 +988,114 @@
     cells[cellIndex(x, y)].button.focus({ preventScroll: true });
   });
 
+  function renderEditor(focus = null) {
+    const { n, blue, red, turn } = editorPosition;
+    editorBoard.style.setProperty("--editor-n", n);
+    get("editor-turn").value = String(turn);
+    const occupied = new Map();
+    const key = (x, y) => y * n + x;
+    for (let lane = 1; lane < n; lane += 1) {
+      occupied.set(key(lane, blue[lane]), { side: 0, lane, distance: blue[lane] });
+      occupied.set(key(red[lane], lane), { side: 1, lane, distance: red[lane] });
+    }
+    const fragment = document.createDocumentFragment();
+    let focusButton;
+    for (let y = n - 1; y >= 0; y -= 1) {
+      for (let x = 0; x < n; x += 1) {
+        const occupant = occupied.get(key(x, y));
+        const selected = occupant && editorSelected?.side === occupant.side && editorSelected?.lane === occupant.lane;
+        const target = editorSelected && !occupant && (editorSelected.side === 0 ? x : y) === editorSelected.lane;
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = ["cell", "editor-cell", (x + y) % 2 ? "alt" : "",
+          y === n - 1 ? "top-edge" : "", x === n - 1 ? "right-edge" : "",
+          x === 0 && y === 0 ? "corner" : "", selected ? "editor-selected" : "",
+          target ? "editor-target" : ""].filter(Boolean).join(" ");
+        cell.dataset.x = x;
+        cell.dataset.y = y;
+        cell.setAttribute("aria-label", coordinate([x, y]) + (occupant ? `, ${players[occupant.side]} piece` : ", empty") + (target ? ", valid destination" : ""));
+        if (occupant) {
+          cell.setAttribute("aria-pressed", String(Boolean(selected)));
+          cell.append(makePiece(`piece ${sideClass(occupant.side)}${occupant.distance === n - 1 ? " finished" : ""}`));
+        }
+        if (focus && x === focus[0] && y === focus[1]) focusButton = cell;
+        fragment.append(cell);
+      }
+    }
+    editorBoard.replaceChildren(fragment);
+    focusButton?.focus({ preventScroll: true });
+  }
+
+  function editorPick(x, y) {
+    const { n, blue, red } = editorPosition;
+    if (x < 0 || x >= n || y < 0 || y >= n) return;
+    const feedback = get("editor-feedback");
+    const side = x > 0 && blue[x] === y ? 0 : y > 0 && red[y] === x ? 1 : null;
+    if (side !== null) {
+      editorSelected = { side, lane: side === 0 ? x : y };
+      setText(feedback, `Select an empty square in ${players[side]}’s ${side === 0 ? "column" : "row"}.`);
+    } else if (editorSelected && (editorSelected.side === 0 ? x : y) === editorSelected.lane) {
+      const next = { ...editorPosition, blue: blue.slice(), red: red.slice() };
+      (editorSelected.side === 0 ? next.blue : next.red)[editorSelected.lane] = editorSelected.side === 0 ? y : x;
+      if (!engine.validPosition(next)) return;
+      editorPosition = next;
+      editorSelected = null;
+      setText(feedback, "Piece moved. Select another piece or start from this position.");
+    } else {
+      setText(feedback, editorSelected ? "Choose an empty square in the selected piece’s lane." : "Select a piece first.");
+    }
+    renderEditor([x, y]);
+  }
+
+  function openEditor() {
+    cancelWork();
+    cancelAnimation();
+    const current = view();
+    editorPosition = { ...current, blue: current.blue.slice(), red: current.red.slice() };
+    editorSelected = null;
+    setText(get("editor-feedback"), "Select a piece to move it.");
+    renderEditor();
+    editorDialog.showModal();
+  }
+
+  function applyEditor(analyse) {
+    const history = engine.loadHistory(editorPosition.n, [], editorPosition);
+    if (!history) return;
+    const settings = { ...config, mode: analyse ? "local" : config.mode };
+    editorDialog.close();
+    boardFeedback = "";
+    if (analyse) analysisPanel.open = true;
+    loadMatch(settings, history, true);
+  }
+
+  get("open-editor").addEventListener("click", openEditor);
+  get("editor-close").addEventListener("click", () => editorDialog.close());
+  editorDialog.addEventListener("close", update);
+  editorBoard.addEventListener("click", event => {
+    const button = event.target.closest(".editor-cell");
+    if (button) editorPick(Number(button.dataset.x), Number(button.dataset.y));
+  });
+  editorBoard.addEventListener("keydown", event => {
+    const delta = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[event.key];
+    const button = event.target.closest(".editor-cell");
+    if (!delta || !button) return;
+    event.preventDefault();
+    const x = Number(button.dataset.x) + delta[0];
+    const y = Number(button.dataset.y) + delta[1];
+    editorBoard.querySelector(`[data-x="${x}"][data-y="${y}"]`)?.focus();
+  });
+  get("editor-turn").addEventListener("change", event => {
+    editorPosition = { ...editorPosition, turn: Number(event.target.value) };
+  });
+  get("editor-reset").addEventListener("click", () => {
+    editorPosition = engine.initial(editorPosition.n);
+    editorSelected = null;
+    setText(get("editor-feedback"), "Position reset. Select a piece to edit it.");
+    renderEditor();
+  });
+  get("editor-play").addEventListener("click", () => applyEditor(false));
+  get("editor-analyse").addEventListener("click", () => applyEditor(true));
+
   const field = name => settingsForm.elements.namedItem(name);
   function renderSetup() {
     const data = new FormData(settingsForm);
@@ -779,9 +1104,10 @@
     get("side-help").hidden = !solo;
     get("strength-setting").hidden = !solo;
     get("strength-help").hidden = !solo;
+    get("ai-setup").hidden = data.get("mode") !== "ai";
     const recommended = openingWinner[Number(data.get("size"))];
     setText(get("side-help"), recommended === undefined
-      ? "Auto selects Alice. The perfect-play winner is unknown at this size."
+      ? "Auto selects Blue. The perfect-play winner is unknown at this size."
       : `Auto selects ${players[recommended]}, who can force a win from the start.`);
     const helps = {
       casual: "Looks a couple of moves ahead and allows some variety.",
@@ -795,7 +1121,10 @@
     settingsPanel.hidden = !open;
     get("board-well").hidden = open;
     get("board-actions").hidden = open;
-    if (open) hintNote.hidden = true;
+    if (open) {
+      hintNote.hidden = true;
+      get("ai-controls").hidden = true;
+    }
   }
 
   get("new-game").addEventListener("click", () => {
@@ -804,6 +1133,9 @@
     field("size").value = String(config.n);
     field("side").value = config.sideChoice;
     field("strength").value = config.strength;
+    field("aiBlue").value = config.aiBlue;
+    field("aiRed").value = config.aiRed;
+    field("speed").value = config.speed;
     renderSetup();
     showSetup(true);
     field("size").focus();
@@ -833,11 +1165,30 @@
     const data = new FormData(settingsForm);
     const settings = validSettings({
       n: data.get("size"), mode: data.get("mode"),
-      sideChoice: data.get("side"), strength: data.get("strength")
+      sideChoice: data.get("side"), strength: data.get("strength"),
+      aiBlue: data.get("aiBlue"), aiRed: data.get("aiRed"), speed: data.get("speed")
     });
     showSetup(false);
     loadMatch(settings, null);
     get("new-game").focus({ preventScroll: true });
+  });
+  get("rematch").addEventListener("click", () => {
+    const history = engine.loadHistory(config.n, [], positions[0]);
+    loadMatch(config, history, customStart);
+    get("new-game").focus({ preventScroll: true });
+  });
+  get("ai-pause").addEventListener("click", () => {
+    if (config.mode !== "ai" || !live() || gameFinished()) return;
+    cancelWork();
+    aiPaused = !aiPaused;
+    update();
+  });
+  get("ai-speed").addEventListener("change", event => {
+    if (!Object.prototype.hasOwnProperty.call(speeds, event.target.value)) return;
+    config = { ...config, speed: event.target.value };
+    persist();
+    if (botTimer) cancelWork();
+    schedule();
   });
   get("undo").addEventListener("click", undo);
   hintButton.addEventListener("click", askHint);
@@ -850,13 +1201,36 @@
     if (button) seek(Number(button.dataset.ply));
   });
   analysisPanel.addEventListener("toggle", () => {
-    if (!analysisPanel.open && ["analysis", "history"].includes(activeSearch?.kind)) cancelWork();
+    if ((!analysisPanel.open && ["analysis", "history"].includes(activeSearch?.kind)) ||
+        (analysisPanel.open && activeSearch?.kind === "ponder")) cancelWork();
     renderAnalysis();
     schedule();
+  });
+  reviewPanel.addEventListener("toggle", () => {
+    if (!reviewPanel.open && activeSearch?.kind === "review") cancelWork();
+    renderReview();
+    schedule();
+  });
+  get("review-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-review]");
+    if (!button) return;
+    const index = Number(button.dataset.review);
+    if (!Number.isInteger(index) || index < 0 || index >= moves.length) return;
+    seek(index);
+    const result = evaluationCache.get(view());
+    if (result?.lane) {
+      currentHint = { position: view(), result };
+      update();
+    }
+    get("board-well").scrollIntoView({ block: "nearest", behavior: "auto" });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && (botTimer || ["bot", "ponder", "history", "review"].includes(activeSearch?.kind))) cancelWork();
+    else if (!document.hidden) schedule();
   });
 
   if (typeof ResizeObserver === "function") new ResizeObserver(renderChart).observe(chart);
   const startingMatch = readSaved();
   renderRecords();
-  loadMatch(startingMatch.settings, startingMatch.game);
+  loadMatch(startingMatch.settings, startingMatch.game, startingMatch.custom, startingMatch.settings.mode === "ai");
 })();

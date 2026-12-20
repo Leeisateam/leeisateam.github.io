@@ -9,7 +9,7 @@
   const TIME_UP = Symbol("search deadline");
 
   function initial(n) {
-    return { n, alice: Array(n).fill(0), bob: Array(n).fill(0), turn: 0 };
+    return { n, blue: Array(n).fill(0), red: Array(n).fill(0), turn: 0 };
   }
 
   function available(mine, other, last, lane) {
@@ -18,8 +18,8 @@
   }
 
   function legalMoves(position, side = position.turn) {
-    const mine = side === 0 ? position.alice : position.bob;
-    const other = side === 0 ? position.bob : position.alice;
+    const mine = side === 0 ? position.blue : position.red;
+    const other = side === 0 ? position.red : position.blue;
     const last = position.n - 1;
     const moves = [];
     for (let lane = 1; lane <= last; lane += 1) {
@@ -30,7 +30,7 @@
 
   function moveDetails(position, lane) {
     const side = position.turn;
-    const distance = (side === 0 ? position.alice : position.bob)[lane];
+    const distance = (side === 0 ? position.blue : position.red)[lane];
     return {
       side,
       lane,
@@ -40,23 +40,42 @@
   }
 
   function advance(position, lane) {
-    const { n, alice, bob, turn } = position;
-    const mine = turn === 0 ? alice : bob;
-    const other = turn === 0 ? bob : alice;
+    const { n, blue, red, turn } = position;
+    const mine = turn === 0 ? blue : red;
+    const other = turn === 0 ? red : blue;
     if (!Number.isInteger(lane) || lane < 1 || lane >= n || !available(mine, other, n - 1, lane)) {
       return null;
     }
     const advanced = mine.slice();
     advanced[lane] += 1;
     return turn === 0
-      ? { n, alice: advanced, bob, turn: 1 }
-      : { n, alice, bob: advanced, turn: 0 };
+      ? { n, blue: advanced, red, turn: 1 }
+      : { n, blue, red: advanced, turn: 0 };
   }
 
-  function loadHistory(n, lanes) {
+  function validPosition(position) {
+    const n = position?.n;
+    if (!Number.isInteger(n) || n < 2 || n > MAX_SIZE ||
+        (position.turn !== 0 && position.turn !== 1)) return false;
+    for (const vector of [position.blue, position.red]) {
+      if (!Array.isArray(vector) || vector.length !== n || vector[0] !== 0) return false;
+      for (const distance of vector) {
+        if (!Number.isInteger(distance) || distance < 0 || distance >= n) return false;
+      }
+    }
+    for (let x = 1; x < n; x += 1) {
+      const y = position.blue[x];
+      if (y > 0 && position.red[y] === x) return false;
+    }
+    return true;
+  }
+
+  function loadHistory(n, lanes, start) {
     if (!Number.isInteger(n) || n < 2 || n > MAX_SIZE ||
         !Array.isArray(lanes) || lanes.length > 2 * (n - 1) ** 2) return null;
-    const positions = [initial(n)];
+    if (start === undefined) start = initial(n);
+    if (!validPosition(start) || start.n !== n) return null;
+    const positions = [{ n, turn: start.turn, blue: start.blue.slice(), red: start.red.slice() }];
     const moves = [];
     for (const lane of lanes) {
       const current = positions.at(-1);
@@ -132,8 +151,8 @@
   function pick(position, options = {}) {
     const size = position.n;
     const last = size - 1;
-    const mine = (position.turn === 0 ? position.alice : position.bob).slice();
-    const other = (position.turn === 0 ? position.bob : position.alice).slice();
+    const mine = (position.turn === 0 ? position.blue : position.red).slice();
+    const other = (position.turn === 0 ? position.red : position.blue).slice();
     const preferred = orderedMoves(mine, other, last, 0);
     if (!preferred.length) {
       return { lane: null, score: -MATE, exact: true, plies: 0, depth: 0, nodes: 0 };
@@ -173,16 +192,21 @@
         totals[vector] = total;
         ranks[vector] = counts[total]++;
       }
-      // Alternate turns keep each side's total equal to the other's or
-      // leave the mover one step behind. Store only those layer pairs.
-      const equalOffset = new Uint32Array(limit + 1);
-      const behindOffset = new Uint32Array(limit + 1);
+      // With a custom position, the difference in totals need not start at
+      // zero. If the mover is d steps behind, the next mover is 1-d behind.
+      // Only these two layer differences are reachable during this search.
+      const difference = totals[rootOther] - totals[rootMine];
+      const offsets = new Map();
       let entries = 0;
-      for (let total = 0; total <= limit; total += 1) {
-        equalOffset[total] = entries;
-        entries += counts[total] ** 2;
-        behindOffset[total] = entries;
-        if (total < limit) entries += counts[total] * counts[total + 1];
+      for (const delta of [difference, 1 - difference]) {
+        const layer = new Uint32Array(limit + 1);
+        offsets.set(delta, layer);
+        for (let total = 0; total <= limit; total += 1) {
+          const otherTotal = total + delta;
+          if (otherTotal < 0 || otherTotal > limit) continue;
+          layer[total] = entries;
+          entries += counts[total] * counts[otherTotal];
+        }
       }
       const cache = new Int8Array(entries);
       const exactMate = 127;
@@ -193,7 +217,7 @@
         visit();
         const ft = totals[fc];
         const st = totals[sc];
-        const offset = ft === st ? equalOffset[ft] : behindOffset[ft];
+        const offset = offsets.get(st - ft)[ft];
         const key = offset + ranks[fc] * counts[st] + ranks[sc];
         const cached = cache[key];
         if (cached) return cached;
@@ -224,8 +248,8 @@
         }
       } catch (error) {
         if (error !== TIME_UP) throw error;
-        mine.splice(0, size, ...(position.turn === 0 ? position.alice : position.bob));
-        other.splice(0, size, ...(position.turn === 0 ? position.bob : position.alice));
+        mine.splice(0, size, ...(position.turn === 0 ? position.blue : position.red));
+        other.splice(0, size, ...(position.turn === 0 ? position.red : position.blue));
       }
       checkDeadline = deadline;
     }
@@ -311,7 +335,7 @@
   }
 
   root.CrossingEngine = {
-    initial, legalMoves, moveDetails, advance, loadHistory, pick,
+    initial, legalMoves, moveDetails, advance, validPosition, loadHistory, pick,
     MAX_SIZE, EXACT_SIZE,
     workerSource: () => `(${installCrossingLanes.toString()})(globalThis);`
   };

@@ -252,7 +252,7 @@ main.shell { padding-block: 38px 60px; }
   font-weight: 800;
   line-height: 1;
 }
-.lanes-token.bob { border-radius: 3px; background: var(--player-red); }
+.lanes-token.red { border-radius: 3px; background: var(--player-red); }
 .lanes-token:nth-child(1) { grid-area: 5 / 2; }
 .lanes-token:nth-child(2) { grid-area: 4 / 3; }
 .lanes-token:nth-child(3) { grid-area: 5 / 4; }

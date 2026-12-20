@@ -38,9 +38,9 @@
     <div class="game-layout">
       <section class="card play-card" aria-label="Play Crossing Lanes">
         <div class="turn-bar" id="turn-bar" data-side="0">
-          <span class="turn-token alice" id="turn-token" aria-hidden="true"><i class="arrow"></i></span>
+          <span class="turn-token blue" id="turn-token" aria-hidden="true"><i class="arrow"></i></span>
           <div class="turn-copy" role="status" aria-live="polite" aria-atomic="true">
-            <h2 id="turn-title">Alice is thinking…</h2>
+            <h2 id="turn-title">Loading…</h2>
             <p id="turn-description">Choose a piece or its marked destination.</p>
           </div>
           <span class="board-badge" id="board-badge">5 × 5</span>
@@ -53,9 +53,10 @@
             </div>
             <fieldset class="setting">
               <legend>Mode</legend>
-              <div class="choices">
+              <div class="choices mode-choices">
                 <label><input type="radio" name="mode" value="solo" checked><span>Play the bot</span></label>
                 <label><input type="radio" name="mode" value="local"><span>Two players</span></label>
+                <label><input type="radio" name="mode" value="ai"><span>AI vs AI</span></label>
               </div>
             </fieldset>
             <label class="setting select-field">
@@ -70,8 +71,8 @@
               <legend>Play as</legend>
               <div class="choices side-choices">
                 <label><input type="radio" name="side" value="auto" checked><span>Auto</span></label>
-                <label><input type="radio" name="side" value="0"><span><span class="alice-text" aria-hidden="true">↑</span> Alice</span></label>
-                <label><input type="radio" name="side" value="1"><span><span class="bob-text" aria-hidden="true">→</span> Bob</span></label>
+                <label><input type="radio" name="side" value="0"><span><span class="blue-text" aria-hidden="true">↑</span> Blue</span></label>
+                <label><input type="radio" name="side" value="1"><span><span class="red-text" aria-hidden="true">→</span> Red</span></label>
               </div>
             </fieldset>
             <p class="setting-note" id="side-help"></p>
@@ -84,6 +85,17 @@
               </select>
             </label>
             <p class="setting-note" id="strength-help"></p>
+            <div class="ai-setup" id="ai-setup" hidden>
+              <label class="setting"><span>Blue bot difficulty</span>
+                <select name="aiBlue"><option value="casual">Casual</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select>
+              </label>
+              <label class="setting"><span>Red bot difficulty</span>
+                <select name="aiRed"><option value="casual">Casual</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select>
+              </label>
+              <label class="setting"><span>Playback speed</span>
+                <select name="speed"><option value="fast">Fast</option><option value="normal" selected>Normal</option><option value="slow">Slow</option></select>
+              </label>
+            </div>
             <div class="modal-actions">
               <button class="button" type="button" data-close-setup>Cancel</button>
               <button class="button primary" type="submit">Start game</button>
@@ -92,17 +104,24 @@
         </section>
         <div class="board-well" id="board-well">
           <div class="board-diagram">
-            <div class="edge-legend alice-edge">Alice’s edge <span aria-hidden="true">↑</span></div>
+            <div class="edge-legend blue-edge">Blue’s edge <span aria-hidden="true">↑</span></div>
             <div class="row-labels" id="row-labels" aria-hidden="true"></div>
             <div class="board" id="board" role="grid" aria-label="Crossing Lanes board"></div>
-            <div class="edge-legend bob-edge"><span class="edge-copy">Bob’s edge <span class="edge-direction" aria-hidden="true">→</span></span></div>
+            <div class="edge-legend red-edge"><span class="edge-copy">Red’s edge <span class="edge-direction" aria-hidden="true">→</span></span></div>
             <div class="column-labels" id="column-labels" aria-hidden="true"></div>
           </div>
         </div>
         <div class="board-actions" id="board-actions">
           <button class="button primary" type="button" id="new-game" aria-controls="setup">New game</button>
+          <button class="button primary" type="button" id="rematch" hidden>Rematch</button>
           <button class="button" type="button" id="undo" disabled>Undo</button>
           <button class="button" type="button" id="hint" aria-pressed="false">Hint</button>
+          <button class="button" type="button" id="open-editor" aria-haspopup="dialog">Edit position</button>
+        </div>
+        <div class="ai-controls" id="ai-controls" hidden>
+          <button class="button" type="button" id="ai-pause">Pause</button>
+          <label class="speed-label" for="ai-speed">Speed</label>
+          <select id="ai-speed"><option value="fast">Fast</option><option value="normal">Normal</option><option value="slow">Slow</option></select>
         </div>
         <p class="hint-note" id="hint-note" role="status" hidden></p>
       </section>
@@ -113,15 +132,15 @@
             <h2 id="match-heading">Match</h2>
             <span id="match-mode">Solo · Standard</span>
           </div>
-          <div id="alice-player" class="player alice active">
-            <span class="player-token alice" aria-hidden="true"><i class="arrow"></i></span>
-            <div class="player-name"><strong>Alice</strong><span id="alice-role">You</span></div>
-            <span class="player-mobility" id="alice-mobility"></span>
+          <div id="blue-player" class="player blue active">
+            <span class="player-token blue" aria-hidden="true"><i class="arrow"></i></span>
+            <div class="player-name"><strong>Blue</strong><span id="blue-role">You</span></div>
+            <span class="player-mobility" id="blue-mobility"></span>
           </div>
-          <div id="bob-player" class="player bob">
-            <span class="player-token bob" aria-hidden="true"><i class="arrow"></i></span>
-            <div class="player-name"><strong>Bob</strong><span id="bob-role">Bot</span></div>
-            <span class="player-mobility" id="bob-mobility"></span>
+          <div id="red-player" class="player red">
+            <span class="player-token red" aria-hidden="true"><i class="arrow"></i></span>
+            <div class="player-name"><strong>Red</strong><span id="red-role">Bot</span></div>
+            <span class="player-mobility" id="red-mobility"></span>
           </div>
         </section>
 
@@ -133,7 +152,7 @@
           <div class="history-scroll" id="history-scroll">
             <p class="history-empty" id="history-empty">Moves will appear here as you play.</p>
             <table class="history-table" id="history-table" aria-label="Moves played" hidden>
-              <thead><tr><th scope="col"><span class="sr-only">Round</span></th><th scope="col">Alice</th><th scope="col">Bob</th></tr></thead>
+              <thead><tr><th scope="col"><span class="sr-only">Round</span></th><th scope="col" id="history-first-side">Blue</th><th scope="col" id="history-second-side">Red</th></tr></thead>
               <tbody id="move-list"></tbody>
             </table>
           </div>
@@ -149,7 +168,7 @@
           <summary>Position analysis</summary>
           <div class="analysis-body">
             <p id="analysis-verdict" class="analysis-verdict">Calculating…</p>
-            <div class="eval-track" id="eval-track" hidden aria-hidden="true"><div id="eval-alice"></div></div>
+            <div class="eval-track" id="eval-track" hidden aria-hidden="true"><div id="eval-blue"></div></div>
             <p id="analysis-detail" class="analysis-detail"></p>
             <figure class="evaluation-history">
               <canvas id="evaluation-chart" role="img" aria-label="Winning side by move number"></canvas>
@@ -157,13 +176,20 @@
             </figure>
           </div>
         </details>
+        <details class="card side-card analysis-card" id="review-panel" hidden>
+          <summary>Game review</summary>
+          <div class="analysis-body">
+            <p id="review-progress" class="analysis-detail" role="status"></p>
+            <ol id="review-list" class="review-list"></ol>
+          </div>
+        </details>
         <details class="card side-card analysis-card" id="records-panel">
           <summary>Expert high scores</summary>
           <div class="analysis-body">
-            <p class="records-intro">Longest completed solo games against Expert, by board and side. Both players’ moves count. Records stay in this browser.</p>
+            <p class="records-intro">Fastest win and longest survival in defeat against Expert, by board and side. Standard starting positions only. Both players’ moves count.</p>
             <p id="records-empty" class="analysis-detail">Finish an Expert game to set a record.</p>
             <table id="records-table" class="records-table" hidden>
-              <thead><tr><th scope="col">Board</th><th scope="col">Side</th><th scope="col">Moves</th><th scope="col">Result</th></tr></thead>
+              <thead><tr><th scope="col">Board</th><th scope="col">Side</th><th scope="col">Fastest win</th><th scope="col">Longest defeat</th></tr></thead>
               <tbody id="records-list"></tbody>
             </table>
           </div>
@@ -174,14 +200,33 @@
   </main>
 
 
+  <dialog class="modal editor-modal" id="editor" aria-labelledby="editor-title">
+    <div class="modal-heading">
+      <h2 id="editor-title">Edit position</h2>
+      <button type="button" class="icon-button" id="editor-close" aria-label="Close editor">×</button>
+    </div>
+    <p class="setting-note">Select a piece, then an empty square in its lane. Pieces may be repositioned in either direction. Choose who moves next.</p>
+    <div class="editor-board" id="editor-board" role="group" aria-label="Editable board"></div>
+    <p class="setting-note editor-feedback" id="editor-feedback" role="status">Select a piece to move it.</p>
+    <label class="setting select-field"><span>Side to move</span>
+      <select id="editor-turn"><option value="0">Blue</option><option value="1">Red</option></select>
+    </label>
+    <button class="button" type="button" id="editor-reset">Reset position</button>
+    <p class="setting-note editor-note">Custom positions need not be reachable from the normal start. They do not count toward high scores.</p>
+    <div class="modal-actions editor-actions">
+      <button type="button" class="button" id="editor-play">Play position</button>
+      <button type="button" class="button primary" id="editor-analyse">Analyse position</button>
+    </div>
+  </dialog>
+
   <dialog class="modal rules-modal" id="rules" aria-labelledby="rules-title">
     <div class="modal-heading">
       <h2 id="rules-title">How to play</h2>
       <button type="button" class="icon-button" data-close aria-label="Close rules">×</button>
     </div>
     <ol class="rules-list">
-      <li><strong class="alice-text">Alice moves first.</strong> Her round pieces start along the bottom and move one square up.</li>
-      <li><strong class="bob-text">Bob moves second.</strong> His square pieces start along the left and move one square right.</li>
+      <li><strong class="blue-text">Blue moves first.</strong> Blue’s round pieces start along the bottom and move one square up.</li>
+      <li><strong class="red-text">Red moves second.</strong> Red’s square pieces start along the left and move one square right.</li>
       <li>On your turn, move one piece into an empty square. A piece that reaches the far edge stays on its square and can still block the other player.</li>
       <li>If you have no legal move on your turn, you lose.</li>
     </ol>
@@ -192,16 +237,16 @@
       <table class="puzzle-table">
         <thead><tr><th scope="col">Board</th><th scope="col">Winner</th><th scope="col">Moves</th></tr></thead>
         <tbody>
-          <tr><td>2 × 2</td><td>Alice</td><td>1</td></tr>
-          <tr><td>3 × 3</td><td>Bob</td><td>6</td></tr>
-          <tr><td>4 × 4</td><td>Alice</td><td>11</td></tr>
-          <tr><td>5 × 5</td><td>Bob</td><td>26</td></tr>
-          <tr><td>6 × 6</td><td>Alice</td><td>35</td></tr>
-          <tr><td>7 × 7</td><td>Bob</td><td>62</td></tr>
-          <tr><td>8 × 8</td><td>Alice</td><td>69</td></tr>
+          <tr><td>2 × 2</td><td>Blue</td><td>1</td></tr>
+          <tr><td>3 × 3</td><td>Red</td><td>6</td></tr>
+          <tr><td>4 × 4</td><td>Blue</td><td>11</td></tr>
+          <tr><td>5 × 5</td><td>Red</td><td>26</td></tr>
+          <tr><td>6 × 6</td><td>Blue</td><td>35</td></tr>
+          <tr><td>7 × 7</td><td>Red</td><td>62</td></tr>
+          <tr><td>8 × 8</td><td>Blue</td><td>69</td></tr>
         </tbody>
       </table>
-      <p>The original puzzle conjectures that Alice wins on even boards and Bob on odd boards. It leaves sizes 9 and above open.</p>
+      <p>The original puzzle conjectures that Blue wins on even boards and Red on odd boards. It leaves sizes 9 and above open.</p>
     </details>
     <div class="modal-actions"><button type="button" class="button primary" data-close>Back to game</button></div>
   </dialog>
