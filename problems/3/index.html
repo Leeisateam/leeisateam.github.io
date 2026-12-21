@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Find the optimal expected score in a true/false exam by combining answers from students with unknown accuracies.">
+  <title>Optimal Cheating in a True/False Exam | Play &amp; Proof</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../problems.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell">
+      <a class="wordmark" href="../../index.html">
+        <span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        Play &amp; Proof
+      </a>
+      <nav class="tabs" aria-label="Site sections">
+        <a class="tab" href="../../index.html">Games</a>
+        <a class="tab" href="../index.html" aria-current="location">Problems</a>
+        <a class="tab" href="../../about/index.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <article class="problem-reading">
+      <a class="problem-back" href="../index.html">← All problems</a>
+      <div class="hero"><h1>Optimal Cheating in a True/False Exam</h1></div>
+      <div class="problem-metadata">
+        <span class="problem-rating"><span class="problem-sr-only">Difficulty </span>3100</span>
+        <ul class="problem-tags" aria-label="Tags"><li>Probability</li><li>Bayesian Probability</li><li>Combinatorics</li><li>Optimal Strategy</li></ul>
+      </div>
+
+      <section class="problem-statement" aria-label="Problem statement">
+          <p>You are taking a true/false exam consisting of 100 questions. You
+          know none of the answers, but you can observe the answers of
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+          other students before submitting your own.</p>
+          <p>Student
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+          has an unknown accuracy
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>i</mi></msub><annotation encoding="application/x-tex">p_i</annotation></semantics></math>,
+          drawn independently from
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">U(1/2,1)</annotation></semantics></math>
+          at the start of the exam and fixed for all 100 questions. You know this
+          distribution, but not the realised values of the accuracies.</p>
+          <p>Assume that the correct answers are independent and equally likely to
+          be true or false. Conditional on the accuracies and correct answers, the
+          other students answer independently across students and questions, each
+          answering correctly with probability
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>i</mi></msub><annotation encoding="application/x-tex">p_i</annotation></semantics></math>.
+          You can see all of their responses to all 100 questions before choosing
+          your own answers, but you receive no feedback about which are
+          correct.</p>
+          <p>You earn one mark for each correct answer and zero marks for an
+          incorrect answer.</p>
+          <p>What is the maximum possible expected score, and what is an optimal
+          strategy, in each of the following cases?</p>
+          <p><strong>a) [*1400]</strong>
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n=2</annotation></semantics></math>.</p>
+          <p><strong>b) [*2800]</strong>
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n=3</annotation></semantics></math>.</p>
+          <p><strong>c) [*3100]</strong> Arbitrary positive integer
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.</p>
+      </section>
+      <details class="problem-disclosure">
+        <summary>
+          <span class="disclosure-closed">Show hint</span>
+          <span class="disclosure-open">Hide hint</span>
+        </summary>
+        <div class="problem-disclosure-body">
+          <p>For two students, can the observed answers distinguish which student
+          is more accurate?</p>
+          <p>For three or more students, the frequencies of agreement and
+          disagreement between students contain information about their unknown
+          accuracies. Condition on these frequencies, not just on the answers to a
+          single question. Then optimise the probability of getting each question
+          correct separately.</p>
+        </div>
+      </details>
+      <details class="problem-disclosure">
+        <summary>
+          <span class="disclosure-closed">Show solution</span>
+          <span class="disclosure-open">Hide solution</span>
+        </summary>
+        <div class="problem-disclosure-body">
+          <h2 id="setting-up-the-bayesian-decision-problem">Setting up the
+          Bayesian decision problem</h2>
+          <p>Write true/false answers as signs
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math>
+          and
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>.
+          For question
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+          let
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mi>j</mi></msub><annotation encoding="application/x-tex">Y_j</annotation></semantics></math>
+          be its correct answer, and let
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">X_{ij}</annotation></semantics></math>
+          be student
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>’s
+          answer. The desired quantity is
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi>N</mi><mo>,</mo><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">V_{N,n}</annotation></semantics></math>,
+          the optimal expected total score with
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+          questions and
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+          students; our exam has
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">N=100</annotation></semantics></math>.</p>
+          <p>By linearity of expectation, maximising the expected score is
+          equivalent to choosing the more probable correct answer for each
+          question conditional on the entire observed answer matrix. There is no
+          benefit to coordinating one’s submitted answers across questions once
+          that matrix is given.</p>
+          <p>Define the skill parameter
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>2</mn><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a_i=2p_i-1</annotation></semantics></math>,
+          so the
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>
+          are independent uniform random variables on
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math>.
+          Conditional on these skills, the signed correctness variables
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>j</mi></msub><msub><mi>X</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">Y_j X_{ij}</annotation></semantics></math>
+          are independent, with mean
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>.</p>
+          <p>Since each correct answer is an independent fair sign, the absolute
+          orientation of a response pattern gives no evidence about the skills.
+          Its pattern of agreements and disagreements does.</p>
+          <h2 id="part-a-two-students">Part (a): Two students</h2>
+          <p>When the students agree, their common answer is at least as likely to
+          be correct as incorrect: for every realisation of their accuracies,
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>2</mn></msub><mo>≥</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p_1p_2\geq(1-p_1)(1-p_2)</annotation></semantics></math>.
+          Therefore we should submit the common answer.</p>
+          <p>When they disagree, the probability of each observed response vector
+          conditional on the skills is invariant under swapping
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>1</mn></msub><annotation encoding="application/x-tex">p_1</annotation></semantics></math>
+          and
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>2</mn></msub><annotation encoding="application/x-tex">p_2</annotation></semantics></math>.
+          This is true on every question: the probabilities of agreement and
+          disagreement are, respectively,</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>2</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+          p_1p_2+(1-p_1)(1-p_2),
+          </annotation></semantics></math></div></div></div>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>p</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          p_1(1-p_2)+(1-p_1)p_2.
+          </annotation></semantics></math></div></div></div>
+          <p>Consequently, even after observing the entire answer matrix, the
+          posterior distribution of the two skills is exchangeable. For a
+          disagreement, the two possibilities for the correct answer swap under
+          exchanging the skills, so both have posterior probability
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>.</p>
+          <p>Thus copying student 1 on every question is an optimal strategy
+          (copying student 2, or breaking disagreements by a fair coin, is also
+          optimal). Since
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>p</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\mathbb E[p_1]=3/4</annotation></semantics></math>,</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math boxed"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mn>100</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><mn>100</mn><mo>⋅</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mo>=</mo><mn>75</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          \boxed{V_{100,2}=100\cdot\frac34=75.}
+          </annotation></semantics></math></div></div></div>
+          <h2 id="part-b-three-students">Part (b): Three students</h2>
+          <p>Instead of two skills, write
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a,b,c</annotation></semantics></math>
+          for the three independent uniform skill parameters. There are four
+          possible agreement patterns, ignoring the absolute signs:</p>
+          <ul>
+          <li>Pattern 0: all students agree.</li>
+          <li>Pattern 1: student 1 disagrees with the other two.</li>
+          <li>Pattern 2: student 2 disagrees with the other two.</li>
+          <li>Pattern 3: student 3 disagrees with the other two.</li>
+          </ul>
+          <p>Their conditional probabilities, obtained by adding the probabilities
+          of the two corresponding correctness vectors, are</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>a</mi><mi>b</mi><mo>+</mo><mi>a</mi><mi>c</mi><mo>+</mo><mi>b</mi><mi>c</mi></mrow><mn>4</mn></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+          q_0=\frac{1+ab+ac+bc}{4},
+          </annotation></semantics></math></div></div></div>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>a</mi><mi>b</mi><mo>−</mo><mi>a</mi><mi>c</mi><mo>+</mo><mi>b</mi><mi>c</mi></mrow><mn>4</mn></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+          q_1=\frac{1-ab-ac+bc}{4},
+          </annotation></semantics></math></div></div></div>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>a</mi><mi>b</mi><mo>+</mo><mi>a</mi><mi>c</mi><mo>−</mo><mi>b</mi><mi>c</mi></mrow><mn>4</mn></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+          q_2=\frac{1-ab+ac-bc}{4},
+          </annotation></semantics></math></div></div></div>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>3</mn></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>a</mi><mi>b</mi><mo>−</mo><mi>a</mi><mi>c</mi><mo>−</mo><mi>b</mi><mi>c</mi></mrow><mn>4</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          q_3=\frac{1+ab-ac-bc}{4}.
+          </annotation></semantics></math></div></div></div>
+          <p>For example, under pattern 1, the difference between the joint
+          probability of the majority being correct and that of the dissenter
+          being correct is</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>d</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>p</mi><mn>2</mn></msub><msub><mi>p</mi><mn>3</mn></msub><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mrow><mi>−</mi><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo>−</mo><mi>a</mi><mi>b</mi><mi>c</mi></mrow><mn>4</mn></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+          \begin{aligned}
+          d_1
+          &amp;=(1-p_1)p_2p_3-p_1(1-p_2)(1-p_3)\\
+          &amp;=\frac{-a+b+c-abc}{4}.
+          \end{aligned}
+          </annotation></semantics></math></div></div></div>
+          <p>Unanimous responses should always be copied. But on a 2–1 split, it
+          is sometimes better to copy the dissenter: the other questions might
+          suggest that this student is much more accurate.</p>
+          <p>To decide for a question exhibiting pattern 1, count the agreement
+          patterns in the other
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N-1</annotation></semantics></math>
+          questions. Let
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>k</mi><mn>0</mn></msub><mo>,</mo><msub><mi>k</mi><mn>1</mn></msub><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub><mo>,</mo><msub><mi>k</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">k=(k_0,k_1,k_2,k_3)</annotation></semantics></math>,
+          where the counts sum to
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N-1</annotation></semantics></math>.
+          Given the skills, these counts follow a multinomial distribution.
+          Define</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi>q</mi><mn>0</mn><msub><mi>k</mi><mn>0</mn></msub></msubsup><msubsup><mi>q</mi><mn>1</mn><msub><mi>k</mi><mn>1</mn></msub></msubsup><msubsup><mi>q</mi><mn>2</mn><msub><mi>k</mi><mn>2</mn></msub></msubsup><msubsup><mi>q</mi><mn>3</mn><msub><mi>k</mi><mn>3</mn></msub></msubsup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+          W_k=q_0^{k_0}q_1^{k_1}q_2^{k_2}q_3^{k_3},
+          </annotation></semantics></math></div></div></div>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∫</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mn>3</mn></msup></msub><msub><mi>d</mi><mn>1</mn></msub><msub><mi>W</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>a</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>b</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          I(k)=\int_{[0,1]^3} d_1 W_k\,da\,db\,dc.
+          </annotation></semantics></math></div></div></div>
+          <p>Conditional on the full observations, the posterior difference
+          between the probabilities that the majority and dissenter are correct
+          has the sign of
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I(k)</annotation></semantics></math>:
+          its positive normalising denominator is
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∫</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mn>3</mn></msup></msub><msub><mi>q</mi><mn>1</mn></msub><msub><mi>W</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>a</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>b</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">\int_{[0,1]^3}q_1 W_k\,da\,db\,dc</annotation></semantics></math>.</p>
+          <p>Therefore copy the majority if
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">I(k)\geq0</annotation></semantics></math>,
+          and copy the dissenter otherwise. For patterns 2 and 3, permute the
+          student labels in this rule.</p>
+          <h3 id="expected-score">Expected score</h3>
+          <p>For a single question without using information from the other
+          questions, the students’ marginal correctness indicators are independent
+          Bernoulli random variables with parameter
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math>.
+          Majority voting consequently gives the expected fraction correct</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>3</mn><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>3</mn></msup><mo>=</mo><mfrac><mn>27</mn><mn>32</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          \binom32\left(\frac34\right)^2\frac14
+          +\left(\frac34\right)^3=\frac{27}{32}.
+          </annotation></semantics></math></div></div></div>
+          <p>For a focal question exhibiting pattern 1, the improvement over
+          majority voting, averaged jointly over that pattern and the counts of
+          the other questions, is</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><msub><mi>k</mi><mn>0</mn></msub><mo>+</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><msub><mi>k</mi><mn>3</mn></msub><mo>=</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munder><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>!</mi></mrow><mrow><msub><mi>k</mi><mn>0</mn></msub><mi>!</mi><msub><mi>k</mi><mn>1</mn></msub><mi>!</mi><msub><mi>k</mi><mn>2</mn></msub><mi>!</mi><msub><mi>k</mi><mn>3</mn></msub><mi>!</mi></mrow></mfrac><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>−</mi><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          \sum_{k_0+k_1+k_2+k_3=N-1}
+          \frac{(N-1)!}{k_0!k_1!k_2!k_3!}
+          \max\{0,-I(k)\}.
+          </annotation></semantics></math></div></div></div>
+          <p>There are three symmetric dissent patterns. Thus the exact answer
+          is</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math boxed"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>V</mi><mrow><mi>N</mi><mo>,</mo><mn>3</mn></mrow></msub><mo>=</mo><mi>N</mi><mo minsize="2.4" maxsize="2.4" stretchy="false" form="prefix">[</mo><mfrac><mn>27</mn><mn>32</mn></mfrac><mo>+</mo><mn>3</mn><munder><mo>∑</mo><mrow><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><mn>3</mn></munderover><msub><mi>k</mi><mi>r</mi></msub><mo>=</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munder><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>!</mi></mrow><mrow><munderover><mo>∏</mo><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><mn>3</mn></munderover><msub><mi>k</mi><mi>r</mi></msub><mi>!</mi></mrow></mfrac><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>−</mi><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mo minsize="2.4" maxsize="2.4" stretchy="false" form="postfix">]</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+          \boxed{\begin{aligned}
+          V_{N,3}=N\bigg[\frac{27}{32}+3
+          \sum_{\sum_{r=0}^3 k_r=N-1}
+          \frac{(N-1)!}{\prod_{r=0}^3 k_r!}
+          \max\{0,-I(k)\}\bigg].
+          \end{aligned}}
+          </annotation></semantics></math></div></div></div>
+          <p>For
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">N=100</annotation></semantics></math>,
+          the sum contains
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>102</mn><mn>3</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>171700</mn></mrow><annotation encoding="application/x-tex">\binom{102}{3}=171700</annotation></semantics></math>
+          terms. Every integrand is a polynomial of degree at most 100 in each of
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a,b,c</annotation></semantics></math>,
+          so each integral is rational. A tensor product of 51-point
+          Gauss–Legendre quadrature rules integrates these polynomials exactly in
+          exact arithmetic (up to degree 101 in each variable). Numerical
+          evaluation in double precision, also checked at quadrature order 28,
+          gives</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math boxed"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mn>100</mn><mo>,</mo><mn>3</mn></mrow></msub><mo>≈</mo><mn>84.80150848</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          \boxed{V_{100,3}\approx84.80150848.}
+          </annotation></semantics></math></div></div></div>
+          <p>For comparison, ordinary majority voting gives
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>84.375</mn><annotation encoding="application/x-tex">84.375</annotation></semantics></math>
+          marks. The numerical value can be reproduced with <a href="verify.py" download>verify.py</a>, which requires Python and NumPy.</p>
+          <h2 id="part-c-arbitrarily-many-students">Part (c): Arbitrarily many
+          students</h2>
+          <p>The same Bayesian principle generalises to arbitrary
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
+          but the number of agreement patterns grows exponentially.</p>
+          <p>Let</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝒮</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>s</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mi>n</mi></msup><mo>:</mo><msub><mi>s</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          \mathcal S=\{s\in\{-1,1\}^n:s_1=1\}.
+          </annotation></semantics></math></div></div></div>
+          <p>Each
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>∈</mo><mi>𝒮</mi></mrow><annotation encoding="application/x-tex">s\in\mathcal S</annotation></semantics></math>
+          represents the pair of response vectors
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+          and
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">-s</annotation></semantics></math>,
+          so there are
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">K=2^{n-1}</annotation></semantics></math>
+          such classes. Write
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">a=(a_1,\ldots,a_n)\in[0,1]^n</annotation></semantics></math>,
+          and define, for a sign vector
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mi>n</mi></mrow></msup><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>s</mi><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          L_s(a)=2^{-n}\prod_{i=1}^n(1+s_i a_i).
+          </annotation></semantics></math></div></div></div>
+          <p>This is the probability that the vector of correctness signs equals
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+          given the skills. For a class
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>∈</mo><mi>𝒮</mi></mrow><annotation encoding="application/x-tex">s\in\mathcal S</annotation></semantics></math>,
+          its marginal probability is</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>L</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>L</mi><mrow><mi>−</mi><mi>s</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          q_s(a)=L_s(a)+L_{-s}(a).
+          </annotation></semantics></math></div></div></div>
+          <p>For a focal question, let
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msub><mi>X</mi><mrow><mn>1</mn><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r=X_{1j}</annotation></semantics></math>
+          be student 1’s response, so the observed response vector is
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">rs</annotation></semantics></math>
+          for a unique
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>∈</mo><mi>𝒮</mi></mrow><annotation encoding="application/x-tex">s\in\mathcal S</annotation></semantics></math>.
+          The correct answer is either
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+          or
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">-r</annotation></semantics></math>.
+          Conditional on skills, the joint probabilities of class
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+          and the correct answer agreeing or disagreeing with student 1 are
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L_s(a)</annotation></semantics></math>
+          and
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>−</mi><mi>s</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L_{-s}(a)</annotation></semantics></math>.
+          The absolute orientation
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+          is an independent fair sign, so observing it adds no skill
+          information.</p>
+          <p>For the other
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N-1</annotation></semantics></math>
+          questions, let
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>t</mi></msub><annotation encoding="application/x-tex">k_t</annotation></semantics></math>
+          be the number having class
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+          for each
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mi>𝒮</mi></mrow><annotation encoding="application/x-tex">t\in\mathcal S</annotation></semantics></math>.
+          Define</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∏</mo><mrow><mi>t</mi><mo>∈</mo><mi>𝒮</mi></mrow></munder><msub><mi>q</mi><mi>t</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>k</mi><mi>t</mi></msub></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+          W_k(a)=\prod_{t\in\mathcal S}q_t(a)^{k_t},
+          </annotation></semantics></math></div></div></div>
+          <p>and the two integrated likelihoods</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∫</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>n</mi></msup></msub><msub><mi>L</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>W</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>a</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+          A_s(k)=\int_{[0,1]^n} L_s(a)W_k(a)\,da,
+          </annotation></semantics></math></div></div></div>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∫</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>n</mi></msup></msub><msub><mi>L</mi><mrow><mi>−</mi><mi>s</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>W</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>a</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          B_s(k)=\int_{[0,1]^n} L_{-s}(a)W_k(a)\,da.
+          </annotation></semantics></math></div></div></div>
+          <p>Here
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>a</mi><mo>=</mo><mi>d</mi><msub><mi>a</mi><mn>1</mn></msub><mi>⋯</mi><mi>d</mi><msub><mi>a</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">da=da_1\cdots da_n</annotation></semantics></math>.
+          By Bayes’ rule, the posterior probability that student 1 is correct on
+          this question is</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msub><mi>A</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>A</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>B</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          \frac{A_s(k)}{A_s(k)+B_s(k)}.
+          </annotation></semantics></math></div></div></div>
+          <p>The optimal strategy is therefore to submit student 1’s answer
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+          if
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><msub><mi>B</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A_s(k)\geq B_s(k)</annotation></semantics></math>,
+          and the opposite answer
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">-r</annotation></semantics></math>
+          otherwise. Ties can be broken arbitrarily.</p>
+          <p>The joint probability of the observed agreement class and the count
+          vector is the multinomial coefficient times
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>B</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A_s(k)+B_s(k)</annotation></semantics></math>.
+          Multiplying by the optimal conditional success probability, then summing
+          over the possible observations and multiplying by
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+          gives</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math boxed"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>V</mi><mrow><mi>N</mi><mo>,</mo><mi>n</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>N</mi><munder><mo>∑</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><msub><mi>k</mi><mi>t</mi></msub><mo>≥</mo><mn>0</mn></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>k</mi><mi>t</mi></msub><mo>=</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mtd></mtr></mtable></munder><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>!</mi></mrow><mrow><munder><mo>∏</mo><mrow><mi>t</mi><mo>∈</mo><mi>𝒮</mi></mrow></munder><msub><mi>k</mi><mi>t</mi></msub><mi>!</mi></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mspace width="1.0em"></mspace><mo>×</mo><munder><mo>∑</mo><mrow><mi>s</mi><mo>∈</mo><mi>𝒮</mi></mrow></munder><mo>max</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>A</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>B</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+          \boxed{\begin{aligned}
+          V_{N,n}
+          &amp;=N\sum_{\substack{k_t\geq0\\\sum_t k_t=N-1}}
+          \frac{(N-1)!}{\prod_{t\in\mathcal S} k_t!}\\
+          &amp;\quad\times\sum_{s\in\mathcal S}
+          \max\{A_s(k),B_s(k)\}.
+          \end{aligned}}
+          </annotation></semantics></math></div></div></div>
+          <p>Set
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">N=100</annotation></semantics></math>
+          for the stated problem. This is an exact finite formula for every
+          positive integer
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
+          including the optimal decision rule. It does not require knowing the
+          realised accuracies.</p>
+          <p>The integrals can, in principle, be evaluated using rational
+          arithmetic by expanding the polynomial integrands and replacing each
+          monomial
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mi>i</mi></msub><msubsup><mi>a</mi><mi>i</mi><msub><mi>m</mi><mi>i</mi></msub></msubsup></mrow><annotation encoding="application/x-tex">\prod_i a_i^{m_i}</annotation></semantics></math>
+          by the integral
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\prod_i (m_i+1)^{-1}</annotation></semantics></math>.
+          There are
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><mi>N</mi><mo>+</mo><mi>K</mi><mo>−</mo><mn>2</mn></mrow><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\binom{N+K-2}{K-1}</annotation></semantics></math>
+          count vectors, so direct evaluation becomes expensive as
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+          grows. For
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=1</annotation></semantics></math>
+          the formula reduces to copying the sole student, giving 75 marks; for
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n=2</annotation></semantics></math>
+          and
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n=3</annotation></semantics></math>
+          it reduces to the preceding solutions.</p>
+          <h2 id="why-knowing-the-students-accuracies-would-change-the-answer">Why
+          knowing the students’ accuracies would change the answer</h2>
+          <p>If the accuracies were revealed, the Bayes-optimal rule for each
+          question would instead be a weighted majority vote, with student
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>’s
+          weight</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mfrac><msub><mi>p</mi><mi>i</mi></msub><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          \log\frac{p_i}{1-p_i}.
+          </annotation></semantics></math></div></div></div>
+          <p>For three students, the corresponding expected score is higher.
+          Indeed, for pattern 1 the gain over majority voting given
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a,b,c</annotation></semantics></math>
+          is
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>−</mi><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(0,-d_1)</annotation></semantics></math>.
+          Integrating first over
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+          and using symmetry gives the following expected fraction correct:</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>27</mn><mn>32</mn></mfrac><mo>+</mo><mfrac><mn>3</mn><mn>8</mn></mfrac><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mfrac><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>1</mn><mo>+</mo><mi>b</mi><mi>c</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>b</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          \frac{27}{32}+\frac38\int_0^1\int_0^1
+          \frac{(1-b)^2(1-c)^2}{1+bc}\,db\,dc.
+          </annotation></semantics></math></div></div></div>
+          <p>The double integral is
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi>/</mi><mn>4</mn><mo>−</mo><msup><mi>π</mi><mn>2</mn></msup><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">7/4-\pi^2/6</annotation></semantics></math>:
+          expand
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>b</mi><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">(1+bc)^{-1}</annotation></semantics></math>
+          by its geometric series and integrate each term, obtaining
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>k</mi><mo>≥</mo><mn>0</mn></mrow></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>k</mi></msup><mn>4</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_{k\geq0}(-1)^k4/[(k+1)^2(k+2)^2(k+3)^2]</annotation></semantics></math>,
+          which evaluates by partial fractions. (The sum of the integrated
+          absolute values converges.)</p>
+          <p>Hence the expected score with revealed accuracies is</p>
+          <div class="proof-scroll"><div class="equation"><div class="equation-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mo>−</mo><mfrac><msup><mi>π</mi><mn>2</mn></msup><mn>16</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>150</mn><mo>−</mo><mfrac><mrow><mn>25</mn><msup><mi>π</mi><mn>2</mn></msup></mrow><mn>4</mn></mfrac><mo>≈</mo><mn>88.31497249</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+          100\left(\frac32-\frac{\pi^2}{16}\right)
+          =150-\frac{25\pi^2}{4}\approx88.31497249.
+          </annotation></semantics></math></div></div></div>
+          <p>This is not the answer to the stated 100-question problem: it assumes
+          extra information. As the number of questions tends to infinity, three
+          unknown skills can be estimated consistently from the empirical pairwise
+          agreements, because
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>X</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>X</mi><mrow><mo>ℓ</mo><mi>j</mi></mrow></msub><mo>∣</mo><mi>a</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>a</mi><mo>ℓ</mo></msub></mrow><annotation encoding="application/x-tex">\mathbb E[X_{ij}X_{\ell j}\mid a]=a_i a_\ell</annotation></semantics></math>
+          and the skills are positive almost surely. For instance,
+          <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>1</mn></msub><annotation encoding="application/x-tex">a_1</annotation></semantics></math>
+          equals the square root of the product of the two correlations involving
+          student 1 divided by the remaining correlation. Using the other
+          questions to estimate these correlations and applying the resulting
+          weighted vote gives the revealed-accuracy limit for the expected
+          fraction correct by bounded convergence, since the decision boundary has
+          probability zero.</p>
+        </div>
+      </details>
+    </article>
+  </main>
+</body>
+</html>
