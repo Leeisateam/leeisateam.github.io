@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Play Tic-tac-toe, Ice Melt, and Crossing Lanes against the computer or a friend.">
+  <meta name="description" content="Play Tic-tac-toe, Ice Melt, Crossing Lanes, and Ice Duel against the computer or a friend.">
   <title>Games | Play &amp; Proof</title>
   <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/ice-art.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -77,6 +78,24 @@
         <span class="game-card-info">
           <span class="game-card-title" id="lanes-title">Crossing Lanes</span>
           <span class="game-card-description" id="lanes-description">Move through intersecting lanes and leave your opponent with no legal move.</span>
+          <span class="game-card-action">Play</span>
+        </span>
+      </a>
+
+      <a class="game-card" href="games/ice-duel/index.html" aria-labelledby="duel-title" aria-describedby="duel-description">
+        <span class="game-card-art ice-art" aria-hidden="true">
+          <span class="ice-preview duel-preview">
+            <span class="ice-gap"></span>
+            <span class="ice-gap"></span>
+            <span class="ice-gap"></span>
+            <span class="ice-gap"></span>
+            <img data-sprite="blaze" alt="" width="54" height="54">
+            <img data-sprite="chaser" alt="" width="54" height="54">
+          </span>
+        </span>
+        <span class="game-card-info">
+          <span class="game-card-title" id="duel-title">Ice Duel</span>
+          <span class="game-card-description" id="duel-description">Every step melts the ice behind you. Trap your rival before you run out of moves.</span>
           <span class="game-card-action">Play</span>
         </span>
       </a>

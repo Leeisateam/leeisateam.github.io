@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Play Ice Duel as Blaze or Amber. Melt ice, cut off your rival and stay one step ahead. Play offline against a friend or a computer.">
+  <title>Ice Duel | Play &amp; Proof</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="game.css">
+  <script src="../../assets/ice-art.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="book.js" defer></script>
+  <script src="match.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell">
+      <a class="wordmark" href="../../index.html">
+        <span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        Play &amp; Proof
+      </a>
+      <nav class="tabs" aria-label="Site sections">
+        <a class="tab" href="../../index.html" aria-current="true">Games</a>
+        <a class="tab" href="../../problems/index.html">Problems</a>
+        <a class="tab" href="../../about/index.html">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell duel">
+    <header class="intro">
+      <div>
+        <h1>Ice Duel</h1>
+        <p>Each step melts the ice behind you. Whoever runs out of moves loses.</p>
+      </div>
+      <div class="actions">
+        <button class="button clear" id="rulesBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1.5-1.5 2.5M12 17h.01"/></svg>Rules</button>
+        <button class="button primary" id="newBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New game</button>
+      </div>
+    </header>
+
+    <div class="match">
+      <section class="table panel" aria-label="Ice Duel board">
+        <div class="status-row">
+          <div class="turn" role="status" aria-atomic="true">
+            <span class="light" id="light"></span><span id="status"></span>
+          </div>
+          <span id="size"></span>
+        </div>
+        <div id="stage">
+          <canvas id="sky" width="384" height="304" aria-hidden="true"></canvas>
+          <div id="board" role="group" aria-label="Ice tiles" aria-describedby="guidance"></div>
+        </div>
+        <div class="controls">
+          <span id="guidance">Select an adjacent tile or use the arrow keys.</span>
+          <div class="actions">
+            <button class="button" id="pauseBtn" hidden>Pause</button>
+            <button class="button" id="stepBtn" hidden>Step</button>
+            <button class="button" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3"/></svg>Undo
+            </button>
+            <button class="button primary" id="againBtn" hidden>Play again</button>
+          </div>
+        </div>
+      </section>
+
+      <aside aria-label="Match information">
+        <section class="players panel" aria-label="Players and evaluation">
+          <div class="duo">
+            <div class="player blue">
+              <img alt="" data-sprite="blaze" width="68" height="68">
+              <h2>Blaze</h2><span id="role0"></span>
+            </div>
+            <span class="vs">VS</span>
+            <div class="player red">
+              <img alt="" data-sprite="chaser" width="68" height="68">
+              <h2>Amber</h2><span id="role1"></span>
+            </div>
+          </div>
+          <div id="evaluation">
+            <div class="bar" aria-hidden="true"><div id="advantage"></div></div>
+            <div id="assessment"></div>
+          </div>
+        </section>
+        <section class="history panel" aria-labelledby="historyTitle">
+          <div class="section-title">
+            <h2 id="historyTitle">Move history</h2><span id="count"></span>
+          </div>
+          <div class="log" id="log" tabindex="0" aria-label="Move list">
+            <table>
+              <thead><tr><th scope="col">#</th><th id="col0" scope="col"></th><th id="col1" scope="col"></th></tr></thead>
+              <tbody id="moves"></tbody>
+            </table>
+          </div>
+        </section>
+        <button class="records panel" id="recordsBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5c0 8-10 8-10 0ZM7 6H3v1q0 5 5 5M17 6h4v1q0 5-5 5M12 15v5m-4 0h8"/></svg>
+          <span>My record</span><span id="summary"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </aside>
+    </div>
+    <noscript>Enable JavaScript to play Ice Duel.</noscript>
+  </main>
+
+  <dialog id="setup" aria-labelledby="setupTitle">
+    <form id="settings">
+      <div class="dialog-head">
+        <h2 id="setupTitle">New game</h2>
+        <button type="button" class="close" aria-label="Close" data-close>×</button>
+      </div>
+      <fieldset>
+        <legend>Players</legend>
+        <div class="segments">
+          <label><input type="radio" name="mode" value="solo"><span>Vs AI</span></label>
+          <label><input type="radio" name="mode" value="local"><span>2 players</span></label>
+          <label><input type="radio" name="mode" value="watch"><span>AI vs AI</span></label>
+        </div>
+      </fieldset>
+      <div class="dimensions">
+        <label for="width">Width<span class="stepper">
+          <button type="button" data-change="-1" aria-label="Decrease width">−</button>
+          <input id="width" type="number" inputmode="numeric" min="1" max="15" required>
+          <button type="button" data-change="1" aria-label="Increase width">+</button>
+        </span></label>
+        <span aria-hidden="true">×</span>
+        <label for="height">Height<span class="stepper">
+          <button type="button" data-change="-1" aria-label="Decrease height">−</button>
+          <input id="height" type="number" inputmode="numeric" min="1" max="15" required>
+          <button type="button" data-change="1" aria-label="Increase height">+</button>
+        </span></label>
+      </div>
+      <fieldset id="humanField">
+        <legend>Play as</legend>
+        <div class="segments">
+          <label><input type="radio" name="human" value="0"><span class="blue"><img data-sprite="blaze" alt="">Blaze</span></label>
+          <label><input type="radio" name="human" value="1"><span class="red"><img data-sprite="chaser" alt="">Amber</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>First move</legend>
+        <div class="segments">
+          <label><input type="radio" name="first" value="auto"><span>Auto</span></label>
+          <label><input type="radio" name="first" value="0"><span>Blaze</span></label>
+          <label><input type="radio" name="first" value="1"><span>Amber</span></label>
+        </div>
+        <p class="detail" id="opening"></p>
+      </fieldset>
+      <div id="levels">
+        <label id="blueLevel"><span>Blaze AI</span><input id="level0" type="range" min="1" max="10"><output for="level0"></output></label>
+        <label id="redLevel"><span>Amber AI</span><input id="level1" type="range" min="1" max="10"><output for="level1"></output></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="hints">Legal moves</label>
+        <label><input type="checkbox" id="eval">Evaluation</label>
+        <label><input type="checkbox" id="sound">Sound</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="button clear" id="defaults">Defaults</button>
+        <button type="submit" id="start" class="button primary">Start game</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rules" aria-labelledby="rulesTitle">
+    <div class="dialog-head"><h2 id="rulesTitle">How to play</h2><button class="close" aria-label="Close" data-close>×</button></div>
+    <ol>
+      <li><b class="blue">Blaze</b> starts at the bottom left and <b class="red">Amber</b> at the top right. Take turns moving one tile up, down, left or right.</li>
+      <li>Every tile you leave melts, including your starting tile. Neither player can step on water or on the other player.</li>
+      <li>If you have no legal move <strong>at the start of your turn</strong>, you lose. If the last move traps both players, the player who made it wins.</li>
+    </ol>
+    <h3>Controls</h3>
+    <p>Click or tap a tile, or use the arrow keys or WASD. Undo (Ctrl+Z) takes back your last move and any AI reply. In a two-player game, it takes back one move.</p>
+    <h3>First move and evaluation</h3>
+    <p>Auto gives you the winning turn order when known. In other cases it lets you open. With two humans or two AIs, Blaze opens by default.</p>
+    <p>The bar favours the player with more room to move. Estimates can change. A forced win means a winning strategy is known, but the player still has to find the right moves.</p>
+    <div class="actions"><button class="button primary" data-close>Got it</button></div>
+  </dialog>
+
+  <dialog id="records" aria-labelledby="recordTitle">
+    <div class="dialog-head"><h2 id="recordTitle">My record</h2><button class="close" aria-label="Close" data-close>×</button></div>
+    <p id="recordNote"></p>
+    <div id="scores"></div>
+    <div class="actions"><button class="button primary" data-close>Done</button></div>
+  </dialog>
+</body>
+</html>

@@ -222,6 +222,13 @@ main.shell { padding-block: 38px 60px; }
   filter: drop-shadow(0 3px 4px #25344880);
 }
 
+.duel-preview .ice-gap:nth-child(1) { grid-area: 1 / 1; }
+.duel-preview .ice-gap:nth-child(2) { grid-area: 2 / 1; }
+.duel-preview .ice-gap:nth-child(3) { grid-area: 4 / 4; }
+.duel-preview .ice-gap:nth-child(4) { grid-area: 3 / 4; }
+.duel-preview img:first-of-type { grid-area: 3 / 1 / 5 / 3; }
+.duel-preview img:last-of-type { grid-area: 1 / 3 / 3 / 5; transform: scaleX(-1); }
+
 .lanes-art { background: radial-gradient(ellipse at 50% 60%, #2a405d, #132637 75%); }
 .lanes-preview {
   display: grid;

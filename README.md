@@ -1,6 +1,6 @@
 # Play & Proof
 
-A static website with Tic-tac-toe, Ice Melt, and Crossing Lanes. You can open it
+A static website with Tic-tac-toe, Ice Melt, Crossing Lanes, and Ice Duel. You can open it
 from an extracted folder or serve the same files on GitHub Pages. The games run
 in the browser with no build step, backend, or external dependencies.
 
@@ -25,6 +25,8 @@ in the folder selected in your repository’s Pages settings.
 | `problems/index.html` | Problems page |
 | `games/tic-tac-toe/` | Tic-tac-toe |
 | `games/ice-melt/` | Ice Melt |
+| `assets/ice-art.js` | Shared ice, water and character sprites |
+| `games/ice-duel/` | Ice Duel, including its offline strategy book |
 | `games/crossing-lanes/` | Crossing Lanes |
 
 Each game’s `index.html` contains its interface, `game.css` styles its board
@@ -45,3 +47,11 @@ contains its rules and computer player. The older Crossing Lanes URL
 
 Tic-tac-toe starts on a 9 × 9 board with five in a row, bot difficulty 10,
 and the human playing X. Use Options in the game to change those settings.
+
+Ice Duel opens on a 9 × 9 board with Blaze against level 10 Amber. Auto
+keeps the chosen colour and changes who opens. Level 10 uses rotation on
+even boards when playing second. On odd boards, `games/ice-duel/book.js`
+holds winning first-player strategies through 11 × 13, plus 9 × 15 and
+the narrower boards. The four remaining shapes (11 × 15, 13 × 13,
+13 × 15 and 15 × 15) have no stored solution. A local worker searches
+other positions and considers replies while you play.
