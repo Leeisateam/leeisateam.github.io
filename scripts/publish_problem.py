@@ -39,7 +39,8 @@ TIKZ_HEADER = r"""
 \definecolor{BookGreen}{HTML}{26734F}
 \definecolor{BookOrange}{HTML}{BD4E23}
 \tikzset{book boundary/.style={thick,BookBlue},
-         book auxiliary/.style={thick,dashed,BookGray}}
+         book auxiliary/.style={thick,dashed,BookGray},
+         book region/.style={fill=BookBlue!15}}
 \begin{document}
 """
 RENDER_MATH = r"""
@@ -173,7 +174,7 @@ def normalize_math(source):
     return source
 
 
-def convert(tex, work, assets, source_dir):
+def convert(tex, work, assets, source_dir, *, split_solution=False):
     if not tex.strip():
         return ""
     tex = replace_tikz(tex, work, assets)
@@ -231,8 +232,42 @@ def convert(tex, work, assets, source_dir):
                 markup = f'<span class="proof-scroll">{markup}</span>'
             node.update(t="RawInline", c=["html", markup])
 
+    if split_solution:
+        document["blocks"] = collapsible_sections(document["blocks"])
+
     return run(["pandoc", "--fail-if-warnings", "-f", "json", "-t", "html5", "--wrap=none"],
                text=json.dumps(document)).strip()
+
+
+def collapsible_sections(blocks):
+    """Make top-level subsections and their subsubsections independently expandable."""
+    if sum(block["t"] == "Header" and block["c"][0] == 2 for block in blocks) < 2:
+        return blocks
+
+    def raw(html):
+        return {"t": "RawBlock", "c": ["html", html]}
+
+    result, levels = [], []
+    for block in blocks:
+        if block["t"] == "Header":
+            level = block["c"][0]
+            while levels and levels[-1] >= level:
+                result.append(raw("</div></details>"))
+                levels.pop()
+            if level == 2 or (level == 3 and levels):
+                cls = "proof-part" if level == 2 else "proof-part proof-subpart"
+                result.extend([
+                    raw(f'<details class="{cls}"><summary>'),
+                    block,
+                    raw('</summary><div class="proof-part-body">'),
+                ])
+                levels.append(level)
+                continue
+        result.append(block)
+    while levels:
+        result.append(raw("</div></details>"))
+        levels.pop()
+    return result
 
 
 def disclosure(label, body):
@@ -283,7 +318,8 @@ def publish(source, number, entry):
         work = Path(directory)
         assets = work / "tex-assets"
         assets.mkdir()
-        blocks = {name: convert(tex, work, assets, source.parent) for name, tex in sections.items()}
+        blocks = {name: convert(tex, work, assets, source.parent, split_solution=name == "solution")
+                  for name, tex in sections.items()}
         html = template.substitute(title=title, rating=rating, tags=tags,
                                    statement=indent(blocks["statement"], "        "),
                                    hint=disclosure("hint", blocks["hint"]),

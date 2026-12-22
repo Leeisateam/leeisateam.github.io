@@ -395,3 +395,36 @@
   }
   .problem-tags li { padding-inline: 5px; overflow-wrap: anywhere; }
 }
+
+/* Long generated solutions: each mathematical part and subsection can be opened independently. */
+.problem-reading .proof-part {
+  border-top: 1px solid var(--line);
+  padding-block: .2em;
+}
+.problem-reading .proof-part > summary {
+  min-height: 44px;
+  padding: .45em .3em;
+  border-radius: 5px;
+  color: var(--proof-ink);
+}
+.problem-reading .proof-part > summary :is(h2, h3) {
+  margin: 0;
+  color: inherit;
+  font-size: 1.06em;
+}
+.problem-reading .proof-subpart > summary {
+  color: var(--cyan);
+}
+.problem-reading .proof-subpart > summary h3 { font-size: .98em; }
+.problem-reading .proof-part-body { padding-block: .35em .7em; }
+
+/* The parent solution is open even when one of its child sections is closed. */
+.problem-reading .proof-part:not([open]) > summary::after {
+  transform: translateY(-2px) rotate(45deg);
+}
+.problem-reading .proof-part[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.problem-reading .proof-part figure img[src^="tex-assets/tikz-"] {
+  width: 100%;
+}
