@@ -23,6 +23,8 @@ in the folder selected in your repository’s Pages settings.
 | `assets/site.css` | Ice Melt’s shared font, page background, colors, navigation, and catalog |
 | `about/index.html` | About page |
 | `problems/index.html` | Problems page |
+| `problems/problems.css` | Problemset and problem-page styles |
+| `scripts/publish_problem.py` | Generate a problem page and catalog entry from LaTeX |
 | `games/tic-tac-toe/` | Tic-tac-toe |
 | `games/ice-melt/` | Ice Melt |
 | `assets/ice-art.js` | Shared ice, water and character sprites |
@@ -33,6 +35,48 @@ Each game’s `index.html` contains its interface, `game.css` styles its board
 and controls, `game.js` handles interaction and match state, and `engine.js`
 contains its rules and computer player. The older Crossing Lanes URL
 `games/crossing-lanes/crossing-lanes.html` forwards to the game’s `index.html`.
+
+## Add a problem from LaTeX
+
+Run this from the repository root with Python 3.10+, Pandoc 3.x and Node.js on
+your PATH. For files containing TikZ diagrams, also install `pdflatex` with
+TikZ, `standalone` and AMS packages, plus Poppler's `pdftocairo`.
+
+```sh
+python scripts/publish_problem.py "path/to/my problem.tex" 4
+```
+
+Use an unused number for a new problem. The command generates
+`problems/4/index.html`, copies any figures into `problems/4/tex-assets/`,
+and adds the entry to `problems/index.html`. Open the generated page to
+check it, then commit the generated changes as usual. The number is the
+problem's URL and favourite ID. To revise a generated problem, rerun the
+same command with the same number.
+
+The importer accepts the problem-book format used by the batch `.tex` files:
+
+```latex
+\problem{1600}{A Coin Toss}{Probability,Expected Value}
+\begin{statement}
+What is the expected number of heads in one fair coin toss?
+\end{statement}
+\hint{Use an indicator variable.}
+\begin{solution}
+Let \(X\) be the number of heads. Then \(\mathbb E[X]=1/2\).
+\end{solution}
+```
+
+Use `--entry 2` to pick the second `\problem` in a batch. Hints are optional.
+The importer supports lists, tables, ordinary LaTeX math, the book's
+`\Prob`, `\answer`, `\keyidea`, `\watchout` and `\takeaway` macros, local web
+images, and TikZ pictures. Custom packages, cross-references and additional
+book macros may need adaptation. Keep the `.tex` as your source and rerun the
+importer after editing it. The script does not publish the source file itself.
+
+Published pages need only the static files. Existing pages have native MathML
+as a fallback, and imported pages contain pre-rendered KaTeX with MathML for
+assistive technology. Fonts and rendering assets are bundled under
+`problems/vendor/`.
 
 ## Add another game
 

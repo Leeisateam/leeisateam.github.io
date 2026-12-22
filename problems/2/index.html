@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="An urn transfer process involving Markov chains, absorption probabilities and asymptotics.">
-  <title>The Urn Transfer Process | Play &amp; Proof</title>
+  <title>LR Urn Process | Play &amp; Proof</title>
   <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../vendor/katex/katex-swap.min.css">
   <link rel="stylesheet" href="../problems.css">
+  <script src="../vendor/katex/katex.min.js" defer></script>
+  <script src="../problem-math.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -27,7 +30,7 @@
   <main class="shell">
     <article class="problem-reading">
       <a class="problem-back" href="../index.html">← All problems</a>
-      <div class="hero"><h1>The Urn Transfer Process</h1></div>
+      <div class="hero"><h1>LR Urn Process</h1></div>
       <div class="problem-metadata">
         <span class="problem-rating"><span class="problem-sr-only">Difficulty </span>4000</span>
         <ul class="problem-tags" aria-label="Tags"><li>Probability</li><li>Markov Chains</li><li>Asymptotics</li></ul>
@@ -67,35 +70,35 @@
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(n,m)</annotation></semantics></math>
           for the probability that the process stops when the next draw is
           attempted from the empty left urn.</p>
-          <p><strong>i) [*1200]</strong> When
+          <p><strong>a) [*1200]</strong> When
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>m</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=m=1</annotation></semantics></math>,
           find
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>T</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbb E[T]</annotation></semantics></math>.</p>
-          <p><strong>ii) [*1200]</strong> When
+          <p><strong>b) [*1200]</strong> When
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>m</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=m=1</annotation></semantics></math>,
           find
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(1,1)</annotation></semantics></math>.</p>
-          <p><strong>iii) [*1500]</strong> Prove or disprove: the process always
+          <p><strong>c) [*1500]</strong> Prove or disprove: the process always
           terminates for all
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>,</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n,m</annotation></semantics></math>.
           Distinguish termination with probability one from termination for every
           possible sequence of draws.</p>
-          <p><strong>iv) [*2800]</strong> For fixed
+          <p><strong>d) [*2800]</strong> For fixed
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
           find
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>lim</mo><mrow><mi>m</mi><mo>→</mo><mi>∞</mi></mrow></msub><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>T</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lim_{m\to\infty}\mathbb E[T]</annotation></semantics></math>.</p>
-          <p><strong>v) [*4000]</strong> Find an asymptotic equivalent for
+          <p><strong>e) [*4000]</strong> Find an asymptotic equivalent for
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>T</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbb E[T]</annotation></semantics></math>
           when
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>m</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">n=m\to\infty</annotation></semantics></math>.</p>
-          <p><strong>vi) [*2200]</strong> Give exact expressions or an algorithm
+          <p><strong>f) [*2200]</strong> Give exact expressions or an algorithm
           for computing
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>T</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbb E[T]</annotation></semantics></math>
           and
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(n,m)</annotation></semantics></math>
           for arbitrary
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>,</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n,m</annotation></semantics></math>.</p>
-          <p><strong>vii) [*4000]</strong> Find the limiting stopping probability
+          <p><strong>g) [*4000]</strong> Find the limiting stopping probability
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(n,m)</annotation></semantics></math>
           as
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\max(n,m)\to\infty</annotation></semantics></math>.
@@ -105,7 +108,7 @@
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math>
           or
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math>.</p>
-          <p><strong>viii) [*4000]</strong> Find the asymptotic order of
+          <p><strong>h) [*4000]</strong> Find the asymptotic order of
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>T</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbb E[T]</annotation></semantics></math>
           uniformly in positive
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>,</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n,m</annotation></semantics></math>.
@@ -147,7 +150,7 @@
           <span class="disclosure-open">Hide solution</span>
         </summary>
         <div class="problem-disclosure-body">
-          <h2 id="iii-two-balls">i)–ii) Two balls</h2>
+          <h2 id="iii-two-balls">a)–b) Two balls</h2>
           <p>After the first draw, both balls are in the right urn and the next
           draw is from that urn.</p>
           <ul>
@@ -191,7 +194,7 @@
           <span class="proof-scroll" style="display:block" role="region" aria-label="Equation" tabindex="0"><span class="equation"><span class="equation-math boxed"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>e</mi><mo>=</mo><mn>5</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>p</mi><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>.</mi></mrow></mrow><annotation encoding="application/x-tex">
           \boxed{e=5,\qquad p=\frac23.}
           </annotation></semantics></math></span></span></span></p>
-          <h2 id="iii-termination">iii) Termination</h2>
+          <h2 id="iii-termination">c) Termination</h2>
           <p>If
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math>,
           the process stops immediately. If
@@ -259,7 +262,7 @@
           ball right-to-left and back. This is a possible infinite sequence,
           although it has probability zero. Thus termination is not guaranteed for
           <em>every</em> possible sequence.</p>
-          <h2 id="ivviii-answers-at-a-glance">iv)–viii) Answers at a glance</h2>
+          <h2 id="ivviii-answers-at-a-glance">d)–h) Answers at a glance</h2>
           <p>For fixed
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n\ge0</annotation></semantics></math>,
           <span class="proof-scroll" style="display:block" role="region" aria-label="Equation" tabindex="0"><span class="equation"><span class="equation-math boxed"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><munder><mo>lim</mo><mrow><mi>m</mi><mo>→</mo><mi>∞</mi></mrow></munder><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>T</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>3</mn><mi>n</mi><mi>.</mi></mrow></mrow><annotation encoding="application/x-tex">\boxed{\lim_{m\to\infty}\mathbb E[T]=3n.}</annotation></semantics></math></span></span></span>
@@ -350,7 +353,7 @@
           they are
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T=2</annotation></semantics></math>,
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p=0</annotation></semantics></math>.</p>
-          <h2 id="vi-exact-solution">vi) Exact solution</h2>
+          <h2 id="vi-exact-solution">f) Exact solution</h2>
           <p>Use the state
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b,c)</annotation></semantics></math>,
           where
@@ -491,8 +494,8 @@
           </table></div>
           <p><a href="verify.py" download>Download the verification script</a> for exact
           small examples and optional numerical checks of the limits.</p>
-          <h2 id="v-vii-and-viii-why-the-near-balanced-limit-is-diffusive">v),
-          vii) and viii): Why the near-balanced limit is diffusive</h2>
+          <h2 id="v-vii-and-viii-why-the-near-balanced-limit-is-diffusive">e),
+          g) and h): Why the near-balanced limit is diffusive</h2>
           <p>The rest of the solution proves the asymptotic results. We use a
           continuous-time version of the Markov chain to simplify the algebra:
           give each ball in the selected urn an independent rate-one exponential
@@ -1142,7 +1145,7 @@
           by at most one. Markov’s inequality, together with the fluid
           convergence, shows that the probability of stopping at the left tends to
           zero.</p>
-          <h2 id="iv-and-the-extreme-imbalance-regime">iv) and the
+          <h2 id="iv-and-the-extreme-imbalance-regime">d) and the
           extreme-imbalance regime</h2>
           <p>Assume first
           <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>m</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">n/m\to\infty</annotation></semantics></math>
