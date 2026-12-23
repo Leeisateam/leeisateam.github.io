@@ -1,106 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="Play Ice Melt, a strategic board game. Escape as Rockhopper or melt the ice as Amber, with local two-player play and a challenging computer opponent.">
-<title>Ice Melt | Play &amp; Proof</title>
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="../../assets/site.css">
-<link rel="stylesheet" href="game.css">
-<script src="../../assets/ice-art.js" defer></script>
-<script src="engine.js" defer></script>
-<script src="game.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=../ice-tag/index.html">
+  <link rel="canonical" href="../ice-tag/index.html">
+  <title>Ice Tag | Play &amp; Proof</title>
 </head>
 <body>
-  <header class="topbar">
-    <div class="shell">
-      <a class="wordmark" href="../../index.html">
-        <span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        Play &amp; Proof
-      </a>
-      <nav class="tabs" aria-label="Site sections">
-        <a class="tab" href="../../index.html" aria-current="true">Games</a>
-        <a class="tab" href="../../problems/index.html">Problems</a>
-        <a class="tab" href="../../about/index.html">About</a>
-      </nav>
-    </div>
-  </header>
-<div class="wrap">
-<header class="game-header">
-  <div class="brand"><div class="brandmark"><img data-sprite="chaser" alt=""></div><div><h1>Ice Melt</h1><div class="subtitle">One sheet of ice. One fiery pursuer.</div></div></div>
-  <div class="header-actions"><button id="rulesBtn" class="btn clear" aria-label="How to play">? <span class="rules-label">Rules</span></button><button class="btn primary" id="setupBtn" aria-label="New game and settings">⚙ <span>New game</span></button></div>
-</header>
-<main class="layout">
-  <section class="board-card" aria-label="Play area">
-    <div class="board-top">
-      <div><div class="board-caption" id="boardCaption">9 × 9</div><div class="board-details" id="boardDetails">You VS engine · Amber</div></div>
-      <div class="metrics-inline"><div class="metric-item"><label>Round</label><b id="round">1</b></div><div class="metric-item"><label>Survived</label><b id="survived" aria-live="polite">0</b></div></div>
-    </div>
-    <div class="board-stage"><div class="board-shell" id="boardShell">
-      <div class="coord-x" id="coordX" aria-hidden="true"></div><div class="coord-y" id="coordY" aria-hidden="true"></div><div class="board" id="board" role="group" aria-label="Game grid"></div>
-    </div></div>
-    <div class="board-footer">
-      <div class="key-help"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> or click · <kbd>Space</kbd> or click your piece to end turn</div>
-    </div>
-  </section>
-  <aside class="sidebar">
-    <section class="panel turn-panel runner-turn" id="turnPanel">
-      <div class="turn-meta"><span class="turn-dot"></span><span id="turnMeta" aria-live="polite">Your turn</span></div>
-      <div class="turn-identity"><div class="portrait"><img id="turnSprite" data-sprite="runner" alt=""></div><div><h2 id="turnTitle">Rockhopper</h2><p id="turnText">Move up to two tiles.</p></div></div>
-      <div class="steps" id="stepCaption"></div>
-      <div id="resultMessage" role="status" class="result-message" hidden></div>
-      <div class="turn-buttons" id="turnButtons"><button class="btn clear" id="undoBtn" title="Undo last action (Ctrl+Z)">↶ Undo</button><button class="btn primary" id="endTurnBtn">End turn</button></div>
-      <div id="thinking" class="thinking" hidden>Engine is calculating…</div>
-    </section>
-    <section class="panel">
-      <h2 class="panel-title">Score <button class="btn small clear" id="recordsBtn">All records</button></h2>
-      <div class="score-grid"><div class="score-stat"><div class="label" id="recordLabel">Personal best</div><strong class="record" id="recordScore">—</strong></div><div class="score-stat"><div class="label" id="benchmarkLabel">Optimal survival</div><strong class="optimal" id="benchmarkScore">29</strong></div></div>
-      <div class="score-note" id="scoreNote">Survive as many complete rounds as possible.</div>
-      <div class="integrity"><div class="integrity-top"><span>Ice remaining</span><b id="iceCount">81 / 81</b></div><div class="meter"><div id="iceMeter" style="width:100%"></div></div></div>
-    </section>
-    <section class="panel">
-      <h2 class="panel-title">Move history <span class="subtle" id="historyCount">0 rounds</span></h2>
-      <div class="move-log" id="moveLog"><div class="empty">The ice is untouched. Rockhopper moves first.</div></div>
-      <div class="ai-note" id="aiNote"><span class="engine-mark">Engine</span><span id="aiInfo">Certified chase strategy; exact and strategic runner search.</span></div>
-    </section>
-    <section class="panel" id="padPanel"><h2 class="panel-title">Movement <span class="subtle">Arrow keys also work</span></h2><div class="dpad"><button data-dir="up" class="up" aria-label="Move up">↑</button><button data-dir="left" class="left" aria-label="Move left">←</button><button data-dir="down" class="down" aria-label="Move down">↓</button><button data-dir="right" class="right" aria-label="Move right">→</button></div></section>
-  </aside>
-</main>
-</div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<dialog id="setupDialog" aria-labelledby="setupHeading">
-  <div class="dialog-top"><h2 id="setupHeading">New game</h2><button class="close-x" data-close="setupDialog" aria-label="Close">×</button></div>
-  <div class="dialog-body">
-    <div class="field"><label for="sizeSelect">Board size</label><select id="sizeSelect"></select></div>
-    <div class="field"><div class="field-name">Opponent</div><div class="choice-row" id="modeChoices"><button class="choice" data-mode="bot"><span class="choice-name">VS engine</span><span class="choice-desc">Strongest available play</span></button><button class="choice" data-mode="local"><span class="choice-name">Two players</span><span class="choice-desc">Share this device</span></button></div></div>
-    <div class="field" id="roleField"><div class="field-name">Play as</div><div class="choice-row"><button class="choice role" data-role="runner"><img data-sprite="runner" alt=""><span><span class="choice-name">Rockhopper</span><span class="choice-desc">Run & survive</span></span></button><button class="choice role" data-role="chaser"><img data-sprite="chaser" alt=""><span><span class="choice-name">Amber</span><span class="choice-desc">Cut off & catch</span></span></button></div></div>
-    <div class="switch-row"><label for="hintToggle">Show legal destinations</label><input type="checkbox" id="hintToggle" checked></div>
-    <div class="switch-row"><label for="soundToggle">Sound effects</label><input type="checkbox" id="soundToggle"></div>
-  </div>
-  <div class="dialog-actions"><button class="btn clear" data-close="setupDialog">Cancel</button><button class="btn primary" id="startBtn">Start game</button></div>
-</dialog>
-<dialog id="rulesDialog" aria-labelledby="rulesHeading">
-  <div class="dialog-top"><h2 id="rulesHeading">How to play</h2><button class="close-x" data-close="rulesDialog" aria-label="Close">×</button></div>
-  <div class="dialog-body">
-    <div class="rules-grid"><div class="rule-role"><img data-sprite="runner" alt=""><h3>Rockhopper</h3><p>Move 0–2 steps per round. Maximize rounds survived.</p></div><div class="rule-role"><img data-sprite="chaser" alt=""><h3>Amber</h3><p>Break your current tile, then move 0–1 steps. Catch Rockhopper quickly.</p></div></div>
-    <ol class="rules-list">
-      <li>Both players start on the centre tile. This starting overlap does not count as capture, but Rockhopper must leave the centre before ending his first turn.</li>
-      <li>Rockhopper goes first. Moves are orthogonal, not diagonal. Every tile Rockhopper enters must be intact, and he cannot step onto Amber.</li>
-      <li>After Rockhopper finishes, Amber permanently destroys its current tile and can step onto ice or water (or stay).</li>
-      <li>As soon as the two occupy the same tile during play, Rockhopper is caught. Only fully completed rounds count toward survival.</li>
-    </ol>
-    <div class="rule-detail"><h3>Controls</h3><p>Click an adjacent tile or use arrow keys. Rockhopper can also click a reachable two-step destination; the game chooses a legal intermediate tile. The second step ends the turn automatically. Click your own square, press Space, or select End turn to stop earlier. Amber moves once or passes. Undo reverses your last action, including any engine response.</p></div>
-  </div>
-  <div class="dialog-actions"><button class="btn primary" data-close="rulesDialog">Got it</button></div>
-</dialog>
-<dialog id="recordsDialog" aria-labelledby="recordsHeading">
-  <div class="dialog-top"><h2 id="recordsHeading">Records VS engine</h2><button class="close-x" data-close="recordsDialog" aria-label="Close">×</button></div>
-  <div class="dialog-body"><p class="subtle" id="storageNote">Only completed games versus the engine count. Rockhopper's record is maximum complete rounds; Amber's is minimum capture round.</p>
-  <table class="record-table"><thead><tr><th>Grid</th><th>Rockhopper ↑</th><th>Amber ↓</th><th>Optimal</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
-  <div class="dialog-actions"><button class="btn small danger" id="clearRecords">Clear records</button><button class="btn primary" data-close="recordsDialog">Done</button></div>
-</dialog>
+  <p><a href="../ice-tag/index.html">Play Ice Tag</a></p>
 </body>
 </html>

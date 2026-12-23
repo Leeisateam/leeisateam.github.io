@@ -1,6 +1,6 @@
 # Play & Proof
 
-A static website with Tic-tac-toe, Ice Melt, Crossing Lanes, and Ice Duel. You can open it
+A static website with Tic-tac-toe, Ice Tag, Crossing Lanes, and Ice Duel. You can open it
 from an extracted folder or serve the same files on GitHub Pages. The games run
 in the browser with no build step, backend, or external dependencies.
 
@@ -20,16 +20,18 @@ in the folder selected in your repository’s Pages settings.
 | Location | What it contains |
 | --- | --- |
 | `index.html` | Homepage and game cards for the Games tab |
-| `assets/site.css` | Ice Melt’s shared font, page background, colors, navigation, and catalog |
+| `assets/site.css` | Ice Tag’s shared font, page background, colors, navigation, and catalog |
 | `about/index.html` | About page |
 | `problems/index.html` | Problems page |
 | `problems/problems.css` | Problemset and problem-page styles |
 | `scripts/publish_problem.py` | Generate a problem page and catalog entry from LaTeX |
 | `games/tic-tac-toe/` | Tic-tac-toe |
-| `games/ice-melt/` | Ice Melt |
+| `games/ice-tag/` | Ice Tag |
 | `assets/ice-art.js` | Shared ice, water and character sprites |
 | `games/ice-duel/` | Ice Duel, including its offline strategy book |
 | `games/crossing-lanes/` | Crossing Lanes |
+
+The old `games/ice-melt/` URL forwards to Ice Tag.
 
 Each game’s `index.html` contains its interface, `game.css` styles its board
 and controls, `game.js` handles interaction and match state, and `engine.js`

@@ -1,5 +1,5 @@
 // A static low-resolution landscape. The ice and water on the playing
-// surface itself are the same textures as in Ice Melt.
+// surface itself are the same textures as in Ice Tag.
 (() => {
   'use strict';
   const canvas = document.getElementById('sky');

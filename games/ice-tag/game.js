@@ -1,4 +1,4 @@
-const { createEngine, workerSource } = window.IceMeltEngine;
+const { createEngine, workerSource } = window.IceTagEngine;
 
 const $=id=>document.getElementById(id);
 const BENCHMARK={3:5,5:13,7:21,9:29,11:38,13:47,15:56,17:65};
@@ -166,8 +166,8 @@ function renderStatus(){
   $('turnPanel').className='panel turn-panel '+(over?'result':runner?'runner-turn':'chaser-turn');
   $('turnMeta').textContent=over?'Match complete':state.mode==='local'?(runner?'Player 1 turn':'Player 2 turn'):human?'Your turn':'Engine turn';
   $('turnSprite').src=art[over?(state.role==='chaser'||state.mode==='local'?'chaser':'runner'):role];
-  $('turnTitle').textContent=over?'Rockhopper was caught':runner?'Rockhopper':'Amber';
-  $('turnText').textContent=over?'Capture on round '+(state.complete+1):runner?'Move up to two tiles.':'Destroy your tile, then move.';
+  $('turnTitle').textContent=over?'Game over!':runner?'Rockhopper':'Amber';
+  $('turnText').textContent=over?'Caught on round '+(state.complete+1):runner?'Move up to 2 tiles.':'Melt ice, then move.';
   $('turnText').classList.toggle('score-good',over&&(state.mode==='local'||state.role==='chaser')&&meetsOptimal(state.n,'chaser',state.complete+1));
   const steps=$('stepCaption');steps.replaceChildren();
   if(!over){
@@ -175,44 +175,41 @@ function renderStatus(){
     for(let i=0;i<(runner?2:1);i++){let s=document.createElement('i');s.className='step-chip'+(i<remaining?' lit':'');steps.append(s);}
     const label=document.createElement('span');label.textContent=remaining+' step'+(remaining===1?'':'s')+' remaining';steps.append(label);
   }else{
-    const label=document.createElement('span');label.textContent=state.complete+' complete round'+(state.complete===1?'':'s')+' survived';label.classList.toggle('score-good',(state.mode==='local'||state.role==='runner')&&meetsOptimal(state.n,'runner',state.complete));steps.append(label);
+    const label=document.createElement('span');label.textContent=state.complete+' round'+(state.complete===1?'':'s')+' survived';label.classList.toggle('score-good',(state.mode==='local'||state.role==='runner')&&meetsOptimal(state.n,'runner',state.complete));steps.append(label);
     if(state.recordNew){const tag=document.createElement('span');tag.className='newbest-tag';tag.textContent='New best!';steps.append(tag);}
   }
-  const rmsg=$('resultMessage');rmsg.hidden=!over;
-  if(over){
-    const bench=BENCHMARK[state.n],better=state.role==='runner'?state.complete>=bench:state.complete<=bench;
-    rmsg.className='result-message'+(better?' good':'');
-    rmsg.textContent=state.mode==='local'?'Optimal survival was '+bench+' rounds.':
-      state.role==='runner'?(state.complete>bench?'You beat the optimal-play benchmark against this engine!':state.complete===bench?'You matched the optimal-play benchmark.':'Optimal-play benchmark: '+bench+' survived.'):
-      (state.complete<bench?'You captured Rockhopper earlier than the optimal-play benchmark against this engine!':state.complete===bench?'You matched the optimal-play benchmark.':'Optimal-play capture round: '+(bench+1)+'.');
-  }
-  $('thinking').hidden=over||!state.botBusy;
+  // Use the same feedback row throughout the game so the buttons never jump.
+  const rmsg=$('resultMessage');
+  const bench=BENCHMARK[state.n],better=state.role==='runner'?state.complete>bench:state.complete<bench;
+  rmsg.className='result-message'+(over&&state.mode==='bot'&&(better||state.complete===bench)?' good':'');
+  rmsg.textContent=over?(state.mode==='local'?'Perfect play: '+bench+' / '+(bench+1):
+    better?'You beat the perfect score?!':state.complete===bench?'You got a perfect score!!':
+      'Perfect play: '+(state.role==='runner'?bench+' survived':'round '+(bench+1))):'';
   $('turnButtons').hidden=false;
-  $('endTurnBtn').hidden=state.botBusy&&!over;
   $('undoBtn').disabled=!undoStack.length;
   $('endTurnBtn').disabled=!over&&!canInteract();
-  $('endTurnBtn').textContent=over?'Play again':runner?(state.steps===2?'Stay / end turn':'End turn'):'Stay & destroy';
+  $('endTurnBtn').textContent=over?'Play again':runner?'End turn':'Stay & melt';
   $('endTurnBtn').className='btn '+(over||runner?'primary':'warm');
   for(const btn of document.querySelectorAll('[data-dir]'))btn.disabled=!canInteract();
-  $('padPanel').hidden=over;
+
   $('aiNote').hidden=state.mode==='local';updatePonderLabel();
   const mode=state.mode,roleForScore=state.role;
   const best=record(state.n,mode,roleForScore);
   $('recordsBtn').hidden=mode==='local';
   if(mode==='local'){
-    $('recordLabel').textContent='Optimal survival';
+    $('recordLabel').textContent='Rockhopper';
     $('recordScore').className='optimal';
     $('recordScore').textContent=BENCHMARK[state.n];
-    $('benchmarkLabel').textContent='Optimal capture';
+    $('benchmarkLabel').textContent='Amber';
     $('benchmarkScore').textContent=BENCHMARK[state.n]+1;
-    $('scoreNote').textContent='Two-player games do not save records.';
+    $('scoreNote').textContent='Perfect play for both players. Two-player games do not save records.';
   }else{
-    $('recordLabel').textContent=roleForScore==='runner'?'Best survival':'Fastest capture';
+    $('recordLabel').textContent='Your best';
     $('recordScore').className='record'+(best&&meetsOptimal(state.n,roleForScore,best.best)?' score-good':'');
     $('recordScore').textContent=best?best.best:'—';
-    $('benchmarkLabel').textContent=roleForScore==='runner'?'Optimal survival':'Optimal capture';
+    $('benchmarkLabel').textContent='Perfect play';
     $('benchmarkScore').textContent=BENCHMARK[state.n]+(roleForScore==='chaser'?1:0);
-    $('scoreNote').textContent=roleForScore==='runner'?'Complete rounds survived · higher is better.':'Round of capture · lower is better.';
+    $('scoreNote').textContent=(roleForScore==='runner'?'Aim for more rounds survived.':'Aim for an earlier catch.')+' Perfect play is the score when both play perfectly.';
     if(!storageAvailable)$('scoreNote').textContent+=' Storage is unavailable; records last for this session.';
   }
 }
@@ -506,10 +503,10 @@ function renderRecords(){
   const tb=$('recordsBody');tb.replaceChildren();
   for(const n of SIZES){
     const tr=document.createElement('tr'),a=record(n,'bot','runner'),b=record(n,'bot','chaser');
-    [n+' × '+n,a?.best??'—',b?.best??'—',BENCHMARK[n]].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(v==='—')td.className='norecord';if(i===1&&a){td.title=a.played+' completed games';td.classList.toggle('score-good',meetsOptimal(n,'runner',a.best));}if(i===2&&b){td.title=b.played+' completed games';td.classList.toggle('score-good',meetsOptimal(n,'chaser',b.best));}tr.append(td);});tb.append(tr);
+    [n+' × '+n,a?.best??'—',b?.best??'—',BENCHMARK[n]+' / '+(BENCHMARK[n]+1)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(v==='—')td.className='norecord';if(i===1&&a){td.title=a.played+' completed games';td.classList.toggle('score-good',meetsOptimal(n,'runner',a.best));}if(i===2&&b){td.title=b.played+' completed games';td.classList.toggle('score-good',meetsOptimal(n,'chaser',b.best));}tr.append(td);});tb.append(tr);
   }
-  $('storageNote').textContent=storageAvailable?'Only completed games versus the engine count. Rockhopper’s record is maximum complete rounds; Amber’s is minimum capture round.':'Browser storage is unavailable. Scores are only kept in memory until this page closes.';
+  $('storageNote').textContent=storageAvailable?'Your best scores against the engine. Rockhopper wants more rounds; Amber wants fewer. Perfect play shows Rockhopper / Amber.':'Browser storage is unavailable. Scores are only kept in memory until this page closes.';
 }
 $('recordsBtn').addEventListener('click',()=>{renderRecords();$('recordsDialog').showModal();});
-$('clearRecords').addEventListener('click',()=>{if(confirm('Delete all locally saved Ice Melt records?')){records={};writeStorage(STORAGE_RECORDS,records);renderRecords();renderStatus();showToast('Records cleared.');}});
+$('clearRecords').addEventListener('click',()=>{if(confirm('Delete all locally saved Ice Tag records?')){records={};writeStorage(STORAGE_RECORDS,records);renderRecords();renderStatus();showToast('Records cleared.');}});
 startGame(settings);

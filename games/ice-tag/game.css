@@ -1,4 +1,4 @@
-/* Ice Melt board, controls, and dialogs. */
+/* Ice Tag board, controls, and dialogs. */
 button{cursor:pointer;color:inherit}
 button:disabled{cursor:not-allowed;opacity:.46}
 button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
@@ -73,20 +73,17 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;background:#233e50;border
 .turn-meta{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:7px}
 .turn-dot{width:8px;height:8px;border-radius:50%;background:#a1d8ec;box-shadow:0 0 8px #a1d8ec66}
 .chaser-turn .turn-dot{background:#ffac73;box-shadow:0 0 9px #ffac7388}
-.turn-identity{display:flex;align-items:center;gap:12px;margin:12px 0 10px}
+.turn-identity{display:flex;align-items:center;gap:12px;margin:12px 0 10px;min-height:56px}
 .portrait{width:56px;height:56px;display:grid;place-items:center;flex-shrink:0;background:#183344;border:1px solid #6d8590;border-radius:10px}
 .portrait img{width:53px;height:53px;image-rendering:pixelated}
 .turn-identity h2{font-size:22px;letter-spacing:-.5px;margin:0;line-height:1.16}
 .turn-identity p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.steps{display:flex;align-items:center;gap:8px;color:#e4edf3;font-size:13px;margin:9px 0 13px;min-height:19px}
+.steps{display:flex;align-items:center;gap:8px;color:#e4edf3;font-size:13px;margin:9px 0 13px;min-height:26px}
 .step-chip{height:8px;width:28px;border-radius:3px;background:#334c59;border:1px solid #577080}
 .step-chip.lit{background:#ffb371;border-color:#ffe2bc;box-shadow:0 0 5px #ffb37150}
 .runner-turn .step-chip.lit{background:#8bd7f4;border-color:#c7eeff;box-shadow:0 0 5px #83d5f450}
 .turn-buttons{display:flex;gap:10px;margin-top:12px}
-.turn-buttons .btn{flex:1}
-.thinking{display:flex;align-items:center;gap:9px;color:#bce0ef;font-size:13px;padding:10px 0 5px;font-weight:650}
-.thinking:before{content:"";display:inline-block;width:15px;height:15px;border:2px solid #92ccda5a;border-top-color:#cbf0fb;border-radius:50%;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+.turn-buttons .btn{flex:1 1 0;min-width:0}
 .panel-title{font-size:13px;font-weight:800;letter-spacing:.2px;margin:0 0 13px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .subtle{font-size:12px;color:var(--muted);font-weight:500}
 .score-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -115,7 +112,8 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;background:#233e50;border
 .dpad button{border:1px solid #476c80;background:#233f54;border-radius:7px;font-size:18px;font-weight:700;padding:0}
 .dpad button:hover:not(:disabled){background:#3b6179}
 .dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
-.result-message{color:#ffce9f;font-weight:650;font-size:13px;line-height:1.4}
+/* Reserve one line for the game-over feedback even during play. */
+.result-message{color:#ffce9f;font-weight:650;font-size:13px;line-height:1.4;min-height:1.4em}
 .result-message.good{color:var(--green)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,14px);background:#263e4f;border:1px solid #6b8b9d;padding:11px 17px;border-radius:9px;color:#f1fafd;font-weight:650;box-shadow:0 10px 30px #06131d90;z-index:50;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:90vw;text-align:center;font-size:13px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -148,7 +146,6 @@ select{width:100%;padding:11px 13px;border-radius:8px;background:#142d40;border:
 .rule-role h3{grid-column:2;grid-row:1;margin:1px 0 4px}
 .rule-role p{grid-column:2;grid-row:2;font-size:12px;margin:0}
 @media(max-width:480px){.rules-grid{grid-template-columns:minmax(0,1fr)}}
-.rules-list{margin:0 0 16px;padding-left:20px}
 .rule-detail{border-top:1px solid var(--line);padding-top:14px}
 .record-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .record-table th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:750;padding:10px 5px;border-bottom:1px solid var(--line)}
