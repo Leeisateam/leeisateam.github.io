@@ -59,18 +59,13 @@ button:disabled { cursor: not-allowed; }
   white-space: nowrap;
 }
 .emblem {
-  display: grid;
-  grid-template-columns: repeat(2, 6px);
-  gap: 3px;
-  padding: 6px;
-  border: 1px solid #426277;
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
-  background: #244052;
+  object-fit: cover;
 }
-.emblem i { height: 6px; border-radius: 1px; background: var(--text); }
-.emblem i:nth-child(2) { background: var(--cyan); }
-.emblem i:nth-child(3) { background: var(--amber); }
-.emblem i:nth-child(4) { background: transparent; border: 1px solid #82a6b8; }
 .tabs { display: flex; gap: 3px; }
 .tab {
   display: grid;
@@ -105,6 +100,9 @@ main.shell { padding-block: 38px 60px; }
 }
 .surface p { margin: 0; color: var(--muted); line-height: 1.65; }
 .surface p + p { margin-top: 10px; }
+.contact-section { margin-top: 18px; }
+.contact-section h2 { margin: 0 0 14px; font-size: 1.35rem; }
+.contact-section a { color: var(--cyan); overflow-wrap: anywhere; }
 
 .button {
   min-height: 44px;
@@ -274,7 +272,7 @@ main.shell { padding-block: 38px 60px; }
   .shell { width: calc(100% - 32px); }
   .topbar .shell { min-height: 57px; gap: 8px; }
   .wordmark { gap: 6px; font-size: 14px; }
-  .emblem { padding: 5px; }
+  .emblem { width: 28px; height: 28px; }
   .tab { padding-inline: 8px; font-size: 13px; }
   main.shell { padding-block: 26px 38px; }
   .hero { margin-bottom: 18px; gap: 12px; }

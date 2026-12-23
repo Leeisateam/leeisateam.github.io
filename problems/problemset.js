@@ -53,7 +53,7 @@
     return input;
   });
 
-  let sortColumn = "title";
+  let sortColumn = "difficulty";
   let descending = false;
   const compare = {
     title: (a, b) => collator.compare(a.title, b.title),

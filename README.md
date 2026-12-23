@@ -1,4 +1,4 @@
-# Play & Proof
+# Leeisateam
 
 A static website with Tic-tac-toe, Ice Tag, Crossing Lanes, and Ice Duel. You can open it
 from an extracted folder or serve the same files on GitHub Pages. The games run

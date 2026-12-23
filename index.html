@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Play Tic-tac-toe, Ice Tag, Crossing Lanes, and Ice Duel against the computer or a friend.">
-  <title>Games | Play &amp; Proof</title>
+  <meta name="description" content="Play Ice Tag, Ice Duel, Crossing Lanes, and Tic-tac-toe against the computer or a friend.">
+  <title>Games | Leeisateam</title>
+  <link rel="icon" type="image/webp" href="assets/profile-picture.webp">
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/ice-art.js" defer></script>
 </head>
@@ -13,8 +14,8 @@
   <header class="topbar">
     <div class="shell">
       <a class="wordmark" href="index.html">
-        <span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        Play &amp; Proof
+        <img class="emblem" src="assets/profile-picture.webp" alt="" width="32" height="32">
+        Leeisateam
       </a>
       <nav class="tabs" aria-label="Site sections">
         <a class="tab" href="index.html" aria-current="page">Games</a>
@@ -27,27 +28,6 @@
   <main class="shell">
     <div class="hero"><h1>Games</h1></div>
     <div class="game-catalog">
-      <a class="game-card" href="games/tic-tac-toe/index.html" aria-labelledby="tic-title" aria-describedby="tic-description">
-        <span class="game-card-art tic-art" aria-hidden="true">
-          <span class="tic-preview">
-            <span class="preview-cell"><span class="mark x"></span></span>
-            <span class="preview-cell"><span class="mark o"></span></span>
-            <span class="preview-cell"></span>
-            <span class="preview-cell"></span>
-            <span class="preview-cell"><span class="mark x"></span></span>
-            <span class="preview-cell"><span class="mark o"></span></span>
-            <span class="preview-cell"></span>
-            <span class="preview-cell"></span>
-            <span class="preview-cell"><span class="mark x"></span></span>
-          </span>
-        </span>
-        <span class="game-card-info">
-          <span class="game-card-title" id="tic-title">Tic-tac-toe</span>
-          <span class="game-card-description" id="tic-description">Also known as Gomoku. Play with custom board sizes and rules.</span>
-          <span class="game-card-action">Play</span>
-        </span>
-      </a>
-
       <a class="game-card" href="games/ice-tag/index.html" aria-labelledby="ice-title" aria-describedby="ice-description">
         <span class="game-card-art ice-art" aria-hidden="true">
           <span class="ice-preview">
@@ -60,6 +40,24 @@
         <span class="game-card-info">
           <span class="game-card-title" id="ice-title">Ice Tag</span>
           <span class="game-card-description" id="ice-description">Outlast Amber as Rockhopper, or melt the ice to cut off Rockhopper’s escape.</span>
+          <span class="game-card-action">Play</span>
+        </span>
+      </a>
+
+      <a class="game-card" href="games/ice-duel/index.html" aria-labelledby="duel-title" aria-describedby="duel-description">
+        <span class="game-card-art ice-art" aria-hidden="true">
+          <span class="ice-preview duel-preview">
+            <span class="ice-gap"></span>
+            <span class="ice-gap"></span>
+            <span class="ice-gap"></span>
+            <span class="ice-gap"></span>
+            <img data-sprite="blaze" alt="" width="54" height="54">
+            <img data-sprite="chaser" alt="" width="54" height="54">
+          </span>
+        </span>
+        <span class="game-card-info">
+          <span class="game-card-title" id="duel-title">Ice Duel</span>
+          <span class="game-card-description" id="duel-description">Every step melts the ice behind you. Trap your rival before you run out of moves.</span>
           <span class="game-card-action">Play</span>
         </span>
       </a>
@@ -82,20 +80,23 @@
         </span>
       </a>
 
-      <a class="game-card" href="games/ice-duel/index.html" aria-labelledby="duel-title" aria-describedby="duel-description">
-        <span class="game-card-art ice-art" aria-hidden="true">
-          <span class="ice-preview duel-preview">
-            <span class="ice-gap"></span>
-            <span class="ice-gap"></span>
-            <span class="ice-gap"></span>
-            <span class="ice-gap"></span>
-            <img data-sprite="blaze" alt="" width="54" height="54">
-            <img data-sprite="chaser" alt="" width="54" height="54">
+      <a class="game-card" href="games/tic-tac-toe/index.html" aria-labelledby="tic-title" aria-describedby="tic-description">
+        <span class="game-card-art tic-art" aria-hidden="true">
+          <span class="tic-preview">
+            <span class="preview-cell"><span class="mark x"></span></span>
+            <span class="preview-cell"><span class="mark o"></span></span>
+            <span class="preview-cell"></span>
+            <span class="preview-cell"></span>
+            <span class="preview-cell"><span class="mark x"></span></span>
+            <span class="preview-cell"><span class="mark o"></span></span>
+            <span class="preview-cell"></span>
+            <span class="preview-cell"></span>
+            <span class="preview-cell"><span class="mark x"></span></span>
           </span>
         </span>
         <span class="game-card-info">
-          <span class="game-card-title" id="duel-title">Ice Duel</span>
-          <span class="game-card-description" id="duel-description">Every step melts the ice behind you. Trap your rival before you run out of moves.</span>
+          <span class="game-card-title" id="tic-title">Tic-tac-toe</span>
+          <span class="game-card-description" id="tic-description">Also known as Gomoku. Play with custom board sizes and rules.</span>
           <span class="game-card-action">Play</span>
         </span>
       </a>
