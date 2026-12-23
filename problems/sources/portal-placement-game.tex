@@ -1,0 +1,233 @@
+% BEGIN PROBLEM
+\problem{2200}{Portal Placement Game}{Game Theory,Geometry,Minimax,Nash Equilibrium}
+\begin{statement}
+Alice stands at \(S=(0,0)\) and Bob at \(T=(2,1)\), opposite corners of
+a \(2\times 1\) rectangle. They simultaneously place one portal each,
+without seeing the other's choice. They may choose any point in the
+rectangle, including its boundary, and their portals may coincide.
+
+Once both locations are revealed, the score is the shortest distance
+Alice would have to walk to reach Bob. She can walk in any direction
+within the rectangle and jump from either portal to the other for free.
+She can also ignore the portals.
+
+Alice wants to maximize the expected score and Bob wants to minimize it.
+They may randomize independently.
+
+\begin{center}
+\begin{tikzpicture}[scale=6.5,>=Stealth,
+    every node/.style={font=\LARGE,text=BookGray},
+    endpoint/.style={circle,fill=BookGray,inner sep=0pt,minimum size=7pt},
+    walk/.style={->,BookGreen,line width=2pt,shorten <=4pt,shorten >=6pt}]
+  \coordinate (S) at (0,0);
+  \coordinate (T) at (2,1);
+  \coordinate (B) at (.4,.3);
+  \coordinate (A) at (1.6,.7);
+  \draw[fill=BookBlue!3,draw=BookGray,thick] (S) rectangle (T);
+  \draw[walk] (S) -- node[above left,BookGreen] {$1/2$} (B);
+  \draw[walk,shorten <=6pt,shorten >=4pt] (A) --
+    node[above left,BookGreen] {$1/2$} (T);
+  \draw[->,dashed,BookGray,line width=1.35pt,shorten <=6pt,shorten >=6pt]
+    (B) -- node[above,sloped,font=\LARGE\sffamily] {free jump} (A);
+  \node[endpoint] at (S) {};
+  \node[endpoint] at (T) {};
+  \node[below right=2pt] at (S) {$S=(0,0)$};
+  \node[above left=2pt] at (T) {$T=(2,1)$};
+  \node[fill=BookOrange,inner sep=4.6pt] at (B) {};
+  \node[below=5pt,BookOrange] at (B) {$B$};
+  \node[circle,fill=BookBlue,inner sep=0pt,minimum size=10pt] at (A) {};
+  \node[below=5pt,BookBlue] at (A) {$A$};
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{Alice walks half a unit to Bob's portal
+\(B\), jumps to her own portal \(A\), and walks another half unit to \(T\).
+The score is \(1\).}
+\end{center}
+
+\textbf{(a) [2100]} Find the value of the game and all optimal strategies
+for both players.
+
+\textbf{(b) [2200]} Now let the board be any closed, bounded convex region
+with two distinct starting points \(S,T\) anywhere on it. Prove that
+there are two fixed locations such that Bob can replace \emph{any}
+strategy by a mixture of those locations. The same replacement must
+give an equal or lower expected score against \emph{every} placement
+by Alice. Which two locations must they be? If Bob's original strategy
+is to place his portal at a fixed point \(B\), find all mixing
+probabilities that work.
+\end{statement}
+\hint{For (a), try the four corners first. To test a candidate strategy,
+let the opponent play anywhere. For (b), test the proposed replacement
+against Alice's two most extreme placements, then compare it with each
+possible route.}
+\begin{solution}
+Write \(A,B\) for Alice's and Bob's portals, \(UV\) for the distance
+between points \(U,V\), and \(D=ST\). On either board the score is
+\[
+  L(A,B)=\min\{D,\,SA+BT,\,SB+AT\}.
+\]
+The three routes go directly, jump from \(A\) to \(B\), or jump from
+\(B\) to \(A\). Convexity keeps all straight walking segments on the
+board. Multiple jumps cannot help. From the first portal entered to the
+last portal exited, one free jump suffices if they differ, and the whole
+detour can be dropped if they coincide.
+
+\subsection*{(a) The rectangle}
+Call the other two corners \(X=(0,1)\) and \(Y=(2,0)\).
+If Bob places his portal at \(S\), the score is \(AT\). If he places it
+at \(T\), the score is \(SA\). Both distances are at most the diagonal
+\(D=\sqrt5\).
+
+\begin{center}
+\begin{tikzpicture}[scale=2.55,>=Stealth,
+    every node/.style={font=\LARGE,text=BookGray},
+    dot/.style={circle,inner sep=0pt,minimum size=9pt,fill=BookBlue},
+    jump/.style={->,BookGray,dashed,line width=1.1pt,shorten <=5pt,shorten >=5pt},
+    walk/.style={->,BookGreen,line width=2pt,shorten <=5pt,shorten >=3pt}]
+  \foreach \offset in {0,2.6}{
+    \begin{scope}[shift={(\offset,0)}]
+      \draw[fill=BookBlue!3,draw=BookGray!60,thin] (0,0) rectangle (2,1);
+      \node[fill=BookOrange,inner sep=3.7pt] at (0,0) {};
+      \node[dot,fill=BookGray,minimum size=5pt] at (2,1) {};
+      \node[below=3pt,BookOrange] at (0,0) {$S$};
+      \node[above=3pt] at (2,1) {$T$};
+    \end{scope}
+  }
+  \node[dot] at (0,1) {};
+  \node[above=3pt,BookBlue] at (0,1) {$X$};
+  \draw[jump] (0,0) -- (0,1);
+  \draw[walk] (0,1) -- node[below=2pt,BookGreen] {$2$} (2,1);
+  \begin{scope}[shift={(2.6,0)}]
+    \node[dot] at (2,0) {};
+    \node[below=3pt,BookBlue] at (2,0) {$Y$};
+    \draw[jump] (0,0) -- (2,0);
+    \draw[walk] (2,0) -- node[left=2pt,BookGreen] {$1$} (2,1);
+  \end{scope}
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{With Bob's portal at \(S\), Alice's choices
+\(X\) and \(Y\) leave walks of length \(2\) and \(1\). Moving Bob's
+portal to \(T\) swaps the two lengths.}
+\end{center}
+
+This suggests that each player should toss a fair coin between their
+two corners. The challenge is to rule out a better placement elsewhere.
+
+\textbf{Bob's guarantee.}
+If Bob tosses a fair coin and Alice places her portal at \(A=(x,y)\),
+the mean score is \((SA+AT)/2\). Walking along horizontal and vertical segments
+gives the bounds
+\[
+  SA\le x+y,\qquad AT\le (2-x)+(1-y).
+\]
+Their sum is at most \(3\). Equality requires both walks to be straight,
+so \(A\) must share a coordinate with each of \(S\) and \(T\).
+This happens exactly at \(X\) and \(Y\). Bob therefore holds the mean
+to at most \(3/2\).
+
+\textbf{Alice's guarantee.}
+Now let Alice toss her fair coin and let Bob choose any \(B\).
+The two possible scores are
+\[
+\begin{aligned}
+ L(X,B)&=\min\{\sqrt5,\,1+BT,\,2+SB\},\\
+ L(Y,B)&=\min\{\sqrt5,\,2+BT,\,1+SB\}.
+\end{aligned}
+\]
+Both are at least \(1\). Since \(SB+BT\ge\sqrt5>2\), at least one
+of \(SB,BT\) exceeds \(1\). If \(BT>1\), the first score is at least
+\(2\). If \(SB>1\), the second is at least \(2\). Thus the average is
+at least \(3/2\). Equality requires one score to be \(1\), forcing
+\(B=S\) or \(B=T\).
+
+\textbf{Uniqueness.}
+The guarantees agree. Against the opponent's fair coin, any positive
+probability outside one's two corners makes the corresponding bound
+strict. If Alice favours \(X\), Bob can choose \(T\) to make the walk
+of length \(1\) more likely, bringing the mean below \(3/2\).
+If Bob favours \(S\), Alice can choose \(X\) to make the walk of
+length \(2\) more likely, raising the mean above \(3/2\).
+The opposite biases are ruled out by symmetry. Thus the unique equilibrium is
+\[
+\boxed{\begin{gathered}
+ V=\tfrac32,\\
+ \Prob(A=X)=\Prob(A=Y)=\tfrac12,\\
+ \Prob(B=S)=\Prob(B=T)=\tfrac12.
+\end{gathered}}
+\]
+
+\subsection*{(b) Reducing Bob's choices to two points}
+The two locations are forced. Against \(A=T\), Bob can achieve zero
+by choosing \(B=S\), and every other placement gives a positive score.
+Any replacement must therefore allow \(S\). Taking \(A=S\) similarly
+forces \(T\).
+
+Fix Bob's original point \(B\). Let the replacement choose \(S\) with
+probability \(p\) and \(T\) with probability \(1-p\). Its expected
+score against \(A\) is
+\[
+  F_p(A)=p\min\{D,AT\}+(1-p)\min\{D,SA\}.
+\]
+Here the direct route matters, since \(S,T\) need not be the farthest
+points on the board.
+
+\textbf{Necessary conditions.}
+Against \(A=S\), the replacement scores \(pD\) on average, while the
+original scores \(\min\{D,BT\}\). Against \(A=T\), the corresponding
+scores are \((1-p)D\) and \(\min\{D,SB\}\). Hence we need
+\[
+  pD\le BT,\qquad (1-p)D\le SB.
+\]
+Equivalently, the full candidate interval is
+\[
+  \boxed{\max\{0,1-SB/D\}\le p\le\min\{1,BT/D\}.}
+\]
+It is nonempty because \(SB+BT\ge D\).
+
+\begin{center}
+\begin{tikzpicture}[scale=2.1,>=Stealth,
+    every node/.style={font=\LARGE,text=BookGray},
+    dot/.style={circle,inner sep=0pt,minimum size=6pt,fill=BookGray}]
+  \coordinate (S) at (0,0);
+  \coordinate (T) at (5,0);
+  \coordinate (B) at (1.8,2.4);
+  \draw[BookGray,thick] (S) -- node[below] {$5$} (T);
+  \draw[BookBlue,very thick] (S) -- node[above left,BookBlue] {$3$} (B)
+    -- node[above right,BookBlue] {$4$} (T);
+  \node[fill=BookOrange,inner sep=3.7pt] at (B) {};
+  \node[above=4pt,BookOrange] at (B) {$B$};
+  \node[dot] at (S) {};
+  \node[dot] at (T) {};
+  \node[left=2pt] at (S) {$S$};
+  \node[right=2pt] at (T) {$T$};
+  \draw[BookGray,thick] (0,-.9) -- (5,-.9);
+  \draw[BookGreen,line width=3pt] (2,-.9) -- (4,-.9);
+  \foreach \x in {0,5} \draw[BookGray,thick] (\x,-.83) -- (\x,-.97);
+  \foreach \x in {2,4} \node[dot,fill=BookGreen,minimum size=8pt] at (\x,-.9) {};
+  \node[below=2pt] at (0,-.9) {$0$};
+  \node[below=2pt] at (5,-.9) {$1$};
+  \node[below=2pt,BookGreen] at (2,-.9) {$2/5$};
+  \node[below=2pt,BookGreen] at (4,-.9) {$4/5$};
+  \node[left=3pt] at (0,-.9) {$p$};
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{For \(SB=3\), \(BT=4\) and \(ST=5\),
+Bob may put any probability from \(2/5\) to \(4/5\) on \(S\).}
+\end{center}
+
+\textbf{Sufficiency.}
+For any \(p\) in the interval and any \(A\), we have \(F_p(A)\le D\).
+Bounding just one term at a time by its share of the direct distance gives
+\[
+\begin{aligned}
+ F_p(A)&\le pD+(1-p)SA \le BT+SA,\\
+ F_p(A)&\le p\,AT+(1-p)D \le AT+SB.
+\end{aligned}
+\]
+Thus \(F_p(A)\) is at most each of the three route lengths, so
+\(F_p(A)\le L(A,B)\). The same coin works against every \(A\).
+
+Finally, if Bob originally randomizes \(B\), choose the left endpoint
+\(p(B)\) of the interval for each \(B\). Averaging the inequality over
+his original strategy gives a single coin with probability
+\(\mathbb E[p(B)]\) of choosing \(S\). This coin works against every
+fixed placement by Alice and hence against every mixture she might use.
+\end{solution}
+% END PROBLEM
