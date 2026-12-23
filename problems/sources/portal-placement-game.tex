@@ -1,5 +1,5 @@
 % BEGIN PROBLEM
-\problem{2200}{Portal Placement Game}{Game Theory,Geometry,Minimax,Nash Equilibrium}
+\problem{4000}{Portal Placement Game}{Game Theory,Geometry,Minimax,Nash Equilibrium}
 \begin{statement}
 Let \(S=(0,0)\) and \(T=(2,1)\) be opposite corners of a
 \(2\times 1\) rectangle. Two players, Alice and Bob, simultaneously
@@ -56,21 +56,44 @@ give an equal or lower expected shortest distance against \emph{every}
 placement by Alice. Which two locations must they be? If Bob's original strategy
 is to place his portal at a fixed point \(B\), find all mixing
 probabilities that work.
+
+\textbf{For (c) and (d)}, fix two points \(S,T\) one unit apart in the
+plane. Both players must place their portals in the same closed, bounded
+set \(R\) containing \(S\) and \(T\). Only portal placement is restricted.
+A route may now go anywhere in the plane, even outside \(R\). The set
+need not be convex, connected or of positive area.
+
+Let \(1/2<x<1\). Among all such sets for which the expected shortest
+distance under optimal play is \emph{exactly} \(x\), find the maximum
+area and describe all sets attaining it.
+
+\textbf{(c) [2600]} Suppose a half-turn about the midpoint of \(ST\)
+leaves \(R\) unchanged. Give a closed formula for the maximum area.
+
+\textbf{(d) [4000]} Remove the symmetry requirement. Determine when
+symmetry is optimal, find all transitions as \(x\) varies, and give a
+way to compute the maximum area to arbitrary precision. You may define
+constants by equations with proved unique roots on specified intervals.
+A rigorous computer-assisted proof is allowed.
+
+In both cases, what happens at \(x=1/2\) and \(x=1\)?
 \end{statement}
 \hint{For (a), try the four corners first. To test a candidate strategy,
 let the opponent play anywhere. For (b), test the proposed replacement
 against Alice's two most extreme placements, then compare it with each
-possible route.}
+possible route. For (c), pair a point with its half-turn image.
+For (d), fix Bob's mixing probability first. Which points can Alice
+be allowed to choose without exceeding the target?}
 \begin{solution}
 Write \(A,B\) for Alice's and Bob's portals, \(UV\) for the Euclidean
-distance between points \(U,V\), and \(D=ST\). On either board the
+distance between points \(U,V\), and \(D=ST\). In every part the
 shortest distance between the two fixed points is
 \[
   L(A,B)=\min\{D,\,SA+BT,\,SB+AT\}.
 \]
 The three routes go directly, jump from \(A\) to \(B\), or jump from
-\(B\) to \(A\). Convexity keeps all straight-line segments on the
-board. Multiple jumps cannot help. From the first portal entered to the
+\(B\) to \(A\). In (a) and (b), convexity keeps straight segments on the board.
+In (c) and (d), travel is unrestricted. Multiple jumps cannot help. From the first portal entered to the
 last portal exited, one free jump suffices if they differ, and the whole
 detour can be dropped if they coincide.
 
@@ -233,5 +256,679 @@ Finally, if Bob originally randomizes \(B\), choose the left endpoint
 his original strategy gives a single coin with probability
 \(\mathbb E[p(B)]\) of choosing \(S\). This coin works against every
 fixed placement by Alice and hence against every mixture she might use.
+
+\subsection*{(c) Maximum area with central symmetry}
+
+\textbf{Why Bob can use a fair coin.}
+The formula for \(L\) and the proof of (b) still apply. Every straight
+segment is now available, even across a gap in \(R\).
+Write \(u=SA\), \(v=AT\), and let
+\[
+ m(A)=\tfrac12\big(\min(1,u)+\min(1,v)\big).
+\]
+Bob can choose \(S\) and \(T\) equally often, giving \(m(A)\) against
+each \(A\). Conversely, Alice can choose a point maximizing \(m\) and
+its half-turn image with equal probabilities. This swaps \(u\) and \(v\),
+so either endpoint for Bob gives the same mean. By (b), no other
+placement helps him. Hence the value is \(\max_{A\in R}m(A)\).
+Only the exchange of the two distances was needed. The same answer
+holds if we require reflection symmetry across the perpendicular
+bisector of \(ST\) instead.
+
+\textbf{Recovering the shape.}
+Every allowed point must satisfy \(m(A)\le x\). Now \(2m(A)\) is
+the least of \(u+v,1+u,1+v,2\). Since \(2x<2\), the largest possible set is
+\[
+ \boxed{\begin{gathered}
+ R_* = \{u+v\le 2x\} \\
+ {}\cup\{u\le r\}\cup\{v\le r\},\qquad r=2x-1.
+ \end{gathered}}
+\]
+The first set is a filled ellipse with foci \(S,T\), semi-major axis
+\(x\) and semi-minor axis \(b=\sqrt{x^2-1/4}\). The other two are closed
+disks. They appear because the direct route always has length one.
+
+This union is symmetric and contains both endpoints. At the top of
+the ellipse, \(u=v=x\), so its value is exactly \(x\). It is the
+unique maximizer. A proper closed subset would miss a neighbourhood
+of some point of the union, and even at a boundary point that
+neighbourhood meets the interior in positive area.
+
+\begin{center}
+\begin{tikzpicture}[scale=5.6,
+  every node/.style={text=BookGray,font=\LARGE},
+  dot/.style={circle,fill=BookGray,inner sep=0pt,minimum size=6pt}]
+  \foreach \c in {-.5,.5}
+    \filldraw[fill=BookOrange!24,draw=BookOrange,line width=1.4pt] (\c,0) circle (.6);
+  \filldraw[fill=BookBlue!16,draw=BookBlue,line width=1.4pt]
+    (0,0) ellipse (.8 and .6245);
+  \foreach \c in {-.5,.5}
+    \draw[dashed,BookOrange,thick] (\c,0) circle (.6);
+  \draw[BookGray,thin] (-1.1,0) -- (1.1,0);
+  \foreach \c in {-.32,.32}
+    \draw[BookGreen,line width=1.6pt] (\c,-.57236) -- (\c,.57236);
+  \draw[BookBlue,thick] (-.5,0) -- (0,.6245)
+     -- (.5,0) ;
+  \node[BookBlue] at (-.155,.325) {$x$};
+  \node[BookBlue] at (.155,.325) {$x$};
+  \foreach \c/\lab in {-.5/S,.5/T,0/O}{
+    \node[dot] at (\c,0) {};
+    \node[below=2pt] at (\c,0) {$\lab$};
+  }
+  \node[dot,fill=BookBlue] at (0,.6245) {};
+  \node[dot,fill=BookGreen] at (.32,.57236) {};
+  \node[above=3pt,BookGreen] at (.32,.57236) {$P$};
+  \draw[BookOrange,line width=1.3pt] (.5,0) -- (1.1,0) ;
+  \node[BookOrange] at (.91,.089) {$r$};
+  \draw[BookGreen,thick] (0,-.25) -- (.32,-.25) node[midway,below,BookGreen] {$w$};
+  \draw[BookGreen,thick] (0,-.225) -- (0,-.275);
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{At \(x=0.8\), the two disks overlap.
+The green chords split the union into one central strip of the blue
+ellipse and two circular segments. The orange tips add area beyond
+the ellipse.}
+\end{center}
+
+\textbf{Counting each piece once.}
+Put the origin \(O\) at the midpoint and \(T\) on the right.
+At the upper intersection \(P\) of the ellipse and the disk about
+\(T\), we have \(PT=r\) and \(PS=2x-r=1\).
+Subtracting squared distances gives its horizontal coordinate
+\[
+ w=\frac{1-r^2}{2}=2x(1-x).
+\]
+On the right half, the disk about \(T\) covers any part of the other
+disk. Its upper boundary crosses the ellipse just once, at \(P\), and
+extends farther to the right. Consequently the maximum area is
+\[
+ \begin{aligned}
+  &4b\int_0^w\sqrt{1-y^2/x^2}\,dy\\
+  &\quad+4\int_w^{1/2+r}\sqrt{r^2-(y-1/2)^2}\,dy .
+ \end{aligned}
+\]
+Define \(f(q)=\arcsin q+q\sqrt{1-q^2}\), with angles in radians.
+Since \(f'(q)=2\sqrt{1-q^2}\) and \((w-1/2)/r=-r/2\), this becomes
+\[
+ \boxed{\begin{aligned}
+ M_{\rm sym}(x)={}&2xb\, f(2-2x)\\
+ &+r^2\big(\pi+2f(r/2)\big).
+ \end{aligned}}
+\]
+
+\textbf{Endpoints.}
+At \(x=1/2\) the ellipse degenerates to the segment \(ST\) and both
+disks to points. Every admissible subset of that segment containing
+\(S,T\) has value \(1/2\) and area zero. At \(x=1\), arbitrarily
+large disks about \(O\) work. Alice can choose a point at least one
+unit from both endpoints. The areas are unbounded, even though
+\(M_{\rm sym}(x)\) tends to \(4\pi/3+\sqrt{3}/2\) as \(x\) increases to one.
+
+\subsection*{(d) Maximum area without symmetry}
+
+\textbf{The answer in brief.}
+An asymmetric set wins for a whole interval of target values.
+In this part \(p\) denotes Bob's probability of choosing \(T\)
+(the complementary probability to the one used in (b)).
+At \(x=0.60\), choosing \(p=0.60\) allows about \(3.39\%\) more
+area than the best symmetric set. The maximizing region then has
+a pointed tip at one endpoint and a circular arc around the other.
+
+\begin{center}
+\begin{tikzpicture}[scale=6.6,
+    every node/.style={text=BookGray,font=\LARGE},
+    dot/.style={circle,fill=BookGray,inner sep=0pt,minimum size=6pt}]
+  \begin{scope}[shift={(0,.88)}]
+    \foreach \c in {-.5,.5}
+      \filldraw[fill=BookOrange!24,draw=BookOrange,line width=1.4pt] (\c,0) circle (.2);
+    \filldraw[fill=BookBlue!16,draw=BookBlue,line width=1.4pt]
+      (0,0) ellipse (.6 and .331662);
+    \foreach \c in {-.5,.5}
+      \draw[BookOrange,dashed,thick] (\c,0) circle (.2);
+    \node[anchor=west] at (.77,0) {$p=\frac12$};
+    \node[BookBlue] at (0,.14) {$0.701733$};
+  \end{scope}
+  \filldraw[fill=BookOrange!24,draw=BookOrange,line width=1.4pt] (-.5,0) circle (.333333);
+  \filldraw[fill=BookBlue!16,draw=BookBlue,line width=1.4pt]
+    plot[domain=0:360,samples=121,variable=\t]
+      ({.5*(1.2-.2*cos(\t))*cos(\t)},
+       {.5*sqrt(max(0,(1.2-.2*cos(\t))^2-1))*sin(\t)}) -- cycle;
+  \draw[BookOrange,dashed,thick] (-.5,0) circle (.333333);
+  \node[anchor=west] at (.77,0) {$p=\frac35$};
+  \node[BookBlue] at (.016,.119) {$0.725517$};
+  \foreach \y in {0,.88}{
+    \draw[BookGray,densely dashed] (-.5,\y) -- (.5,\y);
+    \node[dot] at (-.5,\y) {};
+    \node[dot] at (.5,\y) {};
+    \node[below=1pt] at (-.5,\y) {$S$};
+    \ifdim\y pt=0pt
+      \node[below right=1pt] at (.5,\y) {$T$};
+    \else
+      \node[below=1pt] at (.5,\y) {$T$};
+    \fi
+  }
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{Both sets have value \(0.60\) and are
+drawn to the same scale. The numbers are total areas. Below, the
+blue ellipse has become a weighted oval, the orange disk at \(S\)
+has grown, and the disk at \(T\) has shrunk to a point.}
+\end{center}
+
+\textbf{Which regions can be optimal?}
+With \(u=SA\) and \(v=AT\), Bob's mixture gives
+\[
+ G_p(A)=p\min(1,u)+(1-p)\min(1,v).
+\]
+By (b), Bob need only minimize \(\max_{A\in R}G_p(A)\) over
+\(0\le p\le 1\). This minimum exists by compactness and continuity.
+
+Here is a direct check that Alice can attain the same value. At either
+end of the probability interval the maximum is one, since \(R\)
+contains \(S,T\). If the minimum is below one, its minimizer is
+interior. Among the maximizing points there must be slopes
+\(\min(1,u)-\min(1,v)\) of both signs, or a zero slope.
+Indeed, take a sequence of probabilities approaching a minimizer
+from the right. Each maximizing point along the sequence must have
+nonnegative slope, since its line at the minimizer lies at or below
+the minimum value. Approaching from the left gives nonpositive slopes. Compactness gives limits that still maximize.
+Alice can mix these limits to make the mean slope zero. This gives the
+same expectation against every endpoint mixture and, by (b), at least
+as much against every Bob strategy. If the minimum is one, a maximizing
+point at \(p=1/2\) already has \(u,v\ge1\).
+
+For value \(x\), Bob's optimal \(p\) must satisfy \(1-x\le p\le x\)
+by testing \(A=S,T\). Thus \(R\) lies in
+\(R_p=\{A:G_p(A)\le x\}\). Expanding the minimum as in (c) gives
+\[
+ \boxed{\begin{aligned}
+ R_p={}&\{pu+(1-p)v\le x\}\\
+ &{}\cup\{u\le r_S\}\cup\{v\le r_T\},\\
+ r_S={}&\frac{x+p-1}{p},\qquad
+ r_T=\frac{x-p}{1-p}.
+ \end{aligned}}
+\]
+The first piece is a filled \emph{Cartesian oval}, bounded by a curve
+of constant weighted sum of distances. The other pieces are disks.
+Every one of these unions has value \emph{exactly} \(x\).
+Bob guarantees at most \(x\) by construction, and Alice can use a
+point with \(u=v=x\). Both routes through the portals then have
+length at least \(x\), wherever Bob places his portal.
+
+As in (c), a proper closed subset loses positive area. Even when a disk
+has radius zero its centre belongs to the oval, which is convex and
+has interior. Thus it suffices to maximize the area of this family.
+Reflection exchanges \(p\) and \(1-p\), so we first take \(p\ge1/2\).
+
+\textbf{An area formula for any bias.}
+Use the variables
+\[
+ h=2x-1,\quad k=2p-1,\quad 0\le k\le h<1.
+\]
+Write \(\mathcal A(h,k)\) for the area of \(R_p\).
+For its right half, set
+\[
+ a=\frac{1-h}{1-k},\qquad r=1-a=r_T.
+\]
+In coordinates with \(S=(-1/2,0)\), \(T=(1/2,0)\), write
+\(s=u+v\) and \(t=u-v\). For a point \((X,Y)\) in the upper right
+quadrant, subtracting and adding the two squared distances gives
+\[
+ X=\frac{st}{2},\qquad
+ Y=\frac12\sqrt{(s^2-1)(1-t^2)}.
+\]
+Here \(s\ge1\), \(0\le t\le1\). On the oval's boundary,
+\(s=1+h-kt\). The boundary meets the circle about \(T\) at
+\(u=1,\ v=r\), hence \(t=a\). Up to that point both distances
+on the oval are at most one. Beyond it the cap on \(u\) replaces
+the oval boundary by \(v=r\). More explicitly, on each fixed \(t\)
+the upper limit for \(s\) is
+\[
+ \begin{cases}
+ 1+h-kt,&0\le t\le a,\\
+ 2r+t,&a\le t\le1 .
+ \end{cases}
+\]
+This follows by increasing \(s\) from one until \(G_p=x\).
+The horizontal coordinate increases along both pieces since
+\(1+h-2kt>0\) on the first and \(r+t>0\) on the second.
+
+\begin{center}
+\begin{tikzpicture}[scale=7.3,
+  every node/.style={font=\LARGE,text=BookGray},
+  dot/.style={circle,fill=BookGray,inner sep=0pt,minimum size=6pt}]
+  \filldraw[fill=BookBlue!16,draw=BookBlue,line width=1.4pt]
+    (0,0) -- plot[domain=0:.7,samples=65,variable=\t]
+    ({.5*(1.44-.2*\t)*\t},{.5*sqrt(((1.44-.2*\t)^2-1)*(1-\t*\t))})
+    -- (.455,0) -- cycle;
+  \filldraw[fill=BookOrange!24,draw=BookOrange,line width=1.4pt]
+    (.455,0) -- (.455,.296606) arc[start angle=98.627,end angle=0,radius=.3] -- cycle;
+  \draw[BookGray,thick] (-.5,0) -- (.8,0);
+  \draw[BookGray,densely dashed] (-.5,0) -- (.455,.296606)
+    node[pos=.28,above left] {$1$};
+  \draw[BookOrange,thick] (.455,.296606) -- (.5,0) node[midway,right,BookOrange] {$r$};
+  \draw[BookGreen,thick] (.455,.296606) -- (.455,0);
+  \node[dot,fill=BookGreen] at (.455,.296606) {};
+  \node[above right,BookGreen] at (.455,.296606) {$t=a$};
+  \node[BookBlue] at (.181,.322) {oval};
+  \node[BookOrange] at (.664,.11) {cap};
+  \node[dot] at (-.5,0) {};
+  \node[dot] at (0,0) {};
+  \node[dot] at (.5,0) {};
+  \node[below=2pt] at (-.5,0) {$S$};
+  \node[below=2pt] at (0,0) {$O$};
+  \node[below=2pt] at (.5,0) {$T$};
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{The upper right quadrant for \(x=0.72\),
+\(p=0.60\). At the join, the distances to \(S\) and \(T\) are one
+and \(r=0.30\). Reflect across the horizontal axis to count the whole
+right half.}
+\end{center}
+
+The vertical line through the join is \(X=(1-r^2)/2\).
+The circular segment to its right has area
+\(K(r)=r^2(\pi/2+f(r/2))\), using \(f\) from (c).
+On the oval, integrate \(2Y\,dX\). With \(s=1+h-kt\) and
+\(W=\sqrt{(s^2-1)(1-t^2)}\), the result is
+\[
+ \begin{aligned}
+ P(h,k)&=K(r)+\frac12\int_0^a W(s-kt)\,dt,\\
+ \mathcal A(h,k)&=P(h,k)+P(h,-k).
+ \end{aligned}
+\]
+In the second term recompute \(a,r,s\) with \(-k\).
+At \(k=h\) the right cap vanishes and the radical simplifies to
+\((1-t)\sqrt{h(2+h-ht)(1+t)}\). At \(k=0\) we recover (c).
+
+\textbf{The maximizing probability.}
+The following three constants are specified by unique roots below.
+The brackets are certified by interval arithmetic.
+\[
+\begin{aligned}
+ 0.5291165831&<\alpha<0.5291165833,\\
+ 0.5489770997&<\beta <0.5489770999,\\
+ 0.6703698760&<\gamma<0.6703698763.
+\end{aligned}
+\]
+Up to reflection, the complete answer is
+\[
+\boxed{\begin{array}{c|c}
+ \text{Target}&\text{Optimal }p\\ \hline
+ 1/2<x\le\alpha & 1/2\\
+ \alpha<x<\beta & (1+k_*)/2\\
+ \beta\le x<\gamma & x\\
+ x=\gamma & 1/2\text{ or }x\\
+ \gamma<x<1 & 1/2
+\end{array}}
+\]
+In the second row, \(k_*\) is the unique root of
+\(\mathcal A_k(h,k)=0\) in \(0<k<h\). Subscripts indicate partial
+derivatives. For any listed \(p\) the maximum area is
+\[
+ \boxed{M(x)=\mathcal A(2x-1,2p-1).}
+\]
+The maximizing sets are precisely the corresponding \(R_p\) and their
+reflections. Different probabilities give different sets, since their
+rightmost coordinates \(1/2+r_T\) differ. At \(\alpha\) and
+\(\beta\) the neighbouring formulas meet continuously. For
+\(\alpha<x<\gamma\) there are two reflected maximizers, and at
+\(\gamma\) there are three maximizers including the symmetric one.
+
+If symmetry is \emph{forbidden}, the same area is attained for
+\(\alpha<x\le\gamma\). Elsewhere in \(1/2<x<1\), it is only a
+supremum among asymmetric sets. Take \(p\ne1/2\) tending to \(1/2\)
+and use continuity of the area formula.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={text=BookGray,font=\Large},
+  dot/.style={circle,inner sep=0pt,minimum size=7pt},
+  curve/.style={line width=2.4pt,line cap=round,line join=round}]
+  \foreach \yy/\val in {0/0.50,1.6/0.55,3.2/0.60,4.8/0.65}{
+    \draw[BookGray!22] (0,\yy) -- (12,\yy);
+    \node[left=4pt] at (0,\yy) {$\val$};
+  }
+  \foreach \xx/\val in {0/0.50,2.7/0.55,5.4/0.60,8.1/0.65,10.8/0.70}{
+    \draw[BookGray!22] (\xx,0) -- (\xx,5.75);
+    \node[below=5pt] at (\xx,0) {$\val$};
+  }
+  \draw[BookGray,thick,->] (0,-.08)--(0,6.15) node[left] {$p$};
+  \draw[BookGray,thick,->] (0,0)--(12.55,0) node[right] {$x$};
+  \draw[BookBlue,curve] (0,0)--(1.5723,0);
+  \draw[BookGreen,curve] plot coordinates {
+   (1.5723,0) (1.57433,.06923) (1.58007,.13528) (1.58953,.20133)
+   (1.60269,.26737) (1.61955,.33340) (1.64013,.39942)
+   (1.66442,.46541) (1.69241,.53139) (1.72412,.59734)
+   (1.75953,.66325) (1.79865,.72912) (1.84149,.79494)
+   (1.88803,.86069) (1.93828,.92636) (1.99223,.99193)
+   (2.04990,1.05738) (2.11128,1.12267) (2.17636,1.18776)
+   (2.24516,1.25261) (2.31766,1.31712) (2.39387,1.38118)
+   (2.47379,1.44460) (2.55742,1.50703) (2.64476,1.56727)};
+  \draw[BookOrange,curve] (2.64476,1.56727)--(9.19997,5.45184);
+  \draw[BookBlue,curve] (9.19997,0)--(12,0);
+  \draw[BookGray,dashed,thick] (9.19997,.12)--(9.19997,5.33);
+  \node[dot,fill=BookGreen] at (1.5723,0) {};
+  \node[dot,fill=BookGreen] at (2.64476,1.56727) {};
+  \node[dot,fill=BookOrange] at (9.19997,5.45184) {};
+  \node[dot,fill=BookBlue] at (9.19997,0) {};
+  \node[above left=2pt,BookGreen] at (1.5723,0) {$\alpha$};
+  \node[above left=2pt,BookGreen] at (2.64476,1.56727) {$\beta$};
+  \node[right=3pt,BookGray] at (9.19997,3) {$x=\gamma$};
+  \node[above left=2pt,BookOrange] at (6,3.55) {$p=x$};
+  \node[above=4pt,BookBlue] at (10.8,0) {$p=1/2$};
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{The optimal branch with \(p\ge1/2\),
+enlarged near the transitions. The green curve is computed by bisection.
+At the dashed line only the two marked probabilities are optimal on
+this branch. The horizontal line continues up to \(x=1\), excluded.}
+\end{center}
+
+\textbf{Numerical values.}
+For the interior branch, bisect in \(k\) using the derivative below.
+A positive derivative moves the lower bound up. A negative derivative
+moves the upper bound down. For example, at \(x=0.54\) we start
+with \(0\le k\le0.08\). The derivative is positive at \(0.04\),
+\(0.06\) and \(0.07\), then negative at \(0.075\). Continuing gives
+\(0.5366176339<p<0.5366176342\). The table compares the largest
+symmetric area with the unrestricted maximum, rounded to six decimals.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\(x\) & \(p\) & \(M_{\rm sym}\) & \(M\)\\ \hline
+0.51 & 0.500000 & 0.161748 & 0.161748\\
+0.53 & 0.510468 & 0.299313 & 0.299330\\
+0.54 & 0.536618 & 0.357856 & 0.359895\\
+0.55 & 0.550000 & 0.414520 & 0.420437\\
+0.60 & 0.600000 & 0.701733 & 0.725517\\
+0.62 & 0.620000 & 0.825534 & 0.850566\\
+0.65 & 0.650000 & 1.025112 & 1.040854\\
+0.67 & 0.670000 & 1.168488 & 1.168850\\
+0.68 & 0.500000 & 1.243481 & 1.243481\\
+0.70 & 0.500000 & 1.400358 & 1.400358\\
+0.80 & 0.500000 & 2.333903 & 2.333903\\
+0.90 & 0.500000 & 3.541801 & 3.541801\\
+0.99 & 0.500000 & 4.888934 & 4.888934
+\end{tabular}
+\end{center}
+
+At \(x=1/2\) the only possible mixing probability is \(1/2\), so
+the segment argument from (c) applies without symmetry. At \(x=1\)
+the same disks prove unboundedness.
+
+\textbf{Why these are the only four regimes.}
+A numerical search suggests the three transitions, but it can miss
+a narrow peak. We will bound derivatives over whole intervals. The
+finite computations in this proof can be reproduced with
+\href{verify.py}{verify.py}. Save the file and run
+\texttt{python verify.py} with Python 3.10 or later. It uses only
+the standard library. We first derive the quantities to check, then
+show how the signs force the answer.
+
+\textbf{How the area changes.}
+For a single half \(P(h,k)\) allow \(-h\le k\le h\). Write
+\[
+ \ell=1-k,\quad U=s^2-1,\quad V=1-t^2,\quad W=\sqrt{UV}.
+\]
+The change of variables \((s,t)\mapsto(X,Y)\) above has absolute
+Jacobian \((s^2-t^2)/(4W)\). Counting both signs of \(Y\) gives
+\[
+ J(s,t)=\frac{U+V}{2W}.
+\]
+Integrate \(J\) from \(s=1\) to the piecewise upper limit found
+above, then in \(t\) from zero to one. When differentiating, the
+two terms from the moving join \(t=a\) cancel because the upper
+limits agree. On the oval the upper limit changes by
+\(dh-t\,dk\). On the circular arc an increase \(dr\) adds a thin
+strip of area equal to the exposed arc length times \(dr\), to
+first order. Indeed, the radius to the join has horizontal
+component \(-r^2/2\), so the exposed angle is
+\(L=\pi+2\arcsin(r/2)\). Set \(g(r)=rL\). Since
+\(r_h=1/\ell\) and \(r_k=-a/\ell\), we get
+\[
+ \begin{aligned}
+ P_k(h,k)&=-\frac{a}{\ell}g(r)-\int_0^a tJ(s,t)\,dt,\\
+ P_h(h,k)&=\frac{g(r)}{\ell}+\int_0^a J(s,t)\,dt.
+ \end{aligned}
+\]
+From now on evaluate the integrands at \(s=1+h-kt\).
+In particular \(\mathcal A_k=P_k(h,k)-P_k(h,-k)\).
+Even derivatives in \(k\) add instead.
+
+These formulas extend to the edge by one-sided limits. Indeed,
+for \(0\le t\le a\) we have \(h(1-t)\le s-1\le1-t\), so
+\[
+ h\le R_0=\frac UV\le3,\qquad
+ J=\frac{\sqrt{R_0}+1/\sqrt{R_0}}2.
+\]
+This gives a uniform bound near any fixed \(0<h<1\), allowing
+passage to the limit under the integral. When \(k=h\), cancel the
+common factor \(1-t\) to obtain \(R_0=h(2+h-ht)/(1+t)\).
+All higher derivatives below are used only where \(|k|<h\).
+
+\textbf{Three equations for the transitions.}
+The first detects the loss of a local maximum at the fair coin.
+The second detects when the optimal bias reaches the edge. The
+third compares the two competing areas directly. Define
+\[
+ \begin{aligned}
+ C(h)&=\frac{[h(2+h)]^{3/2}}{1+h}\,\mathcal A_{kk}(h,0),\\
+ E(h)&=\mathcal A_k(h,h),\\
+ \Delta(h)&=\mathcal A(h,h)-\mathcal A(h,0).
+ \end{aligned}
+\]
+The positive factor in \(C\) removes a singularity near zero.
+The following bounds are certified below. In each row the last
+column gives the signs of the function at the lower and upper
+bounds printed earlier for the corresponding constant, after
+converting \(x\) to \(h=2x-1\).
+\[
+ \begin{array}{c|c|c|c}
+ \text{Equation}&h\text{ interval}&\text{Slope}&\text{Signs}\\ \hline
+ C(2\alpha-1)=0 &(0,0.11]& C'>0 &-,+\\
+ E(2\beta-1)=0 &[0.058,0.11]& E'>0 &-,+\\
+ \Delta(2\gamma-1)=0 &[0.26,0.4]&\Delta'<0 &+,-
+ \end{array}
+\]
+Thus each equation has exactly one root in its indicated interval.
+It remains to exclude any other way of achieving a larger area.
+
+\textbf{From signs to global maxima.}
+Fix \(h\), use \(z=k/h\) on the interval \([0,1]\), and put
+\[
+ D_1=\frac{\mathcal A_k}{1-h},\qquad
+ D_2=\frac{\mathcal A_{kk}}{1-h}.
+\]
+The cutoffs in the next four checks are convenient rational
+numbers for bounding derivatives. The actual transitions are
+the roots just defined.
+
+\emph{For \(0<h\le0.11\)}, the checker proves
+\(\mathcal A_{kkkk}<0\) throughout the interior. By evenness,
+\(\mathcal A_{kkk}(h,0)=0\), so \(\mathcal A_k\) is strictly
+concave for positive \(k\). It starts at zero. Its secant slope
+\(\mathcal A_k(h,k)/k\) therefore decreases strictly, starting
+at \(\mathcal A_{kk}(h,0)\) and ending at \(E(h)/h\).
+If \(C(h)\le0\), the unique maximum is at zero. If \(C(h)>0\),
+we have \(h>0.058\), so we can use the second row above.
+For \(E(h)<0\) there is a unique interior maximum, and for
+\(E(h)\ge0\) the area increases up to \(k=h\).
+The maximizing \(z\) varies continuously here. Any limit of
+maximizers along a converging sequence of \(h\)'s must maximize
+the limiting continuous function on \([0,1]\), whose maximizer
+is unique.
+
+\emph{For \(0.11\le h\le0.26\)}, the checker proves \(D_2>0\)
+on \(0\le z\le0.4\) and \(D_1>0\) on \(0.4\le z\le1\).
+Since \(\mathcal A_k(h,0)=0\), the area increases all the way
+to \(k=h\).
+
+\emph{For \(0.26\le h\le0.4\)}, the checker proves
+\(\mathcal A_{kkkk}>0\) for \(0\le z\le0.5\).
+Now \(\mathcal A_k\) is strictly convex on this interval.
+At any positive zero its slope must exceed the secant slope
+from the origin, which is zero. On \(0.5\le z<1\) the checker
+proves either \(D_2>0\) or \(D_1\ne0\) on each subinterval.
+Thus every interior stationary point is a strict minimum.
+Only the endpoints can win, and \(\Delta\) decides which one.
+This proves the jump and the tie at \(\gamma\).
+
+\emph{For \(0.4\le h<1\)}, it is enough to bound how much area
+could be recovered near \(z=1\). The verified bounds are
+\[
+ \begin{array}{c|c}
+  z &\text{Bound}\\ \hline
+  [0,0.4] & D_2<-0.8\\
+  [0.4,0.7] & D_1<-0.4h\\
+  [0.7,0.85] & D_1<0\\
+  [0.85,1] & D_1<h
+ \end{array}
+\]
+The area decreases strictly up to \(z=0.85\). Integrating the
+first bound twice from \(k=0\), and the next two once, shows
+that the loss by then exceeds
+\[
+ (1-h)h^2\left(\frac{0.8(0.4)^2}{2}+0.4(0.3)\right)
+ =0.184(1-h)h^2.
+\]
+At most \(0.15(1-h)h^2\) can be regained. The fair coin is
+therefore uniquely optimal. This completes the classification
+subject to the interval checks.
+
+\textbf{Computing the answer to any precision.}
+The table of regimes and the integral for \(P\) usually give the
+fastest method. There is also a simple error bound that works even
+if \(x\) is so close to a transition that its branch is uncertain.
+Since \(g\le4\pi/3\), our bound on \(J\) gives
+\[
+ |\mathcal A_k|\le
+ \frac{8\pi}{3(1-h)}+\frac{\sqrt3+1/\sqrt h}{2}=B_h.
+\]
+Evaluate the area on a mesh of \([0,h]\) including both endpoints,
+with largest spacing \(\delta\). If the error at each sample is
+at most \(\varepsilon\), the largest sample differs from the true
+maximum by at most \(\varepsilon+B_h\delta/2\). The integrands
+for \(P\) are continuous on compact intervals, so enclosing their
+ranges on successively finer panels gives arbitrarily small errors.
+At the pointed tip use the cancelled radical above. This method
+also works without deciding exact equality in a root test.
+
+\textbf{Details of the interval proof.}
+Here are the identities and error bounds needed to audit the
+computation. The file calls \(D_1,D_2\) by the shorter names
+\(D,H\). Differentiating \(J\) with \(t\) fixed gives
+\[
+ \begin{aligned}
+ J_s&=\frac{s(U-V)}{2UW},\\
+ J_{ss}&=\frac{(2s^2+1)V-U}{2U^2 W},\\
+ J_{sss}&=\frac{3s\big(U-(2s^2+3)V\big)}{2U^3 W}.
+ \end{aligned}
+\]
+In particular \(J_{ss}\ge0\) and \(J_{sss}\le0\) by \(U/V\le3\).
+To express the moving endpoint terms, set \(w_0=\sqrt{4-r^2}\)
+and define functions of \(a\), with \(r=1-a\),
+\[
+ \begin{aligned}
+ B(a)&=a(3a-2)L-2a^3/w_0,\\
+ Z(a)&=2a^2/w_0,\\
+ F(a,k)&=B(a)+kZ(a),\\
+ q(a)&=a^2 J_s(2-a,a)=\frac{a^2(1+r)}{(2+r)w_0}.
+ \end{aligned}
+\]
+Use \(a_k=a/\ell\) and \(J(2-a,a)=2/w_0\) to differentiate
+\(P_k\). A further two differentiations give
+\[
+ \begin{aligned}
+ P_{kk}={}&\frac{F}{\ell^2}+\int_0^a t^2J_s\,dt,\\
+ P_{kkkk}={}&\frac{6F+6aF_a+a^2 F_{aa}}{\ell^4}\\
+ &+\frac{2(2Z+aZ')}{\ell^3}
+   +\frac{2aq+a^2q'}{\ell^2}\\
+ &-\frac{a^4}{\ell}J_{ss}(2-a,a)
+   +\int_0^a t^4J_{sss}\,dt .
+ \end{aligned}
+\]
+For example, the first differentiation of the integral in
+\(P_{kk}\) gives \(aq/\ell-\int_0^a t^3J_{ss}\,dt\). This
+accounts for the last three terms in \(P_{kkkk}\).
+When proving an upper bound near \(h=0\) or \(k=h\), we may omit
+the nonpositive \(J_{ss}\) term. We may also replace the integral
+on any panel by zero if the bound on \(J_{sss}\) is too wide.
+These one-sided estimates avoid division by a vanishing denominator.
+
+\textbf{Checking the three roots.}
+At \(k=0\) let \(a=1-h,\ s=1+h,\ U=h(2+h)\), and put
+\(I_j=\int_0^a t^j/\sqrt{1-t^2}\,dt\).
+Integrating by parts and substituting in \(P_{kk}\) gives
+\[
+ \begin{aligned}
+ I_2&=(\arcsin a-a\sqrt{1-a^2})/2,\\
+ I_4&=(3I_2-a^3\sqrt{1-a^2})/4,\\
+ C&=2U^{3/2}B(a)/s+(U-1)I_2+I_4 .
+ \end{aligned}
+\]
+Differentiate this expression for \(C'\), using
+\(\arcsin(1-h)=\pi/2-2\arcsin\sqrt{h/2}\).
+For \(E'\), differentiate
+\(P_k(h,h)-P_k(h,-h)\) along the two edges. On the first,
+\(a=1\) is constant and
+\[
+ (1-t)J_s=\frac{s(R_0-1)}{2R_0^{3/2}(1+t)} .
+\]
+On the other, \(a=(1-h)/(1+h)\), so include the moving
+endpoint with \(a'=-2/(1+h)^2\). Finally,
+\[
+ \Delta'=\mathcal A_h(h,h)+E(h)-\mathcal A_h(h,0).
+\]
+These are the three tests in \texttt{slopes()}. The separate
+test \texttt{roots()} checks the signs at the six bracket endpoints.
+
+\textbf{The corner near \(h=k=1\).}
+There is a short analytic bound for \(k\ge4/5\). Substitute
+\(t=ay\) and write
+\[
+ N(k)=\frac{-P_k(h,k)}{1-h}
+ =\frac{g(r)+(1-h)\int_0^1 yJ(s,ay)\,dy}{(1-k)^2}.
+\]
+Here \(1\le J\le2\) on both halves. Since
+\(1-h=(1-r)(1-k)\), we have
+\[
+ \begin{aligned}
+ N(-k)&\le\frac{4\pi/3+1/5}{(9/5)^2},\\
+ N(k)&\ge\frac{\pi r+(1-h)/2}{(1-k)^2}
+        \ge\frac{1}{2(1-k)}\ge\frac52 .
+ \end{aligned}
+\]
+Hence \(D_1=N(-k)-N(k)<-1\). This covers the corner without
+evaluating a quotient at \(h=k=1\).
+
+\textbf{How the bounds are certified.}
+Every numerical endpoint in the checker is an integer multiple
+of \(2^{-84}\). Arithmetic rounds outwards, using integer square
+roots. For \(0\le v\le1/2\) the first \(n\) terms of the power
+series for \(\arcsin v\) have a nonnegative remainder at most
+\(v^{2n+1}/(1-v^2)\), since every coefficient is at most one.
+This also bounds \(\pi=6\arcsin(1/2)\).
+
+For each rectangle in \((h,z)\), the limit \(a=(1-h)/(1-hz)\)
+decreases with \(h\) and increases with \(z\). When bounding \(J\)
+near a tip the checker uses
+\[
+ \frac{s-1}{1-t}=h+\frac{(1-k)rt}{1-t}\in[h,1]
+\]
+and the fact that \(J\), as a function of \(R_0\), has its minimum
+at one. With \(t=ay\), each integral is split into panels of
+\(0\le y\le1\). The interval for the integrand after factoring
+out \(y^j\) is multiplied by the exact integral of \(y^j\) on
+the panel, rounded outwards. This encloses the integral for
+every parameter in the rectangle. If a sign is inconclusive, the
+rectangle is bisected and both children must pass. The nine tests
+in \texttt{broad()} finish with 391 rectangles in total.
+
+For the narrow root brackets and the numerical examples,
+\texttt{integrate()} uses Taylor's theorem on each panel.
+It computes coefficients through degree nine at the midpoint by
+power series arithmetic. Repeating the computation through degree
+ten with the whole panel as the constant term encloses the tenth
+derivative divided by \(10!\) everywhere on that panel. This
+bounds the remainder after multiplication by the tenth power of
+the displacement. Odd powers about the midpoint integrate to zero.
+Thus the printed brackets and rounded areas include the integration
+error. Any unresolved sign or rounding test stops the program.
 \end{solution}
 % END PROBLEM
