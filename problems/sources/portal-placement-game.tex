@@ -1,18 +1,19 @@
 % BEGIN PROBLEM
 \problem{2200}{Portal Placement Game}{Game Theory,Geometry,Minimax,Nash Equilibrium}
 \begin{statement}
-Alice stands at \(S=(0,0)\) and Bob at \(T=(2,1)\), opposite corners of
-a \(2\times 1\) rectangle. They simultaneously place one portal each,
-without seeing the other's choice. They may choose any point in the
-rectangle, including its boundary, and their portals may coincide.
+Let \(S=(0,0)\) and \(T=(2,1)\) be opposite corners of a
+\(2\times 1\) rectangle. Two players, Alice and Bob, simultaneously
+place one portal each, without seeing the other's choice. They may
+choose any point in the rectangle, including its boundary, and their
+portals may coincide.
 
-Once both locations are revealed, the score is the shortest distance
-Alice would have to walk to reach Bob. She can walk in any direction
-within the rectangle and jump from either portal to the other for free.
-She can also ignore the portals.
+Once both portals are placed, consider the shortest distance between
+the two opposite corners. Ordinary travel within the rectangle has
+Euclidean length, but the two portals are connected by a zero-length
+link that can be used in either direction. Using the portals is optional.
 
-Alice wants to maximize the expected score and Bob wants to minimize it.
-They may randomize independently.
+Alice wants to maximize the expected shortest distance, and Bob wants
+to minimize it. They may randomize independently.
 
 \begin{center}
 \begin{tikzpicture}[scale=6.5,>=Stealth,
@@ -38,20 +39,21 @@ They may randomize independently.
   \node[circle,fill=BookBlue,inner sep=0pt,minimum size=10pt] at (A) {};
   \node[below=5pt,BookBlue] at (A) {$A$};
 \end{tikzpicture}
-\par\small\textcolor{BookGray}{Alice walks half a unit to Bob's portal
-\(B\), jumps to her own portal \(A\), and walks another half unit to \(T\).
-The score is \(1\).}
+\par\small\textcolor{BookGray}{From the bottom-left corner, the route
+travels half a unit to portal \(B\), uses the zero-length link to portal
+\(A\), and travels another half unit to \(T\). The shortest distance is
+\(1\).}
 \end{center}
 
-\textbf{(a) [2100]} Find the value of the game and all optimal strategies
-for both players.
+\textbf{(a) [2100]} Find the expected shortest distance under optimal play
+and all optimal strategies for both players.
 
 \textbf{(b) [2200]} Now let the board be any closed, bounded convex region
-with two distinct starting points \(S,T\) anywhere on it. Prove that
+with two distinct points \(S,T\) anywhere in it. Prove that
 there are two fixed locations such that Bob can replace \emph{any}
 strategy by a mixture of those locations. The same replacement must
-give an equal or lower expected score against \emph{every} placement
-by Alice. Which two locations must they be? If Bob's original strategy
+give an equal or lower expected shortest distance against \emph{every}
+placement by Alice. Which two locations must they be? If Bob's original strategy
 is to place his portal at a fixed point \(B\), find all mixing
 probabilities that work.
 \end{statement}
@@ -60,22 +62,23 @@ let the opponent play anywhere. For (b), test the proposed replacement
 against Alice's two most extreme placements, then compare it with each
 possible route.}
 \begin{solution}
-Write \(A,B\) for Alice's and Bob's portals, \(UV\) for the distance
-between points \(U,V\), and \(D=ST\). On either board the score is
+Write \(A,B\) for Alice's and Bob's portals, \(UV\) for the Euclidean
+distance between points \(U,V\), and \(D=ST\). On either board the
+shortest distance between the two fixed points is
 \[
   L(A,B)=\min\{D,\,SA+BT,\,SB+AT\}.
 \]
 The three routes go directly, jump from \(A\) to \(B\), or jump from
-\(B\) to \(A\). Convexity keeps all straight walking segments on the
+\(B\) to \(A\). Convexity keeps all straight-line segments on the
 board. Multiple jumps cannot help. From the first portal entered to the
 last portal exited, one free jump suffices if they differ, and the whole
 detour can be dropped if they coincide.
 
 \subsection*{(a) The rectangle}
 Call the other two corners \(X=(0,1)\) and \(Y=(2,0)\).
-If Bob places his portal at \(S\), the score is \(AT\). If he places it
-at \(T\), the score is \(SA\). Both distances are at most the diagonal
-\(D=\sqrt5\).
+If Bob places his portal at \(S\), the shortest distance is \(AT\).
+If he places it at \(T\), the shortest distance is \(SA\). Both distances are
+at most the diagonal \(D=\sqrt5\).
 
 \begin{center}
 \begin{tikzpicture}[scale=2.55,>=Stealth,
@@ -104,7 +107,7 @@ at \(T\), the score is \(SA\). Both distances are at most the diagonal
   \end{scope}
 \end{tikzpicture}
 \par\small\textcolor{BookGray}{With Bob's portal at \(S\), Alice's choices
-\(X\) and \(Y\) leave walks of length \(2\) and \(1\). Moving Bob's
+\(X\) and \(Y\) give shortest distances of \(2\) and \(1\). Moving Bob's
 portal to \(T\) swaps the two lengths.}
 \end{center}
 
@@ -113,19 +116,19 @@ two corners. The challenge is to rule out a better placement elsewhere.
 
 \textbf{Bob's guarantee.}
 If Bob tosses a fair coin and Alice places her portal at \(A=(x,y)\),
-the mean score is \((SA+AT)/2\). Walking along horizontal and vertical segments
-gives the bounds
+the expected shortest distance is \((SA+AT)/2\). Comparing with
+horizontal and vertical paths gives the bounds
 \[
   SA\le x+y,\qquad AT\le (2-x)+(1-y).
 \]
-Their sum is at most \(3\). Equality requires both walks to be straight,
+Their sum is at most \(3\). Equality requires both paths to be straight,
 so \(A\) must share a coordinate with each of \(S\) and \(T\).
 This happens exactly at \(X\) and \(Y\). Bob therefore holds the mean
 to at most \(3/2\).
 
 \textbf{Alice's guarantee.}
 Now let Alice toss her fair coin and let Bob choose any \(B\).
-The two possible scores are
+The two possible shortest distances are
 \[
 \begin{aligned}
  L(X,B)&=\min\{\sqrt5,\,1+BT,\,2+SB\},\\
@@ -133,18 +136,18 @@ The two possible scores are
 \end{aligned}
 \]
 Both are at least \(1\). Since \(SB+BT\ge\sqrt5>2\), at least one
-of \(SB,BT\) exceeds \(1\). If \(BT>1\), the first score is at least
-\(2\). If \(SB>1\), the second is at least \(2\). Thus the average is
-at least \(3/2\). Equality requires one score to be \(1\), forcing
+of \(SB,BT\) exceeds \(1\). If \(BT>1\), the first distance is at least
+\(2\). If \(SB>1\), the second distance is at least \(2\). Thus the average
+is at least \(3/2\). Equality requires one distance to be \(1\), forcing
 \(B=S\) or \(B=T\).
 
 \textbf{Uniqueness.}
 The guarantees agree. Against the opponent's fair coin, any positive
 probability outside one's two corners makes the corresponding bound
-strict. If Alice favours \(X\), Bob can choose \(T\) to make the walk
-of length \(1\) more likely, bringing the mean below \(3/2\).
-If Bob favours \(S\), Alice can choose \(X\) to make the walk of
-length \(2\) more likely, raising the mean above \(3/2\).
+strict. If Alice favours \(X\), Bob can choose \(T\) to make the distance of
+\(1\) more likely, bringing the mean below \(3/2\).
+If Bob favours \(S\), Alice can choose \(X\) to make the distance of
+\(2\) more likely, raising the mean above \(3/2\).
 The opposite biases are ruled out by symmetry. Thus the unique equilibrium is
 \[
 \boxed{\begin{gathered}
@@ -156,13 +159,14 @@ The opposite biases are ruled out by symmetry. Thus the unique equilibrium is
 
 \subsection*{(b) Reducing Bob's choices to two points}
 The two locations are forced. Against \(A=T\), Bob can achieve zero
-by choosing \(B=S\), and every other placement gives a positive score.
+by choosing \(B=S\), and every other placement gives a positive
+shortest distance.
 Any replacement must therefore allow \(S\). Taking \(A=S\) similarly
 forces \(T\).
 
 Fix Bob's original point \(B\). Let the replacement choose \(S\) with
-probability \(p\) and \(T\) with probability \(1-p\). Its expected
-score against \(A\) is
+probability \(p\) and \(T\) with probability \(1-p\). Its expected shortest
+distance against \(A\) is
 \[
   F_p(A)=p\min\{D,AT\}+(1-p)\min\{D,SA\}.
 \]
@@ -170,9 +174,9 @@ Here the direct route matters, since \(S,T\) need not be the farthest
 points on the board.
 
 \textbf{Necessary conditions.}
-Against \(A=S\), the replacement scores \(pD\) on average, while the
-original scores \(\min\{D,BT\}\). Against \(A=T\), the corresponding
-scores are \((1-p)D\) and \(\min\{D,SB\}\). Hence we need
+Against \(A=S\), the replacement gives an expected shortest distance
+of \(pD\), while the original gives \(\min\{D,BT\}\). Against \(A=T\),
+the corresponding distances are \((1-p)D\) and \(\min\{D,SB\}\). Hence we need
 \[
   pD\le BT,\qquad (1-p)D\le SB.
 \]
