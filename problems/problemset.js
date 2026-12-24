@@ -28,6 +28,7 @@
     button.setAttribute("aria-label", `Favourite ${title}`);
     return {
       row,
+      link,
       id: Number(row.dataset.problemId),
       title,
       tags,
@@ -59,6 +60,49 @@
     favourite: (a, b) => Number(a.favourite) - Number(b.favourite),
   };
 
+  // Keep the catalogue shareable, with no new history entry for each
+  // keystroke or slider movement. Carry the same query into problem pages.
+  function syncURL() {
+    const params = new URLSearchParams();
+    if (search.value.trim()) params.set("q", search.value.trim());
+    for (const input of tagInputs) if (input.checked) params.append("tag", input.value);
+    if (minimum.valueAsNumber !== rangeStart) params.set("min", minimum.value);
+    if (maximum.valueAsNumber !== rangeEnd) params.set("max", maximum.value);
+    if (sortColumn !== "difficulty" || descending) params.set("sort", sortColumn);
+    if (descending) params.set("order", "desc");
+    const url = new URL(location.href);
+    url.search = params.toString();
+    if (url.href !== location.href) {
+      try { history.replaceState(history.state, "", url); } catch { /* Restricted preview. */ }
+    }
+    for (const {link} of problems) {
+      const target = new URL(link.href);
+      target.search = params.toString();
+      link.href = target.href;
+    }
+  }
+
+  function readURL() {
+    const params = new URLSearchParams(location.search);
+    search.value = params.get("q") ?? "";
+    const selected = new Set(params.getAll("tag"));
+    for (const input of tagInputs) input.checked = selected.has(input.value);
+    const rating = (key, fallback) => {
+      const value = params.get(key);
+      if (value === null || !/^\d+$/.test(value)) return fallback;
+      return Math.max(rangeStart, Math.min(rangeEnd,
+        rangeStart + Math.round((Number(value) - rangeStart) / rangeStep) * rangeStep));
+    };
+    const low = rating("min", rangeStart), high = rating("max", rangeEnd);
+    minimum.value = Math.min(low, high);
+    maximum.value = Math.max(low, high);
+    const sort = params.get("sort");
+    sortColumn = Object.hasOwn(compare, sort) ? sort : "difficulty";
+    descending = params.get("order") === "desc";
+    sortProblems();
+    updateFilters();
+  }
+
   function sortProblems() {
     const focusedButton = document.activeElement;
     const direction = descending ? -1 : 1;
@@ -82,6 +126,7 @@
       descending = sortColumn === column ? !descending : column === "favourite";
       sortColumn = column;
       sortProblems();
+      syncURL();
     });
     button.disabled = false;
   }
@@ -113,6 +158,7 @@
     empty.hidden = visible > 0;
     const countText = `${visible} ${visible === 1 ? "problem" : "problems"}`;
     if (count.textContent !== countText) count.textContent = countText;
+    syncURL();
   }
 
   form.addEventListener("input", (event) => {
@@ -210,8 +256,9 @@
     if (sortColumn === "favourite") sortProblems();
   });
 
-  sortProblems();
-  updateFilters();
+  window.addEventListener("popstate", readURL);
+  window.addEventListener("pageshow", event => { if (event.persisted) readURL(); });
+  readURL();
   form.hidden = false;
   count.hidden = false;
 })();

@@ -8,6 +8,7 @@
   const defaults = {w: 9, h: 9, mode: 'solo', human: 0, first: 'auto',
     levels: [10, 10], hints: true, eval: true, sound: false};
   const form = $('settings');
+  const matchStorage = window.matchStorage('ice-duel.match.v1', $('match-save-note'));
   const boardEl = $('board');
   const stage = $('stage');
   const file = x => String.fromCharCode(65 + x);
@@ -46,7 +47,7 @@
     const key = [s.w + 'x' + s.h, s.human, g.first, s.levels[1 - s.human]].join('|');
     const result = g.turn === s.human ? 'losses' : 'wins';
     const rec = records[key] ||= {wins: 0, losses: 0};
-    rec[result] += delta;
+    rec[result] = Math.max(0, rec[result] + delta);
     recorded = delta > 0;
     if (!rec.wins && !rec.losses) delete records[key];
     try { localStorage.setItem(storageKey, JSON.stringify(records)); }
@@ -87,6 +88,29 @@
       scores.append(table);
     }
     show('records');
+  }
+
+  function readMatch() {
+    const saved = matchStorage.load(), options = saved?.settings;
+    const between = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
+    if (!options || !between(options.w, 1, 15) || !between(options.h, 1, 15) ||
+        options.w * options.h < 2 || !['solo', 'local', 'watch'].includes(options.mode) ||
+        ![0, 1].includes(options.human) || !['auto', '0', '1'].includes(options.first) ||
+        !Array.isArray(options.levels) || options.levels.length !== 2 ||
+        !options.levels.every(n => between(n, 1, 10)) ||
+        !['hints', 'eval', 'sound'].every(k => typeof options[k] === 'boolean') ||
+        !Array.isArray(saved.moves) || saved.moves.length > options.w * options.h - 2) return null;
+    const match = create(options);
+    for (const to of saved.moves) {
+      if (!between(to, 0, options.w * options.h - 1) || !match.move(to)) return null;
+    }
+    return {settings: options, match, recorded: saved.recorded === true,
+      proofs: Array.isArray(saved.proofs) ? saved.proofs.slice(0, match.history.length + 1)
+        .map(side => [0, 1].includes(side) ? side : null) : []};
+  }
+
+  function saveMatch(restored = false) {
+    matchStorage.save({settings: s, moves: g.history.map(move => move.to), recorded, proofs}, restored);
   }
 
   function tone(side, over) {
@@ -354,19 +378,22 @@
     if (g.finished()) score(1);
     tone(g.turn ^ 1, g.finished());
     render(true);
+    saveMatch();
     schedule(started, ready);
   }
   function play(to) {
     if (canPlay()) makeMove(to);
   }
-  function startGame(settings) {
+  function startGame(settings, saved = null) {
     stop();
     s = settings;
-    g = create(s);
-    proofs.length = 0;
-    paused = recorded = false;
+    g = saved?.match ?? create(s);
+    proofs.splice(0, proofs.length, ...(saved?.proofs ?? []));
+    paused = Boolean(saved && s.mode === 'watch');
+    recorded = Boolean(saved?.recorded && s.mode === 'solo' && g.finished() && g.history.length);
     buildBoard();
     render();
+    saveMatch(Boolean(saved));
     schedule();
   }
   function undo() {
@@ -377,6 +404,7 @@
     proofs.length = g.history.length + 1;
     if (s.mode === 'watch') paused = true;
     render();
+    saveMatch();
     schedule();
   }
 
@@ -456,6 +484,7 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     if ($('start').disabled) return;
+    if (g.history.length && !confirm('Start a new match? Your current moves and history will be lost.')) return;
     const options = readSettings();
     $('setup').close('new');
     startGame(options);
@@ -479,6 +508,8 @@
     }
   });
   document.addEventListener('visibilitychange', resume);
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', event => { if (event.persisted) resume(); });
   document.addEventListener('keydown', event => {
     if (modal() || event.altKey || event.repeat) return;
     const key = event.key.toLowerCase();
@@ -493,6 +524,7 @@
     }
   });
   updateRecord();
-  startGame(defaults);
+  const saved = readMatch();
+  startGame(saved?.settings ?? defaults, saved);
   new ResizeObserver(fitBoard).observe(stage);
 })();

@@ -1,6 +1,6 @@
 # Leeisateam
 
-A static website with Tic-tac-toe, Ice Tag, Crossing Lanes, and Ice Duel. You can open it
+A static website with Five in a Row, Ice Tag, Crossing Lanes, and Ice Duel. You can open it
 from an extracted folder or serve the same files on GitHub Pages. The games run
 in the browser with no build step, backend, or external dependencies.
 
@@ -32,7 +32,7 @@ The trailing slash keeps page-relative assets resolving correctly.
 | `problems/index.html` | Problems page |
 | `problems/problems.css` | Problemset and problem-page styles |
 | `scripts/publish_problem.py` | Generate a problem page and catalog entry from LaTeX |
-| `games/tic-tac-toe/` | Tic-tac-toe |
+| `games/tic-tac-toe/` | Five in a Row |
 | `games/ice-tag/` | Ice Tag |
 | `assets/ice-art.js` | Shared ice, water and character sprites |
 | `games/ice-duel/` | Ice Duel, including its offline strategy book |
@@ -96,8 +96,12 @@ assistive technology. Fonts and rendering assets are bundled under
    title and description their own IDs if you use `aria-labelledby` and
    `aria-describedby`.
 
-Tic-tac-toe starts on a 9 × 9 board with five in a row, bot difficulty 10,
+Five in a Row starts on a 9 × 9 board with five in a row, bot difficulty 10,
 and the human playing X. Use Options in the game to change those settings.
+
+Each game automatically saves its latest match (including moves and settings)
+in browser storage and restores it on return. Playing in another tab can
+overwrite the saved match; the saves are local to the browser and site origin.
 
 Ice Duel opens on a 9 × 9 board with Blaze against level 10 Amber. Auto
 keeps the chosen colour and changes who opens. Level 10 uses rotation on

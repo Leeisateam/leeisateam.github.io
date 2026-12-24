@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="game.css">
 <script src="../../assets/ice-art.js" defer></script>
 <script src="engine.js" defer></script>
+<script src="../../assets/match-storage.js" defer></script>
 <script src="game.js" defer></script>
 </head>
 <body>
@@ -65,6 +66,7 @@
     <section class="panel">
       <h2 class="panel-title">Move history <span class="subtle" id="historyCount">0 rounds</span></h2>
       <div class="move-log" id="moveLog"><div class="empty">The ice is untouched. Rockhopper moves first.</div></div>
+      <p class="match-save-note" id="match-save-note" role="status"></p>
       <div class="ai-note" id="aiNote"><span class="engine-mark">Engine</span><span id="aiInfo">Certified chase strategy; exact and strategic runner search.</span></div>
     </section>
     <section class="panel" id="padPanel"><h2 class="panel-title">Movement <span class="subtle">Arrow keys also work</span></h2><div class="dpad"><button data-dir="up" class="up" aria-label="Move up">↑</button><button data-dir="left" class="left" aria-label="Move left">←</button><button data-dir="down" class="down" aria-label="Move down">↓</button><button data-dir="right" class="right" aria-label="Move right">→</button></div></section>
@@ -90,7 +92,7 @@
       <div class="rule-role"><img data-sprite="runner" alt=""><h3>Rockhopper</h3><p><strong>Run away!</strong> Move up to 2 steps on ice. Stay away from Amber!</p></div>
       <div class="rule-role"><img data-sprite="chaser" alt=""><h3>Amber</h3><p><strong>Tag Rockhopper!</strong> Melt your tile, then move up to 1 step on ice or water.</p></div>
     </div>
-    <p>Rockhopper goes first. Leave the middle tile before ending your first turn!</p>
+    <p>Rockhopper goes first and must leave the middle tile before ending the first turn.</p>
     <div class="rule-detail"><h3>How to move</h3><p>Click a highlighted tile or use the arrow keys. Each step is up, down, left or right. Click your own piece or press Space to end your turn early.</p></div>
   </div>
   <div class="dialog-actions"><button class="btn primary" data-close="rulesDialog">Got it</button></div>

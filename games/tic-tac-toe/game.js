@@ -3,6 +3,7 @@
 
 const MODES = ["0 players", "1 player", "2 players"];
 const get = id => document.getElementById(id);
+const storage = window.matchStorage("five-in-a-row.match.v1", get("match-save-note"));
 const boardElement = get("board");
 const editorElement = get("editor-board");
 const optionGroups = {
@@ -38,12 +39,56 @@ let focusIndex;
 let paused;
 let timer = null;
 let route = null;
+let optionsReturnFocus = null;
 let evaluationVisible = true;
 
 const symbol = side => side === X ? "X" : "O";
 const humanSide = () => settings.humanPlayer === 1 ? X : O;
 const startingSide = () => settings.setupMode === 1 && settings.openingPlayer === 2 ? O : X;
 const reviewing = () => historyCursor < moves.length;
+
+// Store only the starting position and legal moves. Rebuild the board and
+// win state from the log instead of trusting a second copy of either.
+function readMatch() {
+  const saved = storage.load();
+  const options = saved?.settings;
+  if (!options) return null;
+  const between = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
+  if (!between(options.width, 3, 10) || !between(options.height, 3, 10) ||
+      !between(options.target, 3, Math.min(6, Math.max(options.width, options.height))) ||
+      !between(options.mode, 0, 2) || !between(options.humanPlayer, 1, 2) ||
+      !between(options.level, 1, 10) || !between(options.setupMode, 0, 1) ||
+      !between(options.openingPlayer, 1, 2)) return null;
+  const geometry = makeRules(options.width, options.height, options.target);
+  const initial = saved.startingBoard;
+  if (!Array.isArray(initial) || initial.length !== geometry.size ||
+      !initial.every(mark => [EMPTY, X, O].includes(mark)) ||
+      (options.setupMode === 0 && initial.some(mark => mark !== EMPTY)) ||
+      !initial.includes(EMPTY) || geometry.lines.some(line =>
+        initial[line[0]] !== EMPTY && line.every(i => initial[i] === initial[line[0]]))) return null;
+  if (!Array.isArray(saved.moves) || saved.moves.length > geometry.size ||
+      !between(saved.cursor, 0, saved.moves.length)) return null;
+  const replay = Int8Array.from(initial);
+  let next = options.setupMode === 1 && options.openingPlayer === 2 ? O : X;
+  let done = false;
+  for (const move of saved.moves) {
+    if (done || !between(move?.index, 0, geometry.size - 1) ||
+        move.side !== next || replay[move.index] !== EMPTY) return null;
+    replay[move.index] = next;
+    done = winningCells(replay, geometry, move.index, next).size > 0 || !replay.includes(EMPTY);
+    next = -next;
+  }
+  return saved;
+}
+
+function saveMatch(restored = false) {
+  storage.save({settings, startingBoard: Array.from(startingBoard), moves,
+    cursor: historyCursor, evaluationVisible}, restored);
+}
+
+function confirmReplacement() {
+  return moves.length === 0 || confirm("Start a new match? Your current moves and history will be lost.");
+}
 
 function isBot(side) {
   return settings.mode === 0 || (settings.mode === 1 && side !== humanSide());
@@ -144,7 +189,7 @@ function renderHistory() {
   get("undo").disabled = undoIndex() < 0;
 }
 
-function seekHistory(index) {
+function seekHistory(index, restored = false) {
   stopTimer();
   historyCursor = Math.max(0, Math.min(index, moves.length));
   board = startingBoard.slice();
@@ -165,6 +210,7 @@ function seekHistory(index) {
   cells.forEach((_, i) => updateTile(i));
   renderGame();
   renderEvaluation();
+  saveMatch(restored);
   scheduleBot();
 }
 
@@ -248,7 +294,7 @@ function stopTimer() {
 
 function scheduleBot() {
   stopTimer();
-  if (route !== "tic-tac-toe" || reviewing() || paused || winner !== EMPTY || remaining === 0 || !isBot(turn)) return;
+  if (route !== "game" || document.hidden || reviewing() || paused || winner !== EMPTY || remaining === 0 || !isBot(turn)) return;
   timer = setTimeout(() => {
     timer = null;
     const move = chooseMove(board, rules, turn, settings.level);
@@ -272,14 +318,15 @@ function play(index) {
   updateTile(index);
   renderGame();
   renderEvaluation();
+  saveMatch();
   scheduleBot();
 }
 
-function startGame() {
+function startGame(saved = null) {
   stopTimer();
   rules = makeRules(settings.width, settings.height, settings.target);
   board = startingBoard.slice();
-  moves = [];
+  moves = saved?.moves ?? [];
   historyCursor = 0;
   turn = startingSide();
   winner = EMPTY;
@@ -287,13 +334,11 @@ function startGame() {
   lastMove = -1;
   remaining = board.reduce((count, mark) => count + Number(mark === EMPTY), 0);
   focusIndex = 0;
-  paused = false;
+  paused = Boolean(saved && settings.mode === 0);
 
-  boardElement.setAttribute("aria-label", rules.width + " columns by " + rules.height + " rows tic-tac-toe board");
+  boardElement.setAttribute("aria-label", rules.width + " columns by " + rules.height + " rows Five in a Row board");
   cells = makeTiles(boardElement, rules.width, rules.height, board);
-  renderGame();
-  renderEvaluation();
-  scheduleBot();
+  seekHistory(saved?.cursor ?? 0, Boolean(saved));
 }
 
 function resizeDraftBoard(previousWidth, previousHeight) {
@@ -412,27 +457,49 @@ function createBrushes() {
 function showRoute(next) {
   if (next === route) return;
   route = next;
-  get("game-view").hidden = route !== "tic-tac-toe";
+  get("game-view").hidden = route !== "game";
   get("options-view").hidden = route !== "options";
   if (route === "options") loadOptions();
   scheduleBot();
 }
 
 function readRoute() {
-  const name = location.hash.slice(1);
-  return name === "options" ? "options" : "tic-tac-toe";
+  return location.hash === "#options" ? "options" : "game";
 }
 
-function navigate(name, focusId) {
-  showRoute(name);
-  if (focusId) get(focusId).focus();
-  if (readRoute() !== name) {
-    try {
-      history.pushState(null, "", "#" + name);
-    } catch {
-      // Embedded previews may restrict history updates. The view has already changed.
-    }
+function openOptions() {
+  if (route === "options") return;
+  try {
+    history.pushState({fiveInARowOptions: true}, "", "#options");
+  } catch {
+    // Embedded previews may restrict history updates.
   }
+  showRoute("options");
+  get("options-heading").focus();
+}
+
+function closeOptions(focusId) {
+  if (readRoute() === "options" && history.state?.fiveInARowOptions) {
+    // Pop the entry created by opening Options, rather than pushing a second
+    // game entry that would send Back straight into Options again.
+    if (optionsReturnFocus) return;
+    optionsReturnFocus = focusId;
+    history.back();
+    return;
+  } else {
+    // A direct visit to #options has no preceding in-app game entry.
+    try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  }
+  showRoute("game");
+  get(focusId).focus();
+}
+
+function onRouteChange() {
+  const next = readRoute();
+  if (next === route) return;
+  showRoute(next);
+  get(next === "options" ? "options-heading" : optionsReturnFocus ?? "open-options").focus();
+  optionsReturnFocus = null;
 }
 
 boardElement.addEventListener("click", event => {
@@ -482,9 +549,11 @@ editorElement.addEventListener("focusin", event => {
 });
 editorElement.addEventListener("keydown", event => moveBoardFocus(event, editorCells, editorWidth, editorHeight));
 
-get("open-options").addEventListener("click", () => navigate("options", "options-heading"));
-get("cancel-options").addEventListener("click", () => navigate("tic-tac-toe", "open-options"));
-get("restart").addEventListener("click", startGame);
+get("open-options").addEventListener("click", openOptions);
+get("cancel-options").addEventListener("click", () => closeOptions("open-options"));
+get("restart").addEventListener("click", () => {
+  if (confirmReplacement()) startGame();
+});
 get("undo").addEventListener("click", undoMove);
 get("history-start").addEventListener("click", () => seekHistory(0));
 get("history-prev").addEventListener("click", () => seekHistory(historyCursor - 1));
@@ -500,6 +569,7 @@ get("toggle-eval").addEventListener("click", () => {
   get("toggle-eval").setAttribute("aria-expanded", String(evaluationVisible));
   setText("toggle-eval", evaluationVisible ? "Hide" : "Show");
   renderEvaluation();
+  saveMatch();
 });
 get("pause").addEventListener("click", () => {
   paused = !paused;
@@ -507,17 +577,18 @@ get("pause").addEventListener("click", () => {
   scheduleBot();
 });
 get("start-game").addEventListener("click", () => {
-  if (setupError()) return;
+  if (setupError() || !confirmReplacement()) return;
   settings = { ...draftSettings };
   startingBoard = settings.setupMode === 1 ? draftBoard.slice() : new Int8Array(settings.width * settings.height);
   startGame();
-  navigate("tic-tac-toe", "game-heading");
+  closeOptions("game-heading");
 });
-window.addEventListener("hashchange", () => showRoute(readRoute()));
-window.addEventListener("popstate", () => showRoute(readRoute()));
+window.addEventListener("hashchange", onRouteChange);
+window.addEventListener("popstate", onRouteChange);
 // Stop background play when leaving this page. Resume if restored by browser Back.
 window.addEventListener("pagehide", stopTimer);
 window.addEventListener("pageshow", scheduleBot);
+document.addEventListener("visibilitychange", scheduleBot);
 
 createChoices("width", 3, 10);
 createChoices("height", 3, 10);
@@ -528,6 +599,14 @@ createChoices("level", 1, 10);
 createChoices("setupMode", 0, 1);
 createChoices("openingPlayer", 1, 2);
 createBrushes();
-renderOptions();
-startGame();
+const saved = readMatch();
+if (saved) {
+  settings = saved.settings;
+  startingBoard = Int8Array.from(saved.startingBoard);
+  evaluationVisible = saved.evaluationVisible !== false;
+  get("eval-content").hidden = !evaluationVisible;
+  get("toggle-eval").setAttribute("aria-expanded", String(evaluationVisible));
+  setText("toggle-eval", evaluationVisible ? "Hide" : "Show");
+}
+startGame(saved);
 showRoute(readRoute());

@@ -5,6 +5,7 @@ const BENCHMARK={3:5,5:13,7:21,9:29,11:38,13:47,15:56,17:65};
 const SIZES=Object.keys(BENCHMARK).map(Number);
 const STORAGE_SETTINGS='crumbling-grid.settings.v1',STORAGE_RECORDS='crumbling-grid.records.v1';
 const art = window.IceArt;
+const matchStorage=window.matchStorage('ice-tag.match.v1',$('match-save-note'));
 
 // Saved settings and scorebook; file:// or browser private mode can deny storage.
 let storageAvailable=true;
@@ -29,6 +30,69 @@ function saveRecord(role,score){
 let state=null,tiles=[],matchId=0,worker=null,workerTimer=null,aiSeq=0,workerURL=null,toastTimer=null,audio=null;
 let draft=null,engineInfo='',undoStack=[],ponder=null,pendingDir=null;
 const MOVE_BUDGET=60, PONDER_LIMIT=3000;
+// BigInt cannot be serialized directly. Undo snapshots share a prefix of the
+// current move log; store its length rather than duplicating the log 256 times.
+function serializeState(s){
+  const {destroyed,history,botBusy,...rest}=s;
+  return {...rest,destroyed:String(destroyed),historyLength:history.length};
+}
+function saveMatch(restored=false){
+  matchStorage.save({settings,history:state.history,state:serializeState(state),engineInfo,
+    undo:undoStack.map(snap=>({state:serializeState(snap.state),engineInfo:snap.engineInfo}))},restored);
+}
+function readMatch(){
+  const saved=matchStorage.load(),options=saved?.settings;
+  if(!options||!SIZES.includes(options.n)||!['local','bot'].includes(options.mode)||
+      !['runner','chaser'].includes(options.role)||!Array.isArray(saved.history)||
+      !Array.isArray(saved.undo)||saved.undo.length>256||typeof saved.engineInfo!=='string')return null;
+  const validLog=(log,index)=>log&&log.round===index+1&&typeof log.runner==='string'&&typeof log.chaser==='string'&&
+    (log.capture===undefined||typeof log.capture==='boolean');
+  if(!saved.history.every(validLog))return null;
+  const n=options.n,limit=n*n,origin=(limit-1)/2;
+  const point=p=>Number.isInteger(p)&&p>=0&&p<limit;
+  const points=a=>Array.isArray(a)&&a.every(point);
+  const score=v=>v&&Number.isFinite(v.best)&&v.best>=0&&Number.isSafeInteger(v.played)&&v.played>=1;
+  function decode(raw){
+    if(!raw||raw.n!==n||raw.mode!==options.mode||raw.role!==options.role||
+        !point(raw.a)||!point(raw.b)||!point(raw.runnerStart)||
+        !['runner','chaser'].includes(raw.phase)||![0,1,2].includes(raw.steps)||
+        typeof raw.over!=='boolean'||typeof raw.recordNew!=='boolean'||
+        !Number.isSafeInteger(raw.complete)||raw.complete<0||
+        raw.historyLength!==raw.complete+Number(raw.over)||raw.historyLength>saved.history.length||
+        !points(raw.lastRunner)||raw.lastRunner.length>2||
+        !points(raw.currentPath)||raw.currentPath.length>2||!points(raw.previousPlan)||
+        ![raw.lastBreak,raw.lastChaser].every(p=>p===null||point(p))||
+        !(raw.roundLog===null||validLog(raw.roundLog,raw.complete))||
+        typeof raw.destroyed!=='string'||!/^\d{1,88}$/.test(raw.destroyed))return null;
+    const destroyed=BigInt(raw.destroyed);
+    if(destroyed>=(1n<<BigInt(limit))||(!raw.over&&(destroyed&(1n<<BigInt(raw.a)))))return null;
+    if(raw.a===raw.b&&!raw.over&&(raw.a!==origin||raw.complete!==0||raw.phase!=='runner'||raw.steps!==2||destroyed!==0n))return null;
+    if(!raw.over&&((raw.phase==='chaser')!==(raw.roundLog!==null)||
+        (raw.phase==='chaser'?raw.steps!==0:raw.steps===0)))return null;
+    if(raw.proof!==null&&(typeof raw.proof!=='object'||!raw.proof||
+        !point(raw.proof.expected)))return null;
+    const receipt=raw.recordReceipt;
+    if(receipt!==null&&(!raw.over||raw.mode!=='bot'||receipt?.key!==key(n,raw.mode,raw.role)||
+        !score(receipt.after)||!(receipt.before===null||score(receipt.before))))return null;
+    const {historyLength,...rest}=raw;
+    return {...rest,destroyed,history:saved.history.slice(0,historyLength),botBusy:false};
+  }
+  const current=decode(saved.state);
+  if(!current||current.history.length!==saved.history.length)return null;
+  const undo=saved.undo.map(snap=>({state:decode(snap?.state),engineInfo:snap?.engineInfo}));
+  if(undo.some(snap=>!snap.state||snap.state.over||typeof snap.engineInfo!=='string'))return null;
+  return {settings:validatedSettings(options),state:current,undo,engineInfo:saved.engineInfo};
+}
+function restoreMatch(saved){
+  settings=saved.settings;state=saved.state;undoStack=saved.undo;engineInfo=saved.engineInfo;
+  createBoard();render(true);scheduleBot();
+}
+function initialDepartureRequired(){
+  return state.phase==='runner'&&!state.over&&state.a===state.b;
+}
+function hasMoves(){
+  return state.complete>0||state.over||state.phase==='chaser'||state.currentPath.length>0||undoStack.length>0;
+}
 function sound(type){
   if(!settings.sound)return;
   try{
@@ -114,7 +178,7 @@ function targets(){
   const map=new Map();
   if(!canInteract())return map;
   const here=state.phase==='runner'?state.a:state.b;
-  map.set(here,[]); // Click the active piece to finish its turn.
+  if(!initialDepartureRequired())map.set(here,[]); // Click the active piece to finish its turn.
   if(state.phase==='runner'){
     for(const p of neighbors(state.a))if(p!==state.b&&!water(p)){
       map.set(p,[p]);
@@ -165,7 +229,7 @@ function renderStatus(){
   $('turnMeta').textContent=over?'Match complete':state.mode==='local'?(runner?'Player 1 turn':'Player 2 turn'):human?'Your turn':'Engine turn';
   $('turnSprite').src=art[over?(state.role==='chaser'||state.mode==='local'?'chaser':'runner'):role];
   $('turnTitle').textContent=over?'Game over!':runner?'Rockhopper':'Amber';
-  $('turnText').textContent=over?'Caught on round '+(state.complete+1):runner?'Move up to 2 tiles.':'Melt ice, then move.';
+  $('turnText').textContent=over?'Caught on round '+(state.complete+1):runner?(initialDepartureRequired()?'Leave the middle tile first.':'Move up to 2 tiles.'):'Melt ice, then move.';
   $('turnText').classList.toggle('score-good',over&&(state.mode==='local'||state.role==='chaser')&&meetsOptimal(state.n,'chaser',state.complete+1));
   const steps=$('stepCaption');steps.replaceChildren();
   if(!over){
@@ -185,7 +249,7 @@ function renderStatus(){
       'Perfect play: '+(state.role==='runner'?bench+' survived':'round '+(bench+1))):'';
   $('turnButtons').hidden=false;
   $('undoBtn').disabled=!undoStack.length;
-  $('endTurnBtn').disabled=!over&&!canInteract();
+  $('endTurnBtn').disabled=!over&&(!canInteract()||initialDepartureRequired());
   $('endTurnBtn').textContent=over?'Play again':runner?'End turn':'Stay & melt';
   $('endTurnBtn').className='btn '+(over||runner?'primary':'warm');
   for(const btn of document.querySelectorAll('[data-dir]'))btn.disabled=!canInteract();
@@ -228,7 +292,7 @@ function renderLog(){
   }
   $('historyCount').textContent=state.complete+' complete';
 }
-function render(){renderBoard();renderStatus();renderLog();}
+function render(restored=false,persist=true){renderBoard();renderStatus();renderLog();if(persist)saveMatch(restored);}
 function runnerLog(){
   const pts=[state.runnerStart,...state.currentPath];
   return pts.length>1?pts.map(coord).join(' → '):coord(state.a)+' (stay)';
@@ -307,6 +371,7 @@ function moveDir(dir){
 function endTurn(){
   if(state.over){startGame(settings);return;}
   if(!canInteract())return;
+  if(initialDepartureRequired()){showToast('Rockhopper must leave the middle tile first.');return;}
   rememberUndo();
   if(state.phase==='runner'){sound('pass');endRunner();}else applyChaser(state.b);
 }
@@ -430,12 +495,20 @@ function startPonder(){
     updatePonderLabel();next();
   },100);
 }
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){pendingDir=null;stopPonder();}
-  else if(state&&!state.over&&isHuman())startPonder();
-});
+function suspend(){
+  if(!state)return;
+  cancelAI();++matchId;
+  state.botBusy=false;
+}
+function resume(){
+  if(!state||document.hidden)return;
+  render(false,false);scheduleBot();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else resume();});
+window.addEventListener('pagehide',suspend);
+window.addEventListener('pageshow',event=>{if(event.persisted)resume();});
 function scheduleBot(){
-  if(state.over||state.botBusy)return;
+  if(state.over||state.botBusy||document.hidden)return;
   if(isHuman()){startPonder();return;}
   const id=++aiSeq,g=matchId,s=state,phase=s.phase;
   const request={id,...engineRequest(s)};
@@ -455,7 +528,13 @@ function scheduleBot(){
         if(g!==matchId||state.over||state.phase!=='runner')return;
         if(!applyRunnerStep(path[i]))break;
       }
-      if(g===matchId&&!state.over&&state.phase==='runner')endRunner();
+      if(g===matchId&&!state.over&&state.phase==='runner'){
+        if(initialDepartureRequired()){
+          const escape=neighbors(state.a).find(p=>!water(p)&&p!==state.b);
+          if(escape!==undefined)applyRunnerStep(escape);
+        }
+        endRunner();
+      }
       const dir=pendingDir;
       pendingDir=null;
       if(dir&&canInteract()&&!anyDialogOpen())moveDir(dir);
@@ -505,7 +584,10 @@ document.querySelectorAll('[data-role]').forEach(btn=>btn.addEventListener('clic
 $('hintToggle').addEventListener('change',e=>draft.hints=e.target.checked);
 $('soundToggle').addEventListener('change',e=>draft.sound=e.target.checked);
 $('setupBtn').addEventListener('click',openSetup);
-$('startBtn').addEventListener('click',()=>{$('setupDialog').close();startGame(draft);});
+$('startBtn').addEventListener('click',()=>{
+  if(hasMoves()&&!confirm('Start a new match? Your current moves and history will be lost.'))return;
+  $('setupDialog').close();startGame(draft);
+});
 $('rulesBtn').addEventListener('click',()=>$('rulesDialog').showModal());
 document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>$(btn.dataset.close).close()));
 function renderRecords(){
@@ -518,4 +600,5 @@ function renderRecords(){
 }
 $('recordsBtn').addEventListener('click',()=>{renderRecords();$('recordsDialog').showModal();});
 $('clearRecords').addEventListener('click',()=>{if(confirm('Delete all locally saved Ice Tag records?')){records={};writeStorage(STORAGE_RECORDS,records);renderRecords();renderStatus();showToast('Records cleared.');}});
-startGame(settings);
+const savedMatch=readMatch();
+if(savedMatch)restoreMatch(savedMatch);else startGame(settings);

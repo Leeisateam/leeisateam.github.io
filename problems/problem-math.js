@@ -1,9 +1,25 @@
 (() => {
   "use strict";
 
+  // Catalogue links carry the filters into the problem's URL. Preserve
+  // those filters on both ways back to the catalogue, even in a new tab.
+  const params = new URLSearchParams();
+  const incoming = new URLSearchParams(location.search);
+  for (const key of ["q", "tag", "min", "max", "sort", "order"]) {
+    for (const value of incoming.getAll(key)) params.append(key, value);
+  }
+  if (params.size) {
+    for (const link of document.querySelectorAll(".problem-back, .tabs .tab[aria-current=location]")) {
+      const target = new URL(link.href);
+      target.search = params.toString();
+      link.href = target.href;
+    }
+  }
+
   function typeset(container) {
     if (!window.katex) return;
     for (const math of container.querySelectorAll("math")) {
+      if (math.closest(".katex")) continue; // Imported pages are already typeset.
       const source = math.querySelector('annotation[encoding="application/x-tex"]')?.textContent.trim();
       if (!source) continue;
 
@@ -36,27 +52,47 @@
     renderWhenOpen();
   }
 
-  // Wide equations and tables can be scrolled by keyboard without adding a
-  // tab stop for every equation that already fits on screen.
-  const scrollAreas = document.querySelectorAll(".problem-reading .proof-scroll");
+  // Only overflowing equations need a hint or a keyboard tab stop.
+  // A sibling hint cannot be scrolled away with the mathematical notation.
+  const scrollAreas = [...document.querySelectorAll(".problem-reading .proof-scroll")];
+  const hints = new Map();
+  for (const area of scrollAreas) {
+    if (area.querySelector("table")) continue;
+    const hint = document.createElement("span");
+    hint.className = "proof-scroll-hint";
+    hint.textContent = "Scroll horizontally ↔";
+    hint.setAttribute("aria-hidden", "true");
+    hint.hidden = true;
+    area.after(hint);
+    hints.set(area, hint);
+  }
+
   function updateScrollArea(area) {
     const overflows = area.clientWidth > 0 && area.scrollWidth > area.clientWidth + 1;
+    if (hints.has(area)) hints.get(area).hidden = !overflows;
     if (overflows) {
       area.tabIndex = 0;
-      if (!area.hasAttribute("aria-label")) {
-        area.setAttribute("role", "region");
-        area.setAttribute("aria-label", area.querySelector("table") ? "Scrollable table" : "Scrollable equation");
-      }
+      area.setAttribute("role", "region");
+      area.setAttribute("aria-label", hints.has(area) ? "Scrollable equation" : "Scrollable table");
     } else {
       area.removeAttribute("tabindex");
+      area.removeAttribute("role");
+      area.removeAttribute("aria-label");
     }
   }
 
+  const updateAll = () => scrollAreas.forEach(updateScrollArea);
   if (typeof ResizeObserver === "function") {
     const observer = new ResizeObserver(entries => {
       for (const { target } of entries) updateScrollArea(target);
     });
     for (const area of scrollAreas) observer.observe(area);
-    document.fonts?.addEventListener("loadingdone", () => scrollAreas.forEach(updateScrollArea));
   }
+  window.addEventListener("resize", updateAll);
+  for (const disclosure of document.querySelectorAll(".problem-disclosure")) {
+    disclosure.addEventListener("toggle", updateAll);
+  }
+  document.fonts?.ready.then(updateAll);
+  document.fonts?.addEventListener("loadingdone", updateAll);
+  updateAll();
 })();

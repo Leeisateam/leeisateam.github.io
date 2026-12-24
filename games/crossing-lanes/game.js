@@ -1060,7 +1060,7 @@
 
   function applyEditor(analyse) {
     const history = engine.loadHistory(editorPosition.n, [], editorPosition);
-    if (!history) return;
+    if (!history || !confirmReplacement()) return;
     const settings = { ...config, mode: analyse ? "local" : config.mode };
     editorDialog.close();
     boardFeedback = "";
@@ -1117,6 +1117,10 @@
     setText(get("strength-help"), helps[data.get("strength")]);
   }
 
+  function confirmReplacement() {
+    return !moves.length || confirm("Start a new match? Your current moves and history will be lost.");
+  }
+
   function showSetup(open) {
     settingsPanel.hidden = !open;
     get("board-well").hidden = open;
@@ -1162,6 +1166,7 @@
   settingsForm.addEventListener("change", renderSetup);
   settingsForm.addEventListener("submit", event => {
     event.preventDefault();
+    if (!confirmReplacement()) return;
     const data = new FormData(settingsForm);
     const settings = validSettings({
       n: data.get("size"), mode: data.get("mode"),

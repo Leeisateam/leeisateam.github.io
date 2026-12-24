@@ -334,6 +334,15 @@ main.shell:has(> .problem-reading) {
 .problem-reading .proof-scroll:not(:has(table))::-webkit-scrollbar {
   display: none;
 }
+/* A quiet cue below an overflowing equation, without covering any symbols. */
+.proof-scroll-hint {
+  display: block;
+  margin: -.55em 0 .85em;
+  color: var(--proof-muted);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: .65em;
+  text-align: end;
+}
 .proof-scroll:focus-visible { outline-offset: -2px; }
 .proof-scroll .katex-display { margin: 0; min-width: max-content; }
 .proof-scroll > .katex-display .katex-html:has(> .katex-tag) {
