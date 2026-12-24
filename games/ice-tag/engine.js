@@ -93,8 +93,9 @@
     const idx=new Map(bits.map((b,i)=>[b,i]));
     const dist=(a,b)=>Math.abs(R[a]-R[b])+Math.abs(C[a]-C[b]);
     const ball=Array.from({length:N},(_,b)=>{
-      let m=0n;const arr=[];
-      for(let d=0;d<=2*n;d++) {for(let i=0;i<N;i++) if(dist(i,b)===d)m|=bits[i];arr.push(m);}
+      const arr=Array(2*n+1).fill(0n);
+      for(let i=0;i<N;i++)arr[dist(i,b)]|=bits[i];
+      for(let d=1;d<arr.length;d++)arr[d]|=arr[d-1];
       return arr;
     });
     const closed=m=>(m|((m&~LEFT)>>1n)|((m&~RIGHT)<<1n)|(m>>SHIFT)|(m<<SHIFT))&ALL;
@@ -111,59 +112,151 @@
       for(let i=1;i<=h;i++)best=Math.min(best,i+w-1+Math.max(rect[w-1][i-1],rect[w][h-i]));
       rect[w][h]=best;
     }
-    const dp=new Map(), dp32=new Map();let nodes=0,deadline=Infinity,aborted=false;
+    const dp=new Map();let nodes=0,deadline=Infinity;
     const TIMEOUT={};
-    function check(){if((++nodes&255)===0&&performance.now()>deadline){aborted=true;throw TIMEOUT;}}
-    // W(L,b,j): all live starting tiles that can survive j further rounds.
-    // Amber's position is excluded from L; all his earlier destroyed tiles also are.
-    // Amber may omit stays: from a safe endpoint Rockhopper may wait until he moves.
-    // On 3x3/5x5 boards, use native 32-bit masks rather than BigInt.
-    const use32=N<=25, all32=use32?Number(ALL):0,left32=Number(LEFT&0xffffffffn),right32=Number(RIGHT&0xffffffffn);
-    const bit32=use32?bits.map(Number):[],near32=use32?near.map(Number):[],ball32=use32?ball.map(a=>a.map(Number)):[];
-    const closed32=m=>(m|((m&~left32)>>>1)|((m&~right32)<<1)|(m>>>n)|(m<<n))&all32;
-    const reach32=(m,L)=>closed32(closed32(m)&L)&L;
-    function W32(L,b,j){
-      check();
-      if(!L||j===0)return L;
-      if(j<=2*n&&!(L&ball32[b][j]))return L;
-      const key=L*65536+b*256+j;
-      if(dp32.has(key))return dp32.get(key);
-      let q=L&~near32[b];
-      // Q_j is a subset of W_{j-1}: a safe endpoint can itself wait.
-      if(j>1&&dp32.has(key-1)){q&=dp32.get(key-1);}
-      if(j>1&&q) {
-        for(const c of adj[b]){
-          q&=W32(L&~bit32[c],c,j-1);
-          if(!q)break;
-        }
-      }
-      const out=reach32(q,L);
-      if(dp32.size<1200000)dp32.set(key,out);
-      return out;
+    function check(){if((++nodes&127)===0&&performance.now()>=deadline)throw TIMEOUT;}
+    // A fixed escape route is a lower bound on adaptive play. At round k,
+    // Amber can only have removed tiles at distance <= k. Work backwards
+    // from places he cannot possibly visit by round j.
+    function escape(L,b,j){
+      if(j>=2*n)return 0n;
+      let m=L&~ball[b][j];
+      if(!m)return 0n;
+      for(let k=j-1;k>0;k--)m=reach(m,L&~ball[b][k]);
+      return m;
     }
-    function W(L,b,j){
-      if(use32)return BigInt(W32(Number(L),b,j));
-      check();
-      if(!L||j===0)return L;
-      if(j<=2*n && !(L&ball[b][j]))return L;
-      const key=(L<<18n)|BigInt(b*256+j);
-      if(dp.has(key))return dp.get(key);
-      let q=L&~near[b];
-      if(j>1&&dp.has(key-1n)){q&=dp.get(key-1n);}
-      if(j>1&&q) {
-        // Intersect most destructive/nearby replies first. Exact regardless of order.
-        for(const c of adj[b]){
-          q&=W(L&~bits[c],c,j-1);
-          if(!q)break;
+
+    // Number just the reachable ice so that even an irregular island on a
+    // large grid can fit in two 32-bit words. A byte lookup gives the union
+    // of the one-step neighborhoods of up to eight starting tiles.
+    function pack(region){
+      const tiles=list(region);
+      function word(offset){
+        const bit=new Int32Array(N),part=tiles.slice(offset,offset+32);
+        part.forEach((p,i)=>bit[p]=1<<i);
+        const local=adj.map((moves,b)=>moves.reduce((m,c)=>m|bit[c],bit[b]));
+        const expand=new Int32Array(2048);
+        for(let i=0;i<tiles.length;i++){
+          const base=(i>>>3)*256, limit=1<<(i&7);
+          for(let k=0;k<limit;k++)expand[base+limit+k]=expand[base+k]|local[tiles[i]];
         }
+        const towards=adj.map((moves,b)=>moves.map(c=>{
+          let m=0;
+          for(const p of part)if(dist(c,p)<dist(b,p))m|=bit[p];
+          return m;
+        }));
+        const danger=adj.map((_,b)=>{
+          const d=new Int32Array(2*n+1);
+          for(const p of part)d[dist(p,b)]|=bit[p];
+          for(let k=1;k<d.length;k++)d[k]|=d[k-1];
+          return d;
+        });
+        return {bit,local,expand,towards,danger};
+      }
+      const lo=word(0),hi=word(32);
+      function step(t,x,y){
+        return t[x&255]|t[256+((x>>>8)&255)]|t[512+((x>>>16)&255)]|t[768+(x>>>24)]|
+          t[1024+(y&255)]|t[1280+((y>>>8)&255)]|t[1536+((y>>>16)&255)]|t[1792+(y>>>24)];
+      }
+      // Packed equivalent of reach(escape(L,b,j),L) === L, including
+      // the initial two steps before Amber moves (k = 0).
+      function allEscape(x,y,b,j){
+        if(j>=2*n)return false;
+        const dx=lo.danger[b],dy=hi.danger[b];
+        let f=x&~dx[j],g=y&~dy[j];
+        if(!(f|g))return false;
+        for(let k=j-1;k>=0;k--){
+          const lx=x&~dx[k],ly=y&~dy[k];
+          const a=step(lo.expand,f,g)&lx,d=step(hi.expand,f,g)&ly;
+          f=step(lo.expand,a,d)&lx;
+          g=step(hi.expand,a,d)&ly;
+        }
+        return x===f&&y===g;
+      }
+      // Direct-mapped transposition table. Verify both words, Amber's square
+      // and the horizon on every hit. Collisions only evict cached work.
+      const size=tiles.length<=16?1<<14:1<<18;
+      const keyX=new Int32Array(size),keyY=new Int32Array(size),pos=new Int32Array(size);
+      const valX=new Int32Array(size),valY=new Int32Array(size);
+      // Return the second word separately to avoid allocating in the hot loop.
+      let upper=0;
+      function search(x,y,b,j){
+        check();
+        let u=x&~lo.local[b],v=y&~hi.local[b];
+        if(!(u|v)){upper=0;return 0;}
+        if(j===1&&x===u&&y===v){upper=y;return x;}
+        let slot=0,tag=0;
+        if(j>1){
+          tag=b*256+j;
+          const hash=Math.imul(x,0x9e3779b1)^Math.imul(y,0xc2b2ae35)^Math.imul(tag,0x85ebca6b);
+          slot=(hash^(hash>>>16))&(size-1);
+          if(keyX[slot]===x&&keyY[slot]===y&&pos[slot]===tag){
+            upper=valY[slot];return valX[slot];
+          }
+          if(allEscape(x,y,b,j)){upper=y;return x;}
+          const moves=adj[b],towardLo=lo.towards[b],towardHi=hi.towards[b];
+          for(let i=0;i<moves.length;i++){
+            // Staying dominates a step away from every live tile. Project
+            // Amber's subsequent walk onto the half-plane containing the ice.
+            if(!((x&towardLo[i])|(y&towardHi[i])))continue;
+            const c=moves[i];
+            u&=search(x&~lo.bit[c],y&~hi.bit[c],c,j-1);
+            v&=upper;
+            if(!(u|v))break;
+          }
+        }
+        const a=step(lo.expand,u,v)&x,d=step(hi.expand,u,v)&y;
+        const out=step(lo.expand,a,d)&x;
+        upper=step(hi.expand,a,d)&y;
+        if(j>1){
+          keyX[slot]=x;keyY[slot]=y;pos[slot]=tag;
+          valX[slot]=out;valY[slot]=upper;
+        }
+        return out;
+      }
+      function solveMask(L,b,j){
+        if(!j)return L;
+        let x=0,y=0;
+        for(const p of tiles)if(bits[p]&L){x|=lo.bit[p];y|=hi.bit[p];}
+        x=search(x,y,b,j);y=upper;
+        let out=0n;
+        while(x){out|=bits[tiles[31-Math.clz32(x&-x)]];x&=x-1;}
+        while(y){out|=bits[tiles[63-Math.clz32(y&-y)]];y&=y-1;}
+        return out;
+      }
+      return {region,solveMask};
+    }
+    let packed=null;
+    function prepare(L){
+      // The numbering and transpositions stay valid as this island shrinks.
+      if(packed&&!(L&~packed.region))return;
+      if(count(L)<=64)packed=pack(L);
+    }
+    // W is the set of starting tiles from which Rockhopper can survive j
+    // rounds. L excludes Amber and the melted trail. From a safe endpoint
+    // Rockhopper can wait out an Amber pass, so only moves need testing.
+    function W(L,b,j){
+      if(packed&&!(L&~packed.region))return packed.solveMask(L,b,j);
+      check();
+      if(!L||j===0||j<=2*n&&!(L&ball[b][j]))return L;
+      if(j===1)return reach(L&~near[b],L);
+      const key=(L<<18n)|BigInt(b*256+j);
+      const saved=dp.get(key);
+      if(saved!==undefined)return saved;
+      if(reach(escape(L,b,j),L)===L)return L;
+      let q=L&~near[b];
+      for(const c of adj[b]){
+        q&=W(L&~bits[c],c,j-1);
+        if(!q)break;
       }
       const out=reach(q,L);
-      if(dp.size<300000)dp.set(key,out);
+      if(dp.size<100000)dp.set(key,out);
       return out;
     }
     // Return all final endpoints that guarantee at least j complete rounds.
     function Q(L,b,j,candidates=ALL) {
-      let q=L&~near[b]&candidates;if(j<=1)return q;
+      let q=L&~near[b]&candidates;
+      if(j<=1||!(q&~escape(L,b,j)))return q;
       for(const c of adj[b]){
         q &= W(L&~bits[c],c,j-1);
         if(!q)break;
@@ -288,7 +381,10 @@
     function strategy(b,L,starts,previous=[]){
       let best=Array(starts.length).fill(Infinity),chosen=Array(starts.length).fill(null);
       const plans=makePlans(b,L,starts,previous);
+      let planCount=0;
       for(const plan of plans){
+        if(planCount&&(planCount&7)===0&&performance.now()>=deadline)break;
+        planCount++;
         const values=planValues(plan.p,L,b,starts);
         for(let i=0;i<starts.length;i++){
           // Slight preference for a coherent ongoing route; never override a
@@ -297,11 +393,18 @@
           if(v<best[i]) {best[i]=v;chosen[i]=plan;}
         }
       }
-      return {best,chosen,planCount:plans.length};
+      return {best,chosen,planCount};
     }
 
-    function solve({role,a,b,destroyed,previousPlan=[],proof=null,complete=0,budget=450}){
-      const start=performance.now();deadline=start+budget;nodes=0;aborted=false;if(dp.size>=299000)dp.clear();if(dp32.size>=1199000)dp32.clear();
+    function solve(request){
+      const start=performance.now();
+      deadline=start+(request.budget??60);
+      nodes=0;
+      if(dp.size>=100000)dp.clear();
+      try{return choose(request,start);}
+      finally{deadline=Infinity;}
+    }
+    function choose({role,a,b,destroyed,previousPlan=[],proof=null,complete=0},start){
       let L=ALL&~BigInt(destroyed)&~bits[b];
       // Forget disconnected ice Rockhopper can never return to. At the shared initial
       // tile preserve every component accessible in the first move.
@@ -309,6 +412,7 @@
         let relevant=0n;for(const c of adj[a])if(bits[c]&L)relevant|=component(bits[c],L);
         L=relevant;
       } else if(L&bits[a])L=component(bits[a],L);
+
       if(role==='runner') {
         const paths=pathsForRunner(a,b,L);
         if(!paths.size)return {path:[],exact:true,depth:0,nodes,detail:'No escape'};
@@ -318,6 +422,7 @@
           return {path:paths.get(p),exact:true,depth:0,nodes,detail:'Capture unavoidable'};
         }
         const {best,planCount}=strategy(b,L,safe);
+        prepare(L);
         const merit=p=>best[safe.indexOf(p)]+0.065*dist(p,b)+0.012*count(reach(bits[p],L))+0.001*(paths.get(p).length);
         let candidates=safe.slice(),depth=1,exact=false;
         // Evaluate every endpoint simultaneously. Only discard an endpoint
@@ -347,11 +452,17 @@
           const tactical=proof?.stage==='tactical'&&proof.expected===b;
           const bound=tactical?proof.bound:certified?.bound;
           if(bound!==undefined){
-            const limit=Math.min(n<=5?9:5,bound-1-(tactical?0:1));
+            // The packed search can afford the longer tactical horizon even
+            // on a large board once the remaining island fits in 64 bits.
+            const limit=Math.min(count(L)<=64?9:5,bound-1-(tactical?0:1));
+            // Waiting on the current tile already survives any shorter chase.
+            const first=dist(a,b)-1;
+            if(certified&&(first>limit||(escape(L,b,limit+1)&bits[a])))return certified;
+            prepare(L);
             try{
-              for(let j=1;j<=limit;j++){
+              for(let j=first;j<=limit;j++){
                 for(const c of adj[b]){
-                  if(!(W(L&~bits[c],c,j)&bits[a])){
+                  if(dist(a,c)<=j&&!(W(L&~bits[c],c,j)&bits[a])){
                     return {path:[c],proof:{stage:'tactical',expected:c,bound:j},certified:true,exact:true,kind:'Exact tactical capture',bound:j+1,depth:j-1,nodes,ms:Math.round(performance.now()-start)};
                   }
                 }
@@ -361,6 +472,7 @@
           if(certified)return certified;
         }
         const {best,chosen,planCount}=strategy(b,L,[a],previousPlan);
+        prepare(L);
         let plan=chosen[0],moves=adj[b].slice();
         if(plan)moves.sort((u,v)=>Number(v===plan.p[0])-Number(u===plan.p[0]));
         let exact=false,depth=0,winning=null;

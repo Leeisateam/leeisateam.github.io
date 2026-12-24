@@ -26,11 +26,9 @@ function saveRecord(role,score){
   return better;
 }
 
-let state=null,tiles=[],matchId=0,worker=null,workerTimer=null,aiTimer=null,aiSeq=0,workerURL=null,toastTimer=null,audio=null;
-let draft=null,engineInfo='',undoStack=[],ponder=null;
-const PONDER_LIMIT=12000;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let state=null,tiles=[],matchId=0,worker=null,workerTimer=null,aiSeq=0,workerURL=null,toastTimer=null,audio=null;
+let draft=null,engineInfo='',undoStack=[],ponder=null,pendingDir=null;
+const MOVE_BUDGET=60, PONDER_LIMIT=3000;
 function sound(type){
   if(!settings.sound)return;
   try{
@@ -53,7 +51,7 @@ function bitcount(m){let k=0;while(m){m&=m-1n;k++;}return k;}
 function isHuman(){return state.mode==='local'||state.role===state.phase;}
 function canInteract(){return !state.over&&!state.botBusy&&isHuman();}
 function cancelAI(){
-  clearTimeout(workerTimer);clearTimeout(aiTimer);
+  clearTimeout(workerTimer);pendingDir=null;
   if(worker){worker.terminate();worker=null;}
   stopPonder();
 }
@@ -237,7 +235,7 @@ function runnerLog(){
 }
 function finish(reason){
   if(state.over)return;
-  state.over=true;state.botBusy=false;clearTimeout(workerTimer);clearTimeout(aiTimer);stopPonder();
+  state.over=true;state.botBusy=false;clearTimeout(workerTimer);pendingDir=null;stopPonder();
   if(!state.roundLog)state.roundLog={round:state.complete+1,runner:runnerLog(),chaser:'',capture:true};
   state.roundLog.capture=true;
   state.history.push(state.roundLog);state.roundLog=null;
@@ -256,7 +254,9 @@ function applyRunnerStep(p){
   state.a=p;state.steps--;state.currentPath.push(p);state.lastRunner=state.currentPath.slice();
   sound('runner');
   if(state.steps===0){endRunner();return true;}
-  render();return true;
+  // Both steps of a worker reply are applied together. The trail shows the path.
+  if(!state.botBusy)render();
+  return true;
 }
 function endRunner(){
   if(state.over||state.phase!=='runner')return;
@@ -317,7 +317,14 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey)return;
   const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
   if(map[e.key]){
-    if(canInteract()){e.preventDefault();if(!e.repeat)moveDir(map[e.key]);}
+    const canQueue=state.botBusy&&state.role==='chaser'&&!state.over;
+    if(canInteract()||canQueue){
+      e.preventDefault();
+      if(e.repeat)return;
+      // Buffer at most one deliberate Amber press while Rockhopper is moving.
+      if(canQueue)pendingDir??=map[e.key];
+      else moveDir(map[e.key]);
+    }
   }else if(e.code==='Space'&&canInteract()&&!e.repeat){
     // Space is a deliberate turn-ending shortcut unless focused on a non-board control.
     if(e.target.tagName!=='BUTTON'||e.target.classList.contains('tile')||e.target===document.body){e.preventDefault();endTurn();}
@@ -338,7 +345,7 @@ function getWorker(){
   return worker;
 }
 function engineRequest(s,patch={}){
-  return {n:s.n,role:s.phase,a:s.a,b:s.b,destroyed:String(s.destroyed),previousPlan:s.previousPlan,proof:s.proof,complete:s.complete,budget:s.n<=5?725:550,...patch};
+  return {n:s.n,role:s.phase,a:s.a,b:s.b,destroyed:String(s.destroyed),previousPlan:s.previousPlan,proof:s.proof,complete:s.complete,budget:MOVE_BUDGET,...patch};
 }
 function requestKey(r){
   return JSON.stringify([r.n,r.role,r.a,r.b,r.destroyed,r.complete,r.previousPlan,r.proof]);
@@ -373,7 +380,7 @@ function updatePonderLabel(){
 }
 function stopPonder(keepCache=false){
   if(!ponder)return;
-  clearTimeout(ponder.timer);
+  clearTimeout(ponder.timer);clearTimeout(ponder.delay);
   if(ponder.worker){ponder.worker.terminate();ponder.worker=null;}
   if(!keepCache)ponder=null;
   updatePonderLabel();
@@ -399,13 +406,11 @@ function startPonder(){
   const p={g:matchId,s:state,phase:state.phase,complete:state.complete,total:candidates.length,
     cache:new Map(),queue:candidates.map(r=>({r,tier:0})),worker:null,deadline:performance.now()+PONDER_LIMIT,timer:null};
   ponder=p;
-  // No workers, no background search: never block the UI as a fallback.
-  try{p.worker=makeAIWorker();}catch(e){stopPonder(true);return;}
   const next=()=>{
     if(ponder!==p||!p.worker||p.g!==matchId||p.s!==state)return;
     const remaining=p.deadline-performance.now();
     if(document.hidden||remaining<50||!p.queue.length){stopPonder(true);return;}
-    const job=p.queue.shift(),k=requestKey(job.r),budget=Math.min(remaining-25,[140,job.r.budget,1200][job.tier]),id=++aiSeq;
+    const job=p.queue.shift(),k=requestKey(job.r),budget=Math.min(remaining-25,[job.r.budget,180,360][job.tier]),id=++aiSeq;
     p.worker.onmessage=e=>{
       if(ponder!==p||!p.worker||e.data.id!==id)return;
       const result=e.data.result,old=p.cache.get(k);
@@ -416,12 +421,17 @@ function startPonder(){
     };
     try{p.worker.postMessage({...job.r,id,budget});}catch(e){stopPonder(true);}
   };
-  p.worker.onerror=()=>{if(ponder===p)stopPonder(true);};
-  p.timer=setTimeout(()=>{if(ponder===p)stopPonder(true);},PONDER_LIMIT);
-  updatePonderLabel();next();
+  // Avoid starting and killing a second worker on every rapid keypress.
+  p.delay=setTimeout(()=>{
+    if(ponder!==p||document.hidden)return;
+    try{p.worker=makeAIWorker();}catch(e){stopPonder(true);return;}
+    p.worker.onerror=()=>{if(ponder===p)stopPonder(true);};
+    p.timer=setTimeout(()=>{if(ponder===p)stopPonder(true);},PONDER_LIMIT);
+    updatePonderLabel();next();
+  },100);
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)stopPonder(true);
+  if(document.hidden){pendingDir=null;stopPonder();}
   else if(state&&!state.over&&isHuman())startPonder();
 });
 function scheduleBot(){
@@ -431,52 +441,51 @@ function scheduleBot(){
   const request={id,...engineRequest(s)};
   const prepared=ponder?.cache.get(requestKey(request));
   stopPonder();
-  state.botBusy=true;render();
-  aiTimer=setTimeout(()=>{
-    if(g!==matchId||s!==state||state.over)return;
-    let settled=false;
-    const deliver=async result=>{
-      if(settled)return;settled=true;clearTimeout(workerTimer);
-      if(g!==matchId||s!==state||state.over||phase!==state.phase)return;
-      if(result.certified)engineInfo=result.kind+' · capture bound: '+result.bound+' round'+(result.bound===1?'':'s')+' remaining.';
-      else if(result.exact)engineInfo='Exact move verified by minimax'+(result.depth!==undefined?' · horizon '+result.depth:'')+'.';
-      else engineInfo='Strategic planner + '+(result.depth||0)+'-round exact search'+(result.plans?' · '+result.plans+' candidate routes':'')+'.';
+  state.botBusy=true;
+  let settled=false;
+  const deliver=result=>{
+    if(settled||g!==matchId||s!==state||state.over||phase!==state.phase)return;
+    settled=true;clearTimeout(workerTimer);
+    if(result.certified)engineInfo=result.kind+' · capture bound: '+result.bound+' round'+(result.bound===1?'':'s')+' remaining.';
+    else if(result.exact)engineInfo='Exact move verified by minimax'+(result.depth!==undefined?' · horizon '+result.depth:'')+'.';
+    else engineInfo='Strategic planner + '+(result.depth||0)+'-round exact search'+(result.plans?' · '+result.plans+' candidate routes':'')+'.';
+    if(phase==='runner'){
+      const path=Array.isArray(result.path)?result.path.slice(0,2):[];
+      for(let i=0;i<path.length;i++){
+        if(g!==matchId||state.over||state.phase!=='runner')return;
+        if(!applyRunnerStep(path[i]))break;
+      }
+      if(g===matchId&&!state.over&&state.phase==='runner')endRunner();
+      const dir=pendingDir;
+      pendingDir=null;
+      if(dir&&canInteract()&&!anyDialogOpen())moveDir(dir);
+    }else{
+      state.previousPlan=Array.isArray(result.plan)?result.plan:[];state.proof=result.proof||null;
+      if(!applyChaser(result.path?.[0]))applyChaser(state.b);
+    }
+  };
+  const fallback=()=>{
+    if(settled||g!==matchId)return;
+    if(worker){worker.terminate();worker=null;}
+    try{deliver(createEngine(s.n).solve({...request,budget:25}));}catch(e){
+      console.error(e);
+      // Always recover legally, even if workers are disabled.
       if(phase==='runner'){
-        const path=Array.isArray(result.path)?result.path.slice(0,2):[];
-        for(let i=0;i<path.length;i++){
-          if(g!==matchId||state.over||state.phase!=='runner')return;
-          if(!applyRunnerStep(path[i]))break;
-          if(i+1<path.length&&!reduced)await sleep(105);
-        }
-        if(g===matchId&&!state.over&&state.phase==='runner')endRunner();
-      }else{
-        state.previousPlan=Array.isArray(result.plan)?result.plan:[];state.proof=result.proof||null;
-        if(!applyChaser(result.path?.[0]))applyChaser(state.b);
-      }
-    };
-    const fallback=()=>{
-      if(settled||g!==matchId)return;
-      if(worker){worker.terminate();worker=null;}
-      try{deliver(createEngine(s.n).solve({...request,budget:70}));}catch(e){
-        console.error(e);
-        // Always recover legally, even if workers are disabled.
-        if(phase==='runner'){
-          const opts=neighbors(s.a).filter(p=>!water(p)&&p!==s.b);
-          deliver({path:opts.slice(0,1),depth:0,exact:false});
-        }else deliver({path:[neighbors(s.b).find(p=>p===s.a)??neighbors(s.b)[0]??s.b],depth:0,exact:false});
-      }
-    };
-    // Cached responses correspond to this exact resulting board. They are
-    // applied without running the solver a second time.
-    if(prepared){deliver(prepared);return;}
-    try{
-      const w=getWorker();
-      w.onmessage=e=>{if(e.data.id!==id)return;if(e.data.error){console.warn(e.data.error);fallback();}else deliver(e.data.result);};
-      w.onerror=()=>fallback();
-      workerTimer=setTimeout(fallback,2250);
-      w.postMessage(request);
-    }catch(e){fallback();}
-  },prepared||reduced?0:72);
+        const opts=neighbors(s.a).filter(p=>!water(p)&&p!==s.b);
+        deliver({path:opts.slice(0,1),depth:0,exact:false});
+      }else deliver({path:[neighbors(s.b).find(p=>p===s.a)??neighbors(s.b)[0]??s.b],depth:0,exact:false});
+    }
+  };
+  // Cached responses correspond to this exact resulting board. They are
+  // applied without running the solver a second time.
+  if(prepared){deliver(prepared);return;}
+  try{
+    const w=getWorker();
+    w.onmessage=e=>{if(e.data.id!==id)return;if(e.data.error){console.warn(e.data.error);fallback();}else deliver(e.data.result);};
+    w.onerror=()=>fallback();
+    workerTimer=setTimeout(fallback,140);
+    w.postMessage(request);
+  }catch(e){fallback();}
 }
 
 // Setup & scorebook. Changing options is staged until Start game is clicked.
