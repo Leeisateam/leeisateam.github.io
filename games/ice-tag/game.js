@@ -90,9 +90,6 @@ function restoreMatch(saved){
 function initialDepartureRequired(){
   return state.phase==='runner'&&!state.over&&state.a===state.b;
 }
-function hasMoves(){
-  return state.complete>0||state.over||state.phase==='chaser'||state.currentPath.length>0||undoStack.length>0;
-}
 function sound(type){
   if(!settings.sound)return;
   try{
@@ -585,7 +582,6 @@ $('hintToggle').addEventListener('change',e=>draft.hints=e.target.checked);
 $('soundToggle').addEventListener('change',e=>draft.sound=e.target.checked);
 $('setupBtn').addEventListener('click',openSetup);
 $('startBtn').addEventListener('click',()=>{
-  if(hasMoves()&&!confirm('Start a new match? Your current moves and history will be lost.'))return;
   $('setupDialog').close();startGame(draft);
 });
 $('rulesBtn').addEventListener('click',()=>$('rulesDialog').showModal());

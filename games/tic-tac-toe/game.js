@@ -86,10 +86,6 @@ function saveMatch(restored = false) {
     cursor: historyCursor, evaluationVisible}, restored);
 }
 
-function confirmReplacement() {
-  return moves.length === 0 || confirm("Start a new match? Your current moves and history will be lost.");
-}
-
 function isBot(side) {
   return settings.mode === 0 || (settings.mode === 1 && side !== humanSide());
 }
@@ -552,7 +548,7 @@ editorElement.addEventListener("keydown", event => moveBoardFocus(event, editorC
 get("open-options").addEventListener("click", openOptions);
 get("cancel-options").addEventListener("click", () => closeOptions("open-options"));
 get("restart").addEventListener("click", () => {
-  if (confirmReplacement()) startGame();
+  startGame();
 });
 get("undo").addEventListener("click", undoMove);
 get("history-start").addEventListener("click", () => seekHistory(0));
@@ -577,7 +573,7 @@ get("pause").addEventListener("click", () => {
   scheduleBot();
 });
 get("start-game").addEventListener("click", () => {
-  if (setupError() || !confirmReplacement()) return;
+  if (setupError()) return;
   settings = { ...draftSettings };
   startingBoard = settings.setupMode === 1 ? draftBoard.slice() : new Int8Array(settings.width * settings.height);
   startGame();

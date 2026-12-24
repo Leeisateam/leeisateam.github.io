@@ -484,7 +484,6 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     if ($('start').disabled) return;
-    if (g.history.length && !confirm('Start a new match? Your current moves and history will be lost.')) return;
     const options = readSettings();
     $('setup').close('new');
     startGame(options);
