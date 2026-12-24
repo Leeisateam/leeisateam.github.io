@@ -63,6 +63,9 @@ button.iconBtn{font-size:19px;min-width:42px;padding:9px 12px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .swatch{width:19px;height:19px;display:inline-block;border:1px solid #a2bbcc70;border-radius:3px;background-size:cover;image-rendering:pixelated;flex-shrink:0}
 .key-help{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.engine-guide{color:var(--cyan);font-size:13px;font-weight:650;text-underline-offset:3px;padding-block:5px}
+.engine-guide:hover{color:var(--text)}
+.guide-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 kbd{font-family:inherit;font-size:11px;font-weight:700;background:#233e50;border:1px solid #4b697b;border-bottom:2px solid #3c586b;border-radius:4px;display:inline-grid;place-items:center;min-width:19px;padding:2px 4px;color:#e8f3fa}
 .sidebar{display:flex;flex-direction:column;gap:14px}
 .panel{padding:17px}

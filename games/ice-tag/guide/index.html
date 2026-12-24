@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Try a last-gap puzzle, solve the 3 × 3 board and explore the mathematics, search and engineering behind Ice Tag.">
+  <title>How the Ice Tag engine works | Leeisateam</title>
+  <link rel="icon" type="image/webp" href="../../../assets/profile-picture.webp">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="guide.css">
+  <script src="../../../assets/navigation.js" defer></script>
+  <script src="../../../assets/ice-art.js" defer></script>
+  <script src="../engine.js" defer></script>
+  <script src="guide.js" defer></script>
+</head>
+<body id="top">
+<header class="topbar">
+  <div class="shell">
+    <a class="wordmark" href="../../../"><img class="emblem" src="../../../assets/profile-picture.webp" alt="" width="32" height="32">Leeisateam</a>
+    <a class="play" href="../">Play Ice Tag <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="shell">
+  <header class="intro">
+    <div>
+      <div class="eyebrow"><img data-sprite="runner" alt="" width="36" height="36">Ice Tag &nbsp; / &nbsp; Strategy &amp; algorithms</div>
+      <h1>How the Ice Tag engine works</h1>
+      <p class="lead">Amber is one step from cutting the ice in two. Both sides will have 21 tiles. Which way should Rockhopper run?</p>
+      <p>It takes a search 13 rounds deep to tell the two sides apart. That single decision explains much of the engine.</p>
+      <a class="jump" href="#islands">Read the solution ↓</a>
+    </div>
+    <figure class="lab puzzle" id="puzzle">
+      <figcaption><b>The last gap</b> <span>11 × 11 · Rockhopper to move</span></figcaption>
+      <div id="fork-board" class="board" role="img" aria-label="Top five rows. Rockhopper is on F11, above Amber on F10. F11 joins the two islands."></div>
+      <noscript><p>In the upper left, A11 through J7 are ice except E10, E9, E8, F8, E7 and F7. Column K and row 6 are water. Rockhopper is on F11. Choose D11 or H11.</p></noscript>
+      <p class="note">Only the top five rows matter. Row 6 is water. Amber can step up onto F11 next.</p>
+      <div class="choices" hidden>
+        <button type="button" data-side="west" aria-pressed="false">← West to D11</button>
+        <button type="button" data-side="east" aria-pressed="false">East to H11 →</button>
+      </div>
+      <p id="fork-result" class="result" aria-live="polite">Both destinations are three steps from Amber.</p>
+    </figure>
+  </header>
+  <noscript><p>The text and tables give all the results. Enable JavaScript to explore the boards.</p></noscript>
+  <div class="reading">
+    <nav class="contents" aria-label="In this guide">
+      <b>In this guide</b>
+      <ol>
+        <li><a href="#islands">Two equal islands</a></li>
+        <li><a href="#sets">The survival sets</a></li>
+        <li><a href="#small">Solve a 3 × 3 board</a></li>
+        <li><a href="#escape">Escape routes</a></li>
+        <li><a href="#cuts">Cutting rectangles</a></li>
+        <li><a href="#policy">Amber’s guarantee</a></li>
+        <li><a href="#planning">Choosing under uncertainty</a></li>
+        <li><a href="#speed">Inside the solver</a></li>
+        <li><a href="#evidence">Testing playing strength</a></li>
+        <li><a href="#questions">What to try next</a></li>
+      </ol>
+      <a class="back" href="#top">↑ Back to the puzzle</a>
+    </nav>
+    <article>
+      <section id="islands">
+        <h2>Two equal islands</h2>
+        <p>Run <strong>west</strong>. Going from F11 to D11 guarantees 13 more completed rounds. Going east to H11 guarantees 12. Area and distance give no reason to prefer either move. Even mobility points the wrong way. After Amber closes the gap, H11 offers eight legal destinations on the next turn and D11 offers seven, counting the option to stay.</p>
+        <h3>How to read the score</h3>
+        <p>Rockhopper moves first, taking up to two orthogonal steps on ice. Amber melts the tile underfoot and moves up to one step, freely crossing water. Either player can stop early. Rockhopper must leave the shared starting tile on the first turn and can never step onto Amber. A tag ends the game immediately.</p>
+        <p>A completed round includes both turns and ends with Rockhopper still free. If Amber catches Rockhopper on the sixth turn, Rockhopper scores five. Throughout this guide, survival counts the safe rounds and capture counts the fatal round too. All horizons start from the position being discussed.</p>
+        <h3>What makes the gap special?</h3>
+        <p>From F11, Rockhopper can go one or two tiles along the top row in either direction. There is also a legal turn through G11 down to G10, where Amber can tag immediately. Staying put loses just as quickly. E10 is already water. Those are all the possibilities.</p>
+        <p>Amber can move from F10 to F11 after either lateral escape. This leaves the last gap occupied, then melted when Amber next acts. From this moment the two islands are independent for Rockhopper. Amber can still walk between them.</p>
+        <table>
+          <caption>What Rockhopper gets after choosing a side</caption>
+          <thead><tr><th scope="col">Measurement</th><th scope="col">D11 · west</th><th scope="col">H11 · east</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Distance from F10</th><td>3</td><td>3</td></tr>
+            <tr><th scope="row">Ice after the cut</th><td>21 tiles</td><td>21 tiles</td></tr>
+            <tr><th scope="row">Bounding rectangle</th><td>5 × 5</td><td>5 × 5</td></tr>
+            <tr><th scope="row">Guaranteed rounds from F11</th><td><strong>13</strong></td><td>12</td></tr>
+          </tbody>
+        </table>
+        <p>The west island is a 4 × 5 block with one extra square at the top. The east island has its extra square partway down the left edge. A single tile changes where Amber can enter, how long a separating walk takes and which escapes stay open. A score based only on area, bounding dimensions and distance to Amber must give the same answer for both choices.</p>
+        <aside class="insight"><b>How much precision does this turn require?</b> E11 and D11 both guarantee 13. G11 and H11 both guarantee 12. Choosing the correct side matters. Spending the second step on that side is optional.</aside>
+        <p>Here is the full calculation for possible stopping squares in the connected region. Imagine that Rockhopper has just ended its turn on any one of those squares. Amber moves next. Some squares in this calculation are too far to reach from F11 this turn.</p>
+        <table>
+          <caption>Number of endpoints that guarantee the requested horizon</caption>
+          <thead><tr><th scope="col">Rounds</th><th scope="col">Endpoints</th><th scope="col">Where</th></tr></thead>
+          <tbody>
+            <tr><td>1 through 12</td><td>40</td><td>Every immediately safe square</td></tr>
+            <tr><td>13</td><td>21</td><td>The entire west island</td></tr>
+            <tr><td>14</td><td>0</td><td>Nowhere</td></tr>
+          </tbody>
+        </table>
+        <p>That explains why a very respectable 12-round search can miss the decision completely. In the first twelve layers, every safe stopping square looks equally good by the only question the search asks. At layer 13, nineteen of them disappear together.</p>
+      </section>
+
+      <section id="sets">
+        <h2>One search for every runner</h2>
+        <p>On open ice, Rockhopper has up to 13 stopping squares. There is the present tile, four neighbors and eight tiles at distance two. Two routes to the same endpoint leave the same state because Rockhopper does nothing to the ice. Amber has four directions and a pass. Expanding both players separately can therefore give as many as 65 pairs of choices in a round.</p>
+        <p>The engine asks a yes-or-no question for <em>all</em> Rockhopper positions at once. For a given board and a given Amber position, which starting tiles let Rockhopper guarantee survival for another <var>j</var> rounds? A set of tiles is a convenient way to store all the answers.</p>
+        <dl>
+          <dt><var>L</var></dt><dd>Ice available to Rockhopper. Remove the melted trail and Amber’s current tile. The latter is impassable now and will melt before Amber can leave.</dd>
+          <dt><var>b</var></dt><dd>Amber’s position on the full board. It can be in water.</dd>
+          <dt><var>N</var>[<var>b</var>]</dt><dd>Amber’s tile and its orthogonal neighbors. Write <var>N</var>(<var>b</var>) for the neighbors alone.</dd>
+          <dt><var>R</var><sub>L</sub>(<var>S</var>)</dt><dd>All tiles within two steps of the set <var>S</var> on available ice, including shorter walks and staying. Both steps must respect the ice.</dd>
+          <dt><var>Q</var><sub>j</sub></dt><dd>Safe <strong>endpoints</strong>. Rockhopper has finished moving and Amber acts next.</dd>
+          <dt><var>W</var><sub>j</sub></dt><dd>Winning <strong>starts</strong> for this horizon. Rockhopper is about to move.</dd>
+        </dl>
+        <h3>The recurrence</h3>
+        <div class="math" aria-label="Survival recurrence">
+          <div>W<sub>0</sub>(L, b) = L</div>
+          <div>Q<sub>j</sub>(L, b) = (L ∖ N[b]) ∩ <span class="intersection">⋂<small>c ∈ N(b)</small></span> W<sub>j−1</sub>(L ∖ {c}, c)</div>
+          <div>W<sub>j</sub>(L, b) = R<sub>L</sub>(Q<sub>j</sub>(L, b))</div>
+        </div>
+        <p>Start with the middle line for <var>j</var> ≥ 1. A safe endpoint cannot be adjacent to Amber. For every possible next Amber tile <var>c</var>, the same endpoint must then be a winning start with one fewer round to survive. That word <em>every</em> becomes a bitwise intersection. If Amber steps onto water, removing <var>c</var> from the ice simply has no effect.</p>
+        <p>The last line runs Rockhopper’s move backwards. A starting tile is good if <em>some</em> legal walk leads to a good endpoint. Walking on the current ice is reversible. Grow the set of endpoints by one step, remove water, then repeat. Masking only at the end would allow jumps across water.</p>
+        <p>These three lines give an induction proof. At depth zero every live start is good. Assuming the answer at depth <var>j</var> − 1, the intersection checks exactly the continuations Amber can force, and the two expansions check exactly the choices Rockhopper can make. The same induction proves necessity and sufficiency.</p>
+        <h3>Two details that are easy to get wrong</h3>
+        <p><strong>Why can the intersection omit Amber’s pass?</strong> A pass leaves the abstract board unchanged because Amber’s tile was already excluded. Rockhopper can wait on the safe endpoint. If Amber passes repeatedly, each pair of waits consumes a round. When Amber finally moves, the runner faces one of the continuations already checked, with fewer rounds left to survive. The argument applies after a safe endpoint has been chosen.</p>
+        <p><strong>What about the shared starting tile?</strong> It does not belong to <var>L</var>. The engine explicitly generates all legal ways off the center and intersects their endpoints with <var>Q</var>. Testing whether the center belongs to <var>W</var> would reject the very first turn. If several pieces of ice touch the center, every one that can be entered must be kept until Rockhopper chooses.</p>
+        <h3>How to spend a limited amount of time</h3>
+        <p>The sets nest. Any strategy surviving eight rounds also survives seven. The engine starts with the immediately safe endpoints it can reach. It tests horizons 2, 3, 4 and so on, passing only the surviving candidates into the next layer.</p>
+        <p>If layer 13 is nonempty and layer 14 is empty, the optimal survival is exactly 13. If time expires halfway through layer 14, the established result is <em>at least</em> 13. A partially computed intersection can still shrink, so the engine keeps the last completed layer. It may reuse fully solved subproblems from the interrupted attempt.</p>
+        <aside class="insight"><b>A useful distinction for playing.</b> A tile can be a terrible place to stop and a perfectly good place to begin a turn. When Amber lands next to you, it is your move. When you land next to Amber and stop, it is Amber’s move.</aside>
+      </section>
+
+      <section id="small">
+        <h2>Solve the 3 × 3 board</h2>
+        <p>There are only eight ice tiles around the opening center. On the first turn, every orthogonal move of length one leaves Rockhopper open to a tag. Each corner is reachable in two steps. Symmetry gives all four corners the same value.</p>
+        <p>Consider a particular chase. Rockhopper ends on A3. Amber goes up to B3. Rockhopper heads down to A1, and Amber walks back to B2 over water. Two rounds have elapsed. Try increasing the horizon in the middle position below.</p>
+        <figure class="lab interactive" id="little" hidden>
+          <figcaption><b>Which squares survive?</b><span>3 × 3 · live calculation</span></figcaption>
+          <label for="position">Position</label>
+          <select id="position">
+            <option value="0">Opening · Amber at B2</option>
+            <option value="1" selected>After two rounds · Amber back at B2</option>
+            <option value="2">After three rounds · Amber at B1</option>
+          </select>
+          <div class="twins">
+            <div><h4>Can stop here · Q</h4><div class="board" id="endpoints" role="img"></div></div>
+            <div><h4>Can start here · W</h4><div class="board" id="starts" role="img"></div></div>
+          </div>
+          <div class="controls"><label for="depth">Rounds to survive</label><output for="depth" id="depth-label">2</output></div>
+          <input type="range" id="depth" min="1" max="6" value="2">
+          <p class="note">A check marks a qualifying square. The flame marks Amber. A dark tile is water. The opening center has a special first move and is outside both masks.</p>
+          <p class="result" id="small-result" aria-live="polite"></p>
+        </figure>
+        <p>After two rounds, all four corners are safe for one more round. For two or three more rounds, only A1 and C1 are safe endpoints. Yet every one of the seven live squares is a good <em>start</em> for three rounds. Even from A3 you can reach A1 before Amber moves. At four rounds both sets are empty.</p>
+        <h3>Why the opening score is five</h3>
+        <p>The two bounds come from different arguments. For the upper bound, Amber walks up, returns to the center, then walks down. Any surviving runner is now on one outer column. Amber can enter from the bottom and walk up all three squares. Rockhopper has no route past Amber or across the gap. That gives capture by round six.</p>
+        <p>For the lower bound, select the opening and set the horizon to five. All four corners remain in <var>Q</var>. The recurrence checked every Amber direction, including directions off the middle-column route. At six the set is empty. This is a small enough board to do the whole calculation in the page, using the game’s own <code>Q</code> and <code>W</code> functions.</p>
+        <p>Here is a second way to audit the lower bound. By symmetry put Rockhopper on A3. Amber’s first move leaves it on an edge midpoint. Rotate the board so that midpoint becomes B3. The center is water. For four further rounds the good endpoints are A2, C2, A1, B1 and C1. Every corner, including either one adjacent to B3, can reach at least one of those endpoints. So no first reply refutes the corner opening.</p>
+        <p>An example game lasting six rounds proves that <em>one</em> line lasts that long. The calculation above is stronger. It gives Rockhopper a response to each Amber move, with the freedom to choose different responses in different branches.</p>
+      </section>
+
+      <section id="escape">
+        <h2>How far can you get on one plan?</h2>
+        <p>Imagine writing down Rockhopper’s next few moves and handing the list to Amber. It sounds like a dreadful way to play. On open ice, the list can still buy enough time to answer a search query without exploring a single Amber branch.</p>
+        <p>Write <var>B</var><sub>k</sub>(<var>b</var>) for the tiles at Manhattan distance at most <var>k</var> from Amber’s current position. After <var>k</var> moves Amber cannot have occupied any square outside this diamond. Water is irrelevant to the distance because Amber walks across it. A runner that ends turn <var>k</var> strictly outside the diamond cannot be caught on that turn.</p>
+        <h3>Work backwards from a refuge</h3>
+        <p>Choose a target of <var>j</var> completed rounds. The set <var>E</var><sub>k</sub> contains possible endpoints after Rockhopper’s <var>k</var>th move with a safe fixed route for the remaining turns. Compute the rows in decreasing order of <var>k</var>.</p>
+        <div class="math">
+          <div>S<sub>k</sub> = L ∖ B<sub>k</sub>(b)</div>
+          <div>E<sub>j</sub> = S<sub>j</sub></div>
+          <div>E<sub>k</sub> = R<sub>S<sub>k</sub></sub>(E<sub>k+1</sub>) &nbsp; for k = j−1, …, 1</div>
+        </div>
+        <p>The index on the last line matters. On the move from endpoint <var>k</var> to endpoint <var>k</var> + 1, Amber has already moved <var>k</var> times. The intermediate square need only be safe through time <var>k</var>. The destination is already in the next set and passes the stricter test.</p>
+        <p>If every candidate belongs to <var>E</var><sub>1</sub>, the endpoint search can return them all immediately. At an internal node, if expanding <var>E</var><sub>1</sub> through the current ice reaches every live tile, every live start wins that horizon. Each test takes a linear number of bitset expansions in the horizon. In hard branches the test fails and the usual recursive search continues.</p>
+        <h3>The price of announcing your moves</h3>
+        <p>Return to the gap at F11. Suppose Rockhopper commits to these endpoints, starting with the westward move.</p>
+        <table>
+          <caption>A seven-round route that works against every Amber walk</caption>
+          <thead><tr><th scope="col">Turn</th><th scope="col">Endpoint</th><th scope="col">Distance from F10</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>D11</td><td>3</td></tr>
+            <tr><td>2</td><td>B11</td><td>5</td></tr>
+            <tr><td>3</td><td>A10 via A11</td><td>5</td></tr>
+            <tr><td>4</td><td>A8</td><td>7</td></tr>
+            <tr><td>5–7</td><td>A7, then wait</td><td>8</td></tr>
+          </tbody>
+        </table>
+        <p>Every distance exceeds the corresponding turn number. Check the intermediate steps too. For example, on turn four the route passes through A9, six steps from F10, after Amber has moved just three times.</p>
+        <p>Seven is the best possible guaranteed length of any fully announced route in this position. Every reachable square is at most eight steps from F10. If Amber knows the endpoint of turn eight, Amber can go straight there and wait if necessary. Either the written route breaks earlier or Amber catches Rockhopper by then.</p>
+        <aside class="insight"><b>Observing the opponent is worth six rounds here.</b> A fixed route guarantees seven. An adaptive strategy guarantees thirteen. A failed escape test cannot establish a loss, even when the gap between those two numbers is large.</aside>
+        <h3>A bound for arbitrarily large boards</h3>
+        <p>On an odd board of side <var>n</var> = 2<var>m</var> + 1, take any shortest route from the center to a corner. Use two steps per turn and then wait. The endpoints are at distances min(2<var>k</var>, 2<var>m</var>) from the center. These exceed <var>k</var> through turn 2<var>m</var> − 1. Amber therefore needs at least <var>n</var> − 1 turns to force capture. This modest lower bound will pair with a linear upper bound below.</p>
+      </section>
+
+      <section id="cuts">
+        <h2>Why Amber walks away</h2>
+        <p>Play Amber on the default board. Walk straight up four times. Now walk down eight times, even though several of those moves revisit water. Where can Rockhopper go on move thirteen?</p>
+        <figure class="lab interactive" id="sweep" hidden>
+          <figcaption><b>The middle-column cut</b><span>9 × 9 · Amber’s walk</span></figcaption>
+          <div class="board" id="sweep-board" role="img"></div>
+          <div class="controls"><label for="turn">Amber moves completed</label><output id="turn-label" for="turn">8</output></div>
+          <input id="turn" type="range" min="0" max="12" value="8">
+          <div class="choices"><button type="button" data-turn="4">Top edge</button><button type="button" data-turn="8">Center</button><button type="button" data-turn="12">Bottom edge</button></div>
+          <p class="result" id="sweep-result" aria-live="polite"></p>
+        </figure>
+        <p>After twelve moves Amber occupies E1. The other eight E tiles are water. A surviving Rockhopper has to be in columns A–D or F–I. Amber has spent four moves retracing the route, yet has permanently denied Rockhopper half the surviving ice. Chasing the piece directly would have allowed it to keep changing sides.</p>
+        <p>On a board of side 2<var>m</var> + 1 this takes 3<var>m</var> moves. Each side is an <var>m</var> by (2<var>m</var> + 1) rectangle. Amber is immediately outside a corner of either rectangle. Which side should Amber enter? Wait to see where Rockhopper finishes its next turn. There is no need to guess.</p>
+        <h3>A pencil-and-paper strategy for rectangles</h3>
+        <p>Let <var>T</var>(<var>w</var>, <var>h</var>) be a capture budget for a rectangular patch of ice. Amber starts one step outside a corner, with Rockhopper confined to the rectangle and no outside escape. Empty rectangles cost zero. Amber can enter at the corner, move along the near edge to column <var>i</var>, then cross straight up that column.</p>
+        <ol>
+          <li>Entering and reaching column <var>i</var> costs <var>i</var> moves. The crossing costs <var>h</var> − 1 more.</li>
+          <li>The piece on the left loses its bottom row, leaving (<var>i</var> − 1) × (<var>h</var> − 1). The right piece keeps its bottom row and measures (<var>w</var> − <var>i</var>) × <var>h</var>.</li>
+          <li>Amber again stands next to a corner of each nonempty piece. Continue on Rockhopper’s side. Budget for the more expensive one.</li>
+        </ol>
+        <div class="math">
+          <div>C(w, h, i) = i + h − 1</div>
+          <div class="indent">+ max(T(i − 1, h − 1), T(w − i, h))</div>
+          <div>T(w, h) = min of C over all cuts in both orientations</div>
+        </div>
+        <p>Swapping width and height gives the other orientation. The game computes this small table in order of increasing <var>w</var> + <var>h</var>. This recurrence gives a constructive upper bound. The restriction to straight crossings can cost Amber a turn.</p>
+        <figure class="lab interactive" id="rectangle" hidden>
+          <figcaption><b>Design the next cut</b><span>9 × 4 ice · rotated half-board</span></figcaption>
+          <div class="board" id="rect-board" role="img"></div>
+          <div class="controls"><label for="column">Cross at column</label><output for="column" id="column-label">5</output></div>
+          <input id="column" type="range" min="1" max="9" value="5">
+          <p class="note">Amber enters at the lower left. Dots mark the walk. The letters identify the remaining rectangles.</p>
+          <p class="result" id="rect-result" aria-live="polite"></p>
+        </figure>
+        <p>On the 9 × 4 rectangle, columns 4, 5 and 6 all give 19 moves. The arithmetic is 7 + 12, 8 + 11 and 9 + 10 respectively. Cutting farther along the edge costs more now but leaves less work later. Three different shapes have identical guarantees. The full opening bound is 12 + 19 = 31. The game’s finer pursuit policy saves one more move.</p>
+        <h3>Why the game lasts a linear number of rounds</h3>
+        <p>Always orient the longer dimension horizontally, so <var>w</var> ≥ <var>h</var>, then take <var>i</var> = ⌈<var>w</var>/2⌉. Each child’s width plus height drops by at least <var>i</var>. On the right it drops by exactly <var>i</var>. On the left it drops by <var>w</var> − <var>i</var> + 2. The crossing costs <var>i</var> + <var>h</var> − 1 ≤ 3<var>i</var>. Charge three moves for each unit of decrease. This proves <var>T</var>(<var>w</var>, <var>h</var>) ≤ 3(<var>w</var> + <var>h</var>) by induction.</p>
+        <p>With the first cut included, the bound is 3<var>m</var> + 3(3<var>m</var> + 1) = 6<var>n</var> − 3. Combined with the corner run, the optimal capture time on odd square boards is <strong>Θ(<var>n</var>)</strong>. There are quadratically many ice tiles. Amber only needs to remove enough of them to keep shrinking the region that matters.</p>
+      </section>
+
+      <section id="policy">
+        <h2>What Amber can guarantee</h2>
+        <p>The two players solve different problems in practice. Rockhopper calculates a move on the current ice. Amber can start from a strategy already known to end the game by a particular round. The engine calls this a <em>certificate</em>. It specifies what to do after different runner choices, so a player cannot defeat it simply by taking an unexpected route.</p>
+        <table>
+          <caption>Capture rounds from the shared center</caption>
+          <thead><tr><th scope="col">Grid</th><th scope="col">Middle cut + rectangles</th><th scope="col">Amber policy</th><th scope="col">Runner score at deadline</th></tr></thead>
+          <tbody>
+            <tr><td>3 × 3</td><td>6</td><td>6</td><td>5</td></tr>
+            <tr><td>5 × 5</td><td>14</td><td>14</td><td>13</td></tr>
+            <tr><td>7 × 7</td><td>22</td><td>22</td><td>21</td></tr>
+            <tr><td>9 × 9</td><td>31</td><td>30</td><td>29</td></tr>
+            <tr><td>11 × 11</td><td>40</td><td>39</td><td>38</td></tr>
+            <tr><td>13 × 13</td><td>49</td><td>48</td><td>47</td></tr>
+            <tr><td>15 × 15</td><td>58</td><td>57</td><td>56</td></tr>
+            <tr><td>17 × 17</td><td>68</td><td>66</td><td>65</td></tr>
+          </tbody>
+        </table>
+        <p>The first numerical column is 3<var>m</var> + <var>T</var>(<var>m</var>, 2<var>m</var> + 1). The second is the worst capture round of the built-in pursuit policy with direct tags taken whenever available. The last is the corresponding survival score, the number shown for Rockhopper in the game’s perfect-play table.</p>
+        <h3>Following the certificate</h3>
+        <p>The middle cut has a fixed length. After it, the engine reflects the surviving half so the same instructions work on either side. On boards through 11 × 11 it can enter a stored endgame directly. On 13 × 13 it first returns up the middle and crosses the occupied half. On 15 × 15 and 17 × 17 the next walk bends around an elbow, then selects one of two endgames according to Rockhopper’s location.</p>
+        <p>Inside <code>proofChaser</code>, a local coordinate system records an origin and two unit directions. A certificate row contains a virtual Amber position, a remaining bound, a mask of runner locations and references to child rows. The engine tests the observed runner endpoint against the child masks. A matching row supplies the next Amber position and the instructions to carry forward.</p>
+        <p>Some virtual coordinates extend beyond the board. Clamping each coordinate back onto the board cannot increase Manhattan distance. Adjacent virtual positions project to the same tile or adjacent tiles, so the projected walk is legal. The engine checks for a direct tag before consulting these instructions. A virtual route and its projection can melt different tiles, which is a reason to check the instructions against the actual board rules.</p>
+        <h3>Checking every branch without listing every game</h3>
+        <p>Imagine keeping a bag of all surviving histories. After each round, group them by Amber’s position, the melted squares and the complete state of the certificate. For each group, keep a count for every possible current runner location. Histories with the same group and location have identical future choices. Their counts can be added.</p>
+        <ol>
+          <li>From each runner location, expand through live ice twice. Count each reachable endpoint once per history, even when two routes lead to it.</li>
+          <li>Take immediate tags. For every other endpoint, request the certificate’s next step. Check that a branch exists and its move is legal.</li>
+          <li>Melt the tile Amber left. Merge equal successor states and repeat. If the bag is empty, every possible runner has been caught.</li>
+        </ol>
+        <p>The guide’s verification script performs this calculation using integer counts. On the 9 × 9 board, it processes just <strong>83 groups</strong> across all rounds. Exactly 5,959,546,575,357,785,861,437,460 distinct sequences of runner endpoints reach the final catch on round 30. On the 17 × 17 board it processes 407 groups and the last-round count has 64 decimal digits.</p>
+        <p>Those numbers count histories against one particular opponent. To turn them into probabilities one would need a model of the runner’s choices. An endpoint selected uniformly at each turn gives different probabilities to histories with different numbers of available moves. The count also treats a two-step loop and standing still as the same endpoint.</p>
+        <aside class="insight"><b>What has been proved?</b> The check proves that this Amber policy can enforce each listed deadline and that some runner line lasts until it. To prove the minimax value from scratch, one must also give a runner strategy lasting that long against <em>every</em> Amber policy. The small-board calculation does both for 3 × 3. The larger-board certificate check establishes the Amber side.</aside>
+        <h3>When a quicker tag is available</h3>
+        <p>Suppose the policy promises a catch within 15 rounds and Rockhopper runs into a dead end. Amber can often force a catch much sooner. For each legal landing <var>c</var>, the tactical search asks whether the current runner tile <var>a</var> belongs to <var>W</var><sub>j</sub>(<var>L</var> ∖ {<var>c</var>}, <var>c</var>). If it is absent, Rockhopper cannot complete another <var>j</var> rounds after this landing. Counting the present turn, Amber catches within <var>j</var> + 1.</p>
+        <p>Amber considers progressively larger <var>j</var>, up to five on broad ice and nine when at most 64 reachable tiles remain. A direct capture comes first. The search only departs from the main policy for a strictly earlier proven deadline. It records the reduced budget for the next tactical turn, where matching that tighter bound suffices.</p>
+        <p>For a quick rejection, if Amber is distance <var>d</var> away, Rockhopper could simply stay where it is until Amber arrives. Starting the search below <var>j</var> = <var>d</var> − 1 wastes work. An escape route that covers the entire tactical window lets Amber return the policy move immediately.</p>
+      </section>
+
+      <section id="planning">
+        <h2>Choosing under uncertainty</h2>
+        <p>Most large positions have many more rounds left than a browser can solve in a single turn. Suppose ten destinations survive a 14-round search. Which one is good on turn 25? The planner considers how Amber might partition the remaining ice.</p>
+        <h3>Test a walk against all the possible escapes</h3>
+        <p><code>makePlans</code> proposes one-step moves, direct pursuits, row and column sweeps, partial cuts from an existing trail and crossings of individual runs of ice. It tries both directions and both orders for the horizontal and vertical parts of an approach. For Amber it can also continue a previously selected route.</p>
+        <p>For a proposed Amber walk <var>c</var><sub>1</sub>, …, <var>c</var><sub>t</sub>, remove the landing tiles in sequence to form available sets <var>L</var><sub>1</sub>, …, <var>L</var><sub>t</sub>. Start with one connected component of the final set. Work backwards through the changing ice to find the runner endpoints that could reach it.</p>
+        <div class="math">
+          <div>M<sub>t</sub> = a component of L<sub>t</sub></div>
+          <div>M<sub>k</sub> = R<sub>L<sub>k</sub></sub>(M<sub>k+1</sub>) &nbsp; for k = t−1, …, 1</div>
+        </div>
+        <p>There is no extra expansion before the first landing. The candidate endpoint is already the end of Rockhopper’s current move. The planner keeps the best reachable component for the runner. If none survives that walk, it checks the prefixes to find when all escapes actually run out.</p>
+        <p>Now adjacency means something different. Against a fixed plan, Rockhopper can stand next to Amber whenever the announced next move goes elsewhere. In the exact search, Amber gets to see the endpoint and can immediately deviate to tag. Confusing those two assumptions would make the planner reject legal escapes or make the exact solver dangerously optimistic.</p>
+        <h3>Putting a number on a ragged island</h3>
+        <p>The function <code>tail</code> estimates the time needed after the proposed walk. For an island with area <var>A</var> and bounding dimensions <var>w</var> and <var>h</var>, define density <var>ρ</var> = <var>A</var> / (<var>w</var> × <var>h</var>). Let <var>d</var><sub>min</sub> and <var>d</var><sub>max</sub> be the nearest and farthest tile distances from Amber, and <var>d</var><sub>c</sub> the distance to the nearest bounding-box corner.</p>
+        <details>
+          <summary>See the scoring formula and tie-breaks</summary>
+          <p>For a single tile the estimate is its distance. For larger islands the implementation combines three estimates.</p>
+          <div class="math">
+            <div>box = d<sub>c</sub> + T(w,h) − 1 − 0.50(1 − ρ)T(w,h)</div>
+            <div>thin = d<sub>min</sub> + 0.91A + 0.18 min(w,h) − 0.8</div>
+            <div>tail = max(d<sub>max</sub> − 0.65, min(box, thin))</div>
+          </div>
+          <p>The planner adds the walk length to the estimated tail, favors shorter plans by 0.002 per step when minimizing, and subtracts 0.20 for continuing an existing plan. It takes the smallest plan score for each runner endpoint.</p>
+          <p>Among endpoints still tied by completed survival horizons, Rockhopper maximizes this score plus 0.065 times distance from Amber, 0.012 times the number of tiles within two steps on current ice and 0.001 times the length of the selected route to the endpoint. A remaining tie goes to the smaller row-major tile index.</p>
+          <p>These coefficients encode preferences. Neither the decimals nor the estimated number of rounds has the status of a minimax proof. A time-limited search can still miss a better move.</p>
+        </details>
+        <p>In the opening puzzle, the planner examined 91 routes. Its estimates for D11 and H11 were approximately 13.706 and 13.802 respectively. The old search reached 11 rounds and leaned east. The faster search reached the decisive layer, excluded H11 and verified the western choice. The payoff came from knowing <em>when to ignore the estimate</em>.</p>
+        <h3>Three different questions about the same chase</h3>
+        <table>
+          <thead><tr><th scope="col">Question</th><th scope="col">Who commits?</th><th scope="col">What it gives</th></tr></thead>
+          <tbody>
+            <tr><td>Can I escape by this route?</td><td>Rockhopper</td><td>A survival lower bound if the route works</td></tr>
+            <tr><td>Which islands survive this cut?</td><td>Amber</td><td>Exact reachability for that walk, followed by an estimated tail</td></tr>
+            <tr><td>Can I survive every reply?</td><td>Each player sees the last move</td><td>The exact answer for a completed horizon</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="speed">
+        <h2>Inside a 60 millisecond search</h2>
+        <p>At ten keypresses per second there are about 100 milliseconds between inputs. A 200 millisecond reply can already be a full keypress behind. The engine targets 60 milliseconds of foreground search to leave room for worker communication, drawing and ordinary scheduling delays.</p>
+        <h3>Pay for the part of the board that matters</h3>
+        <p>A 17 × 17 board needs 289 bit positions if each square keeps its original index. Once a cut leaves Rockhopper on a 26-tile island, those 26 bits might still be scattered from the first row to the last. Rockhopper can never cross back. Remove the unreachable components, then give the remaining tiles consecutive indices.</p>
+        <p>For up to 64 tiles, <code>pack</code> uses two 32-bit words per set. Amber keeps the original coordinates and can still cross the whole board. A step onto distant water changes the chaser’s position without deleting a local bit. For larger regions, the full-board <code>BigInt</code> operations remain available.</p>
+        <h3>Recovering adjacency after renumbering</h3>
+        <p>On a regular board, shifting by one tile horizontally or by one row vertically expands a set cheaply, provided the edges are masked. A compact island loses that arithmetic. Consecutive indices might be on opposite banks of a channel.</p>
+        <p>Instead, split the 64 input bits into eight bytes. For each byte, tabulate the union of the closed neighborhoods represented by each of its 256 possible patterns. For example, the byte <code>00000101</code> asks for the union of the neighborhoods of local tiles 0 and 2 within that group. The neighborhoods come from the original grid.</p>
+        <p>One expansion reads eight entries per output word and combines them with OR. Intersect with the remaining ice, expand again, then intersect again. The two tables use 2 × 8 × 256 × 4 bytes, or 16 KiB. The same tables work after more melting because intersections remove the newly unavailable squares.</p>
+        <h3>Remembering results safely</h3>
+        <p>Different walks can melt exactly the same set and return to the same Amber tile with the same number of rounds left. The answer for every runner position can then be reused. A transposition table stores the two ice words, Amber’s position combined with the horizon, and two words for the result.</p>
+        <p>The packed table uses five signed 32-bit arrays. With 2<sup>18</sup> slots the arrays occupy 5 MiB. Regions initially containing at most 16 tiles use 2<sup>14</sup> slots, or 320 KiB. These figures cover the cache arrays alone. Each worker owns its engine. The larger-board solver uses a separate map capped at 100,000 entries.</p>
+        <p>A hash chooses a slot. The engine compares the full key before accepting a hit. A collision can displace a useful answer, so it can affect how deep a timed search finishes. It cannot turn a different board’s answer into a proof. If the region changes in a way that invalidates the numbering, the packed solver builds a fresh table.</p>
+        <h3>Discarding a direction Amber never needs</h3>
+        <p>Suppose all live ice lies on or to the right of Amber’s column. What could Amber gain by first moving left? Take any proposed continuation and clamp all positions left of that column onto it. The first step becomes a stay. Every subsequent step remains a legal step or a stay. Every originally visited live tile is still visited at the same time or was already melted earlier.</p>
+        <p>More formally, Amber can simulate the original walk while observing Rockhopper’s actual choices. Every escape legal against the projected walk was available against the original walk, because the projection preserves visits to the occupied half-plane and can remove extra tiles there. A projected capture may come sooner. Since a safe runner can wait out a stay, the outward move is unnecessary. The packed search tests this condition in all four directions.</p>
+        <h3>Reading the message under Move history</h3>
+        <p>When playing against the engine, look below the move log. Several numbers can appear there and they answer different questions.</p>
+        <dl>
+          <dt>Horizon</dt><dd>For Rockhopper, the number of rounds the selected endpoint is known to survive. A strategic result can have room to improve. An exact runner result also rules out a longer survival from the current position.</dd>
+          <dt>Routes</dt><dd>The number of candidate Amber walks the planner evaluated. One walk can be checked against many runner endpoints at once.</dd>
+          <dt>Bound</dt><dd>How many Amber turns the pursuit allows for capture, counting the move being announced. A direct tag or a mistake can end the game sooner.</dd>
+          <dt>Replies</dt><dd>How many of the anticipated positions already have a response ready. A full counter can still mean deeper searches are running.</dd>
+        </dl>
+        <h3>What happens while you think</h3>
+        <p>The game sends work to a browser worker. While you are choosing a move, a separate worker can prepare replies. It waits 100 milliseconds before starting so a burst of keypresses avoids repeatedly launching speculative searches. It considers distinct resulting positions. Two paths to the same runner endpoint share a reply.</p>
+        <p>The background queue tries 60 milliseconds per candidate first, then 180 and 360 for unresolved positions, within a roughly three-second overall window. Completed exact results and certified pursuit bounds take precedence. The cache key includes the state of Amber’s policy and any continuing plan, so two visually identical boards with different strategic histories need not share a reply.</p>
+        <p>Once you move, a matching prepared reply can play immediately. Otherwise the ordinary worker searches. The game applies Rockhopper’s two steps together and leaves a trail. One deliberate arrow press can wait in a buffer while the runner moves. Holding a key does not queue a sequence of automatic turns.</p>
+        <p>A 140 millisecond watchdog can replace an unresponsive worker with a short local attempt budgeted at 25 milliseconds. Search checks occur periodically, including after batches of recursive calls or plans. A suspended tab, slow startup or a busy device can exceed these targets. The limits are scheduling targets.</p>
+      </section>
+
+      <section id="evidence">
+        <h2>How do you measure a stronger engine?</h2>
+        <p>The previous Rockhopper already reached the displayed benchmark against the built-in Amber on all eight board sizes. The revised runner did too. A tie in this test is useful for catching regressions, but it gives little information about positions that a human can create by departing from the middle cut.</p>
+        <h3>Look for turns where a mistake costs something</h3>
+        <p>One comparison generated 480 positions near a closing gap, including 471 distinct positions. The walks varied the placement of the cut, bends in the dividing line and pockets of previously melted ice. Reachability was checked by propagating possible Rockhopper locations from the shared center along the Amber walk. Each tested position could occur in a legal game.</p>
+        <table>
+          <caption>One run of the split-board comparison</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Earlier engine</th><th scope="col">Revised engine</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Foreground budget</th><td>550 ms</td><td>60 ms</td></tr>
+            <tr><th scope="row">Mean solve time</th><td>550.4 ms</td><td>57.6 ms</td></tr>
+            <tr><th scope="row">Mean completed horizon</th><td>10.74</td><td>12.47</td></tr>
+            <tr><th scope="row">Exact decisions</th><td>5</td><td>55</td></tr>
+          </tbody>
+        </table>
+        <p>The engines chose the same endpoint in 475 cases. For the five differences, a separate solver checked the survival threshold including Amber’s pass, without the distance and direction shortcuts. Each new destination survived a horizon at which the old one failed. The table gives the old endpoint’s exact survival and a verified lower bound for the new endpoint. A lower bound is enough to establish the improvement.</p>
+        <table>
+          <caption>Every changed choice in that run</caption>
+          <thead><tr><th scope="col">Start</th><th scope="col">Earlier choice</th><th scope="col">Revised choice</th></tr></thead>
+          <tbody>
+            <tr><td>F11 on 11 × 11</td><td>H11 · 12</td><td>D11 · ≥ 13</td></tr>
+            <tr><td>F13 on 13 × 13</td><td>D13 · 12</td><td>H13 · ≥ 13</td></tr>
+            <tr><td>E15 on 15 × 15</td><td>C15 · 11</td><td>G15 · ≥ 12</td></tr>
+            <tr><td>D17 on 17 × 17</td><td>B17 · 11</td><td>F17 · ≥ 13</td></tr>
+            <tr><td>E17 on 17 × 17</td><td>C17 · 12</td><td>G17 · ≥ 13</td></tr>
+          </tbody>
+        </table>
+        <p>More exact answers and better moves are different measurements. On another collection of 108 smaller endgames, the number solved exactly rose from 68 to 97. The chosen move stayed the same in every case. The old planner had already found those moves.</p>
+        <h3>Give Amber a fallible opponent</h3>
+        <p>In 720 paired games, a simulated runner sampled a random immediately safe endpoint whenever possible. The same seeds were used for each version, 120 per board size from 7 × 7 through 17 × 17. Amber caught earlier in 205 pairs, on the same round in 503 and later in 12. The total saving was 991 rounds, about 1.38 per game.</p>
+        <p>Why did Amber ever catch later? A tactical line with a better worst case may give a particular runner fewer chances to blunder. And once Amber chooses a different direction, the same random draw can correspond to a different legal move. The result describes this opponent and these seeds. Humans may respond quite differently.</p>
+        <h3>Time the interaction the player experiences</h3>
+        <p>The earlier interface could wait 72 milliseconds before dispatch and another 105 between steps. Together those delays used 177 milliseconds even before accounting for search. In a Node test of the keyboard handler and worker, the median time from an Amber press to the next playable turn on 9 × 9 fell from about 729 to 61 milliseconds.</p>
+        <p>The revised game also accepted all 324 inputs at ten presses per second over three up-and-down sweeps on each size. The slowest measured reply after a press was 74.1 milliseconds. The first move after starting a game was measured separately and took up to 123.7 milliseconds. The harness used worker threads and a simulated page. Browser layout, painting and physical input latency are outside those measurements.</p>
+        <details>
+          <summary>Reproduce the checks in the repository</summary>
+          <p>Run these commands from the repository root with a recent version of Node.js. Both scripts use only built-in modules and the game engine.</p>
+          <pre><code>node scripts/check_ice_tag_guide.js
+node scripts/test_ice_tag.js</code></pre>
+          <p>The first checks the guide’s examples and all eight pursuit deadlines. The second compares masks with a slower reference, tests the closing gap and plays the built-in opponents. To include the paired Amber comparison, supply the earlier engine as a file. For a checkout with the site’s Git history, one way to do that in a POSIX shell is</p>
+          <pre><code>old=$(mktemp -d)
+git show c67fcd8:games/ice-tag/engine.js &gt; "$old/engine.js"
+node scripts/test_ice_tag.js "$old/engine.js"</code></pre>
+          <p>The generated split-board collections and input-timing harness were development experiments. The commands above cover the published examples and regression tests. Timed decisions depend on the machine, JavaScript runtime and cache state.</p>
+        </details>
+      </section>
+
+      <section id="questions">
+        <h2>What to try in your next game</h2>
+        <h3>Play one turn before the cut</h3>
+        <p>As Rockhopper, point to the last square joining two pieces of ice. Imagine Amber occupying it on the next turn. Which side can you still reach in two steps? Now imagine Amber getting there in two turns. You may have time to stay near the gap and keep both choices available. Running straight to the farthest corner can surrender that option.</p>
+        <h3>Measure the walk to the cut</h3>
+        <p>As Amber, sketch the line you want to remove, then count the moves required to reach its first square. Try starting a little off-center if that saves several approach moves. The rectangle example gives three different optimal crossing columns. The cut with the most balanced pieces need not be the quickest way to finish.</p>
+        <h3>Change one tile</h3>
+        <p>In the opening puzzle, move the extra square of the eastern island from F9 to F8. Is west still the better choice? What if the extra tile is at F7? This is a way to investigate how narrow entrances affect survival while holding area fixed. A complete answer must account for the approach to the gap as well as the shape left behind.</p>
+        <details>
+          <summary>Check the one-tile experiment</summary>
+          <figure class="lab interactive" id="variation" hidden>
+            <figcaption><b>Survival at 13 rounds</b><span>Verified endpoint sets</span></figcaption>
+            <div class="board" role="img" id="variation-board"></div>
+            <p class="note">Checks mark possible endpoints that survive 13 rounds. Move the extra tile along the F column.</p>
+            <div class="choices"><button type="button" data-extra="27">F9</button><button type="button" data-extra="38">F8</button><button type="button" data-extra="49">F7</button></div>
+            <p class="result" id="variation-result" aria-live="polite"></p>
+          </figure>
+          <p>With the extra tile on F9, D11 wins the comparison 13 to 12. Moving it to F8 produces a 13–13 tie. Moving it one square farther to F7 restores the 13–12 advantage for D11. All three calculations start before Amber’s reply and include every direction Amber could take.</p>
+          <p>There is another surprise at F8. All 21 western endpoints survive 13 rounds, but only nine eastern endpoints do. These are G11 through J11, H10 through J10, and H9 and I9. The extra tile itself is <em>outside</em> the winning set. A tile can be valuable as a future option and a bad place to spend the present turn.</p>
+          <p>F8 lies one step farther from Amber than F9, and F7 is farther still. The survival value on the east side rises, then falls. Even the direction of the change would be hard to predict from distance alone.</p>
+        </details>
+        <p>One question survives all the examples here. As the board grows, how close can a simple geometric strategy come to optimal play? The rectangle argument settles the order of growth. The small differences in the table leave open how much an adaptive pursuit can save over a family of straight cuts.</p>
+        <div class="sources">
+          <h3>Read the code</h3>
+          <p><a href="../engine.js">engine.js</a> contains <code>W</code>, <code>Q</code>, <code>escape</code>, <code>pack</code>, <code>planValues</code> and <code>proofChaser</code>. The certificate data occupies one long line near the top. Search by function name to jump past it.</p>
+          <p><a href="../game.js">game.js</a> handles inputs, the move log, worker requests and speculative replies. See <code>startPonder</code> and <code>scheduleBot</code>.</p>
+          <p><a href="../../../scripts/check_ice_tag_guide.js">Guide checks</a> · <a href="../../../scripts/test_ice_tag.js">Engine tests</a></p>
+        </div>
+      </section>
+      <footer><a href="#top">↑ Back to the puzzle</a><a class="play" href="../">Play Ice Tag →</a></footer>
+    </article>
+  </div>
+</main>
+</body>
+</html>
