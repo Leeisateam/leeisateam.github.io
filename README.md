@@ -9,11 +9,18 @@ in the browser with no build step, backend, or external dependencies.
 Extract the entire ZIP, then double-click the top-level `index.html`. It opens
 the Games tab. The links use relative paths, so keep the folders together.
 
+To preview the same clean URLs used on GitHub Pages, run
+`python -m http.server 8000` from the repository root and open
+`http://localhost:8000/`.
+
 ## Publish on GitHub Pages
 
 Upload or commit the extracted contents to your repository’s publishing root.
 The top-level `index.html`, `assets/`, and `games/` should be beside one another
-in the folder selected in your repository’s Pages settings.
+in the folder selected in your repository’s Pages settings. Link to page
+directories (for example, `games/ice-tag/` and `problems/4/`) rather than
+their `index.html` files. GitHub Pages serves the index file automatically.
+The trailing slash keeps page-relative assets resolving correctly.
 
 ## Where to edit
 
@@ -31,12 +38,9 @@ in the folder selected in your repository’s Pages settings.
 | `games/ice-duel/` | Ice Duel, including its offline strategy book |
 | `games/crossing-lanes/` | Crossing Lanes |
 
-The old `games/ice-melt/` URL forwards to Ice Tag.
-
 Each game’s `index.html` contains its interface, `game.css` styles its board
 and controls, `game.js` handles interaction and match state, and `engine.js`
-contains its rules and computer player. The older Crossing Lanes URL
-`games/crossing-lanes/crossing-lanes.html` forwards to the game’s `index.html`.
+contains its rules and computer player.
 
 ## Add a problem from LaTeX
 
@@ -86,8 +90,9 @@ assistive technology. Fonts and rendering assets are bundled under
    `index.html` and place its CSS, scripts, and assets in the same folder.
 2. Link `../../assets/site.css` first and the game’s CSS second. Copy a header
    from an existing game page to add the Games, Problems, and About tabs.
+   Include `../../assets/navigation.js` with `defer` for local file navigation.
 3. Copy one card in the top-level `index.html`. Set its link to
-   `games/my-game/index.html`, update the title and description, and give its
+   `games/my-game/`, update the title and description, and give its
    title and description their own IDs if you use `aria-labelledby` and
    `aria-describedby`.
 

@@ -25,8 +25,6 @@
     const title = link.textContent.trim();
     const tags = Array.from(row.querySelectorAll(".problem-tags li"), (tag) => tag.textContent.trim());
     const button = row.querySelector(".problem-favourite");
-    // A directory URL works on Pages. A file URL needs the index filename.
-    if (location.protocol === "file:") link.href += "index.html";
     button.setAttribute("aria-label", `Favourite ${title}`);
     return {
       row,
