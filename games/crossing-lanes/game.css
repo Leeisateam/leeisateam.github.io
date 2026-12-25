@@ -126,6 +126,12 @@ main.wrap { padding: 31px 0 48px; }
 .hint-note { margin: -2px 20px 14px; color: #a9efd0; font-size: .875rem; line-height: 1.45; }
 
 .sidebar { display: grid; gap: 13px; }
+.engine-guide {
+  display: inline-flex; align-items: center; gap: 6px; justify-self: start;
+  min-height: 40px; padding-inline: 5px; color: var(--cyan);
+  font-size: .93rem; font-weight: 650; text-underline-offset: .2em;
+}
+.engine-guide:hover { color: var(--text); }
 .side-card { padding: 15px 16px; }
 .side-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 11px; }
 .side-heading h2 { font-size: 1rem; line-height: 1.35; letter-spacing: -.012em; }

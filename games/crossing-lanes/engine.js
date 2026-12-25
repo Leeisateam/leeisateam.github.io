@@ -87,248 +87,335 @@
     return { positions, moves };
   }
 
-  function lanePriority(mine, other, last, lane) {
-    const distance = mine[lane];
-    const blocks = other[distance + 1] === lane - 1;
-    const releases = distance > 0 && other[distance] === lane - 1;
-    const finish = distance + 1 === last;
-    const safe = !finish && other[distance + 2] !== lane;
-    return 13 * Number(blocks) - 9 * Number(releases) + 3 * Number(safe)
-      + Number(lane === last) + 4 * Number(finish && blocks);
-  }
+  // A lane's local score depends on its index, progress and two crossings.
+  // The current square can hold an immediate or distant opponent. The next
+  // one is past the opponent, occupied, a race (both one away), or open.
+  // The rounded coefficients come from self-play seeded by solved games.
+  // Build the tiny single-lane tables on demand. They contain no game moves.
+  const PAST = 0, BLOCKED = 1, RACE = 2, OPEN = 3;
+  const HOLD = 4, DISTANT = 8;
 
-  function orderedMoves(mine, other, last, preferred) {
-    const moves = [];
-    for (let lane = 1; lane <= last; lane += 1) {
-      if (!available(mine, other, last, lane)) continue;
-      const priority = lane === preferred ? 100 : lanePriority(mine, other, last, lane);
-      // Insertion sort avoids allocating a comparator closure at every node.
-      let index = moves.length;
-      while (index > 0 && moves[index - 1].priority < priority) {
-        moves[index] = moves[index - 1];
-        index -= 1;
-      }
-      moves[index] = { lane, priority };
-    }
-    return moves;
-  }
+  const laneValues = [];
 
-  function potential(mine, other, last) {
-    let score = 0;
-    for (let lane = 1; lane <= last; lane += 1) {
-      const distance = mine[lane];
-      if (distance === last) continue;
-      const first = distance + 1;
-      const canMove = other[first] !== lane;
-      score += canMove ? 22 : -7;
+  function makeValues(last) {
+    const values = new Int16Array(9 * 256);
+    for (let lane = 1; lane <= last; lane++) {
+      for (let d = 0; d <= last; d++) {
+        const offset = (lane << 8) + (d << 4);
+        const left = last - d;
+        const edge = last - lane;
+        // Staying here could deny the opponent (last - lane + 1)
+        // steps, at a cost of our own (last - d) steps.
+        const balance = d + 1 - lane;
+        const gain = Math.max(balance, 0);
+        const cost = Math.max(-balance, 0);
+        const even = Number(balance === 0);
+        // Reserve moves and progress relative to the diagonal.
+        let base = 54 * left - 43 * gain + 10 * cost - 19 * even + left * edge;
+        if (!d) base += 19 - 8 * edge;
+        if (d === lane) base -= 18;
+        if (d > lane) base -= 8;
+        if (left === 1) base += 12;
 
-      // A blocker on its finish edge will never vacate the crossing.
-      let runway = 0;
-      let clear = true;
-      for (let crossing = first; crossing <= last; crossing += 1) {
-        if (other[crossing] === lane) {
-          clear = false;
-          if (lane === last) {
-            score -= 16 * (last - crossing + 1);
-            break;
-          }
-          score -= 3;
+        // Value holding and releasing a crossing jointly with the next one.
+        const hold = 24 + 22 * gain + 21 * cost + 10 * even - 12 * left;
+        const distant = 4 + 9 * cost - 6 * even - 4 * left;
+        if (!left) {
+          values[offset] = base - 10;
+          values[offset + HOLD] = base - 10 + hold + 7 + 21 * gain;
+          values[offset + DISTANT] = base - 10 + distant + 25 + 23 * gain;
+          continue;
         }
-        if (clear) runway += 1;
+        const blocked = base - 21 + 8 * gain + cost - 12 * even - 5 * left;
+        const race = base - 2 + 3 * balance;
+        const open = base + 25 + 35 * gain + 16 * cost + 23 * even - 7 * left;
+        values[offset + PAST] = base;
+        values[offset + BLOCKED] = blocked;
+        values[offset + RACE] = race;
+        values[offset + OPEN] = open;
+        values[offset + HOLD + PAST] = base + hold;
+        values[offset + HOLD + BLOCKED] = blocked + hold + 61 - 4 * gain + 18 * cost;
+        values[offset + HOLD + RACE] = race + hold + 12 - 13 * gain - 2 * cost;
+        values[offset + HOLD + OPEN] = open + hold + 6 - 27 * gain - 6 * cost;
+        values[offset + DISTANT + PAST] = base + distant;
+        values[offset + DISTANT + BLOCKED] = blocked + distant + 51 - 3 * gain + 15 * cost;
+        values[offset + DISTANT + RACE] = race + distant;
+        values[offset + DISTANT + OPEN] = open + distant;
       }
-      score += 3 * runway;
+    }
+    return values;
+  }
 
-      // Moving past an opponent's crossing removes a future obstruction.
-      if (distance > 0 && other[distance] > lane) score += 2;
+  function potential(a, b, last, values, tempo) {
+    let score = 0;
+    for (let i = 1; i <= last; i++) {
+      const d = a[i], behind = b[d], ahead = b[d + 1];
+      const hold = behind > i ? 0 : behind === i - 1 ? HOLD : DISTANT;
+      const next = ahead > i ? PAST : ahead === i ? BLOCKED : ahead === i - 1 ? RACE : OPEN;
+      score += values[(i << 8) + (d << 4) + hold + next];
+      if (next === RACE) score += tempo;
+      // Only an obstruction in the outermost lane is necessarily
+      // permanent just from the blocker's own progress.
+      let end = d;
+      while (end < last && b[end + 1] !== i) end++;
+      score += 5 * (end - d);
+      if (i === last) score -= 12 * (last - end);
     }
     return score;
   }
 
-  function evaluation(mine, other, last) {
-    return potential(mine, other, last) - potential(other, mine, last);
+  // Reuse the buffers in a worker, never a previous search's scores. A
+  // zero entry is empty irrespective of the key. At most 12 MiB per worker.
+  let workspace;
+  function scratch(bits) {
+    const count = 1 << bits;
+    if (!workspace || workspace.entries.length < count) {
+      workspace = { keys: new Float64Array(count), entries: new Int32Array(count) };
+    } else {
+      workspace.entries.fill(0, 0, count);
+    }
+    return workspace;
+  }
+
+  function legalMask(a, b, last) {
+    let mask = 0;
+    for (let i = 1; i <= last; i++) {
+      if (available(a, b, last, i)) mask |= 1 << i;
+    }
+    return mask;
   }
 
   function pick(position, options = {}) {
+    const started = performance.now();
     const size = position.n;
     const last = size - 1;
-    const mine = (position.turn === 0 ? position.blue : position.red).slice();
-    const other = (position.turn === 0 ? position.red : position.blue).slice();
-    const preferred = orderedMoves(mine, other, last, 0);
-    if (!preferred.length) {
-      return { lane: null, score: -MATE, exact: true, plies: 0, depth: 0, nodes: 0 };
-    }
-
-    const started = performance.now();
     const budget = Math.max(4, options.budget ?? 450);
     const deadline = started + budget;
-    let checkDeadline = deadline;
-    let nodes = 0;
-    function visit() {
-      nodes += 1;
-      if ((nodes & 255) === 0 && performance.now() >= checkDeadline) throw TIME_UP;
-    }
+    const remaining = 2 * last * last - [...position.blue, ...position.red].reduce((a, b) => a + b, 0);
+    const maxDepth = Math.min(remaining, options.depth ?? remaining);
+    const solve = options.solve && size <= EXACT_SIZE;
 
-    // With at most eight lanes, the pair of base-n codes fits in a safe integer.
-    // The first code always describes the mover, so a transpose needs no extra bit.
-    const place = Array.from({ length: size }, (_, i) => i ? size ** (i - 1) : 0);
-    const span = size ** last;
-    const code = vector => vector.reduce((total, distance, i) => total + distance * place[i], 0);
-    const rootMine = code(mine);
-    const rootOther = code(other);
-    const remaining = 2 * last * last - [...mine, ...other].reduce((sum, distance) => sum + distance, 0);
+    // Search mutates private copies only. Treat the crossings outside
+    // the board as already passed, including the empty starting corner.
+    const mine = new Uint8Array(size + 1);
+    const other = new Uint8Array(size + 1);
+    function reset() {
+      mine.set(position.turn ? position.red : position.blue);
+      other.set(position.turn ? position.blue : position.red);
+      mine[0] = mine[size] = other[0] = other[size] = size;
+    }
+    reset();
+    const place = new Uint32Array(size);
+    // With the mover first, swapping colors and transposing the board
+    // leaves the key unchanged. Even 9^16 fits in a JS safe integer.
+    let span = 1, rootMine = 0, rootOther = 0;
+    for (let i = 1; i <= last; i++) {
+      place[i] = span;
+      rootMine += span * mine[i];
+      rootOther += span * other[i];
+      span *= size;
+    }
+    const ourMoves = legalMask(mine, other, last);
+    const theirMoves = legalMask(other, mine, last);
+    if (!ourMoves) return { lane: null, score: -MATE, exact: true, plies: 0, depth: 0, nodes: 0 };
+
+    const bits = size <= 4 || maxDepth <= 3 || remaining <= 11 ? 10 :
+      (size === 5 || (!solve && maxDepth <= 10)) ? 15 :
+      (solve || maxDepth <= 14) ? 19 : 20;
+    const { keys, entries } = scratch(bits);
+    const order = new Int16Array(9 * (remaining + 1));
+    const killer = new Uint8Array(remaining + 1);
+    const secondKiller = new Uint8Array(remaining + 1);
+    let nodes = 0;
+    let values;
+    let stop = deadline;
+    let rootLane = 0;
+    let preferred = 0;
+    const candidates = new Int16Array(size);
+
+    const LOWER = 1, UPPER = 2;
+    function search(a, b, ac, bc, moves, replies, depth, ply, alpha, beta) {
+      if ((++nodes & 255) === 0 && performance.now() >= stop) throw TIME_UP;
+      if (!moves) return -MATE + ply;
+      if (!depth) {
+        // The mover can win a race now, but must also spend a move.
+        const estimate = potential(a, b, last, values, 9) - potential(b, a, last, values, -9) - 48;
+        return Math.max(1 - MATE_THRESHOLD, Math.min(MATE_THRESHOLD - 1, estimate));
+      }
+
+      // The hash picks a slot. Only a matching full key and depth can
+      // justify a cutoff. Other depths can still suggest a move. Each
+      // step adds one to total progress, so the key also determines ply.
+      // Entry from low to high: lane (4), depth (8), bound (2), pad (2), score (16).
+      const key = ac * span + bc;
+      const index = (Math.imul(ac, 0x9e3779b1) ^ Math.imul(bc, 0x85ebca77)) >>> (32 - bits);
+      const entry = keys[index] === key ? entries[index] : 0;
+      const cached = entry & 15;
+      if (ply && ((entry >>> 4) & 255) === depth) {
+        const score = entry >> 16;
+        const bound = (entry >>> 12) & 3;
+        if (!bound || (bound === LOWER ? score >= beta : score <= alpha)) return score;
+      }
+
+      // Order in a separate slice per ply. Reuse the last two moves that
+      // cut off siblings, matching both the lane and its starting distance.
+      const start = ply * 9;
+      let end = start;
+      const hint = ply ? cached : preferred;
+      for (let mask = moves; mask; mask &= mask - 1) {
+        const i = 31 - Math.clz32(mask & -mask);
+        const d = a[i];
+        const next = b[d + 1];
+        let rank = 0;
+        const code = 16 * i + d;
+        if (i === hint) rank = 500;
+        else if (killer[ply] === code) rank = 350;
+        else if (secondKiller[ply] === code) rank = 200;
+        else {
+          if (next < i) rank += next === i - 1 ? 40 + 4 * (d + 2 - i) : 12;
+          if (b[d] === i - 1) rank -= 25 + 4 * (d + 1 - i);
+          if (d + 1 === last) rank -= 8;
+          else if (b[d + 2] === i) rank -= 6;
+        }
+        const item = rank * 16 + (15 - i);
+        let j = end++;
+        while (j > start && item > order[j - 1]) {
+          order[j] = order[j - 1];
+          j--;
+        }
+        order[j] = item;
+      }
+
+      const original = alpha;
+      let best = -MATE, lane = 0;
+      const variety = !ply && options.variety;
+      for (let j = start; j < end; j++) {
+        const i = 15 - (order[j] & 15);
+        const d = a[i];
+        // Only two enemy lanes can change legality: the one we free
+        // and the one we enter. Our own other lanes cannot change.
+        let nextMoves = replies;
+        if (b[d] === i - 1) nextMoves |= 1 << d;
+        if (b[d + 1] === i - 1) nextMoves &= ~(1 << (d + 1));
+        const nextReplies = d + 1 < last && b[d + 2] !== i ? moves : moves ^ (1 << i);
+        a[i]++;
+
+        // Principal variation search. A later move first has to beat
+        // alpha by one. Re-search at full width if the lead is uncertain.
+        const scout = j !== start && depth >= 3 && alpha + 1 < beta && !variety;
+        let score = -search(b, a, bc, ac + place[i], nextMoves, nextReplies,
+          depth - 1, ply + 1, scout ? -alpha - 1 : -beta, variety ? MATE : -alpha);
+        if (scout && score > alpha && score < beta) {
+          score = -search(b, a, bc, ac + place[i], nextMoves, nextReplies,
+            depth - 1, ply + 1, -beta, -alpha);
+        }
+        a[i]--;
+        if (variety) candidates[i] = score;
+        if (score > best) {
+          best = score;
+          lane = i;
+          if (best >= beta || best === MATE - ply - 1) {
+            const code = 16 * i + d;
+            if (killer[ply] !== code) {
+              secondKiller[ply] = killer[ply];
+              killer[ply] = code;
+            }
+            break;
+          }
+          if (best > alpha) alpha = best;
+        }
+      }
+      const bound = best <= original ? UPPER : best >= beta ? LOWER : 0;
+      keys[index] = key;
+      entries[index] = (best << 16) | (bound << 12) | (depth << 4) | lane;
+      if (!ply) rootLane = lane;
+      return best;
+    }
 
     function result(lane, score, depth) {
       const exact = Math.abs(score) >= MATE_THRESHOLD;
       return { lane, score, exact, plies: exact ? MATE - Math.abs(score) : null, depth, nodes };
     }
 
-    if (options.solve && size <= EXACT_SIZE) {
-      const limit = last * last;
-      const totals = new Uint8Array(span);
-      const ranks = new Uint16Array(span);
-      const counts = new Uint16Array(limit + 1);
-      for (let vector = 0; vector < span; vector += 1) {
-        const total = vector % size + totals[Math.floor(vector / size)];
-        totals[vector] = total;
-        ranks[vector] = counts[total]++;
-      }
-      // With a custom position, the difference in totals need not start at
-      // zero. If the mover is d steps behind, the next mover is 1-d behind.
-      // Only these two layer differences are reachable during this search.
-      const difference = totals[rootOther] - totals[rootMine];
-      const offsets = new Map();
-      let entries = 0;
-      for (const delta of [difference, 1 - difference]) {
-        const layer = new Uint32Array(limit + 1);
-        offsets.set(delta, layer);
-        for (let total = 0; total <= limit; total += 1) {
-          const otherTotal = total + delta;
-          if (otherTotal < 0 || otherTotal > limit) continue;
-          layer[total] = entries;
-          entries += counts[total] * counts[otherTotal];
+    function iteration(depth) {
+      const score = search(mine, other, rootMine, rootOther, ourMoves, theirMoves, depth, 0, -MATE, MATE);
+      preferred = rootLane;
+      if (options.variety && Math.abs(score) < MATE_THRESHOLD) {
+        const close = [];
+        for (let i = 1; i <= last; i++) {
+          if ((ourMoves & (1 << i)) && candidates[i] > -MATE_THRESHOLD &&
+              candidates[i] >= score - options.variety) close.push(i);
         }
+        const lane = close[Math.floor(Math.random() * close.length)];
+        return result(lane, candidates[lane], depth);
       }
-      const cache = new Int8Array(entries);
-      const exactMate = 127;
-      // Reserve time for a shallow search if a slow device exhausts the exact budget.
-      checkDeadline = started + 0.82 * budget;
-
-      function exact(first, second, fc, sc) {
-        visit();
-        const ft = totals[fc];
-        const st = totals[sc];
-        const offset = offsets.get(st - ft)[ft];
-        const key = offset + ranks[fc] * counts[st] + ranks[sc];
-        const cached = cache[key];
-        if (cached) return cached;
-        let best = -exactMate;
-        for (let lane = 1; lane <= last; lane += 1) {
-          if (!available(first, second, last, lane)) continue;
-          first[lane] += 1;
-          const child = exact(second, first, sc, fc + place[lane]);
-          first[lane] -= 1;
-          const score = child < 0 ? -child - 1 : -child + 1;
-          if (score > best) best = score;
-          if (score === exactMate - 1) break;
-        }
-        cache[key] = best;
-        return best;
-      }
-
-      try {
-        const best = exact(mine, other, rootMine, rootOther);
-        for (const { lane } of preferred) {
-          mine[lane] += 1;
-          const child = exact(other, mine, rootOther, rootMine + place[lane]);
-          mine[lane] -= 1;
-          if ((child < 0 ? -child - 1 : -child + 1) === best) {
-            const score = Math.sign(best) * (MATE - exactMate + Math.abs(best));
-            return result(lane, score, remaining);
-          }
-        }
-      } catch (error) {
-        if (error !== TIME_UP) throw error;
-        mine.splice(0, size, ...(position.turn === 0 ? position.blue : position.red));
-        other.splice(0, size, ...(position.turn === 0 ? position.red : position.blue));
-      }
-      checkDeadline = deadline;
+      return result(rootLane, score, depth);
     }
 
-    const table = new Map();
-    function negamax(first, second, fc, sc, depth, ply, alpha, beta) {
-      visit();
-      const key = fc * span + sc;
-      const cached = table.get(key);
-      if (cached && cached.depth >= depth) {
-        if (cached.bound === 0 || (cached.bound === 1 && cached.score >= beta) ||
-            (cached.bound === -1 && cached.score <= alpha)) return cached.score;
-      }
-
-      if (depth === 0) {
-        for (let lane = 1; lane <= last; lane += 1) {
-          if (available(first, second, last, lane)) return evaluation(first, second, last);
+    // Among equally long forced losses, prefer the defence that offers the
+    // smallest fraction of winning replies. Only use complete continuations.
+    function hardestDefence(best) {
+      let fraction = 1;
+      for (let i = 1; i <= last; i++) {
+        if (!(ourMoves & (1 << i))) continue;
+        mine[i]++;
+        let total = 0, wins = 0;
+        for (let j = 1; j <= last; j++) {
+          if (!available(other, mine, last, j)) continue;
+          other[j]++;
+          // From the original player's perspective, only two boundaries
+          // matter: a shorter loss than best, or a win after this reply.
+          const score = search(mine, other, rootMine + place[i], rootOther + place[j],
+            legalMask(mine, other, last), legalMask(other, mine, last), remaining - 2, 2, best.score - 1, 0);
+          other[j]--;
+          // A faster win for the opponent disqualifies this lane.
+          if (score < best.score) {
+            total = 0;
+            break;
+          }
+          total++;
+          if (score < 0) wins++;
         }
-        return -MATE + ply;
-      }
-
-      const moves = orderedMoves(first, second, last, cached?.lane);
-      if (!moves.length) return -MATE + ply;
-      const originalAlpha = alpha;
-      let best = -Infinity;
-      let bestLane = moves[0].lane;
-      for (const { lane } of moves) {
-        first[lane] += 1;
-        const score = -negamax(second, first, sc, fc + place[lane], depth - 1, ply + 1, -beta, -alpha);
-        first[lane] -= 1;
-        if (score > best) {
-          best = score;
-          bestLane = lane;
+        mine[i]--;
+        if (total && wins / total < fraction) {
+          fraction = wins / total;
+          best.lane = i;
         }
-        alpha = Math.max(alpha, best);
-        if (alpha >= beta) break;
       }
-      if ((cached && cached.depth <= depth) || (!cached && table.size < 150000)) {
-        const bound = best <= originalAlpha ? -1 : best >= beta ? 1 : 0;
-        table.set(key, { depth, score: best, bound, lane: bestLane });
-      }
-      return best;
     }
 
-    let best = result(preferred[0].lane, evaluation(mine, other, last), 0);
-    const maxDepth = Math.min(remaining, options.depth ?? remaining);
-    for (let depth = 1; depth <= maxDepth; depth += 1) {
-      if (depth > 1 && performance.now() >= deadline) break;
-      const moves = orderedMoves(mine, other, last, best.lane);
-      let bestScore = -Infinity;
-      let bestLane = moves[0].lane;
-      const candidates = [];
+    if (solve) {
+      // The sum of the steps left is an absolute upper bound on game
+      // length. Reserve time for iterative deepening on slower devices.
+      stop = started + 0.82 * budget;
+      let solved;
       try {
-        for (const { lane } of moves) {
-          mine[lane] += 1;
-          const lowerBound = options.variety ? -Infinity : bestScore;
-          const score = -negamax(other, mine, rootOther, rootMine + place[lane],
-            depth - 1, 1, -Infinity, -lowerBound);
-          mine[lane] -= 1;
-          if (score > bestScore) {
-            bestLane = lane;
-            bestScore = score;
-          }
-          if (options.variety) candidates.push({ lane, score });
-        }
+        solved = iteration(remaining);
+        if (solved.score < 0 && (ourMoves & (ourMoves - 1))) hardestDefence(solved);
       } catch (error) {
         if (error !== TIME_UP) throw error;
-        break;
+        reset();
       }
+      // Expiring during the optional tie-break cannot invalidate a proof.
+      if (solved) return { ...solved, nodes };
+      stop = deadline;
+    }
 
-      // Casual moves vary among non-forced options. A found win is always taken.
-      if (options.variety && Math.abs(bestScore) < MATE_THRESHOLD) {
-        const close = candidates.filter(candidate => candidate.score >= bestScore - options.variety);
-        const choice = close[Math.floor(Math.random() * close.length)];
-        bestLane = choice.lane;
-        bestScore = choice.score;
+    values = laneValues[last] ??= makeValues(last);
+    const fallback = 31 - Math.clz32(ourMoves & -ourMoves);
+    if (maxDepth <= 0) {
+      const score = search(mine, other, rootMine, rootOther, ourMoves, theirMoves, 0, 0, -MATE, MATE);
+      return result(fallback, score, 0);
+    }
+    let best = result(fallback, 0, 0);
+    // Commit a move only after completing a whole iteration.
+    try {
+      for (let depth = 1; depth <= maxDepth; depth++) {
+        best = iteration(depth);
+        if (best.exact || performance.now() >= deadline) break;
       }
-      best = result(bestLane, bestScore, depth);
-      if (best.exact) break;
+    } catch (error) {
+      if (error !== TIME_UP) throw error;
     }
     best.nodes = nodes;
     return best;

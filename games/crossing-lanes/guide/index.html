@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Play three positions and see how the Crossing Lanes engine values a block, searches for the last move and distinguishes a proof from a prediction.">
+  <title>How the Crossing Lanes engine works | Leeisateam</title>
+  <link rel="icon" type="image/webp" href="../../../assets/profile-picture.webp">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../game.css">
+  <link rel="stylesheet" href="guide.css">
+  <script src="../../../assets/navigation.js" defer></script>
+  <script src="../engine.js" defer></script>
+  <script src="guide.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell">
+      <a class="wordmark" href="../../../">
+        <img class="emblem" src="../../../assets/profile-picture.webp" alt="" width="32" height="32">
+        Leeisateam
+      </a>
+      <nav class="tabs" aria-label="Site sections">
+        <a class="tab" href="../../../" aria-current="true">Games</a>
+        <a class="tab" href="../../../problems/">Problems</a>
+        <a class="tab" href="../../../about/">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="guide">
+    <a class="back" href="../">← Play Crossing Lanes</a>
+    <h1>How the Crossing Lanes engine works</h1>
+    <p class="lead">Blue can leave Red with two legal moves, three, or four. Only one choice wins. How many moves would you give Red?</p>
+    <nav aria-label="In this guide">
+      <a href="#block">The price of a block</a>
+      <a href="#search">Finding a win</a>
+      <a href="#defence">Defending a loss</a>
+      <a href="#estimate">Scoring a position</a>
+      <a href="#clock">Playing on a clock</a>
+    </nav>
+    <noscript><p>Enable JavaScript to play through the examples. The positions and their solutions are also written out below.</p></noscript>
+
+    <section id="block">
+      <h2>What is a block worth?</h2>
+      <p>Blue moves up, Red moves right, and a player with no legal move loses. In this position Blue has pieces on b1, c3, d3 and e1. Red has a2, b3, d4 and a5. Look at the two Blue pieces side by side. The one on c3 is holding Red back. The one on d3 is stuck.</p>
+      <div class="example card" data-size="5" data-moves="22233333" role="group" aria-label="Puzzle one. Find Blue’s only winning move" hidden></div>
+      <p>These boards are separate from your match. Try a line, undo a move, or let the engine play either side. All move counts include both players’ turns.</p>
+      <details>
+        <summary>Reveal the winning move</summary>
+        <p><strong>Play c3–c4. Give Red all four moves!</strong> The apparent gift is b3–c3. If Red takes it, Blue plays b1–b2. Red’s piece on c3 now runs straight into a Blue piece on d3, and Red’s a2 piece is blocked as well. Blue can finish the game in five moves from the position just after b3–c3.</p>
+        <table>
+          <thead><tr><th scope="col">Blue plays</th><th scope="col">Red’s choices</th><th scope="col">With best play</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">b1–b2</th><td>2</td><td>Red wins in 18</td></tr>
+            <tr><th scope="row">e1–e2</th><td>3</td><td>Red wins in 18</td></tr>
+            <tr><th scope="row">c3–c4</th><td>4</td><td>Blue wins in 17</td></tr>
+          </tbody>
+        </table>
+        <p>Try the more stubborn reply a5–b5. Now only c4–c5 wins for Blue. That move parks a piece permanently in front of the Red piece that just moved. Playing b1–b2 too soon loses here, even though it was the fastest way to win in the previous line.</p>
+      </details>
+
+      <h3>Count the moves each player gives up</h3>
+      <p>Suppose a Blue piece sits on b4 on a 5 × 5 board and Red is on a4. Blue needs just one step to reach b5. Red needs four to reach e4. If Blue can afford to stay on b4 for the rest of the game, it gives up one possible move and denies Red four. The difference is three moves in Blue’s favor.</p>
+      <p>Now put Blue on d2 and Red on c2. Blue has three steps left and Red has two. Keeping this block until the end would cost Blue more steps than it takes away. Blue might be delighted to walk on, especially if moving to d3 would catch a different Red piece.</p>
+      <p>There’s a quick way to do this calculation at any crossing. Count from zero at the starting edges, so b2 is (1, 1). Let <var>m</var> be the board width minus one. A Blue piece on (<var>x</var>, <var>y</var>) has <var>m</var> − <var>y</var> steps left. If Red is still to its left, Red can get at most as far as column <var>x</var> − 1 while Blue stays there. That puts the last <var>m</var> − <var>x</var> + 1 steps out of reach.</p>
+      <p class="formula">Steps denied to Red minus steps forgone by Blue<br>
+        <strong>= (<var>m</var> − <var>x</var> + 1) − (<var>m</var> − <var>y</var>) = <var>y</var> + 1 − <var>x</var>.</strong></p>
+      <p>The board size cancels. Moving the crossing up one row improves this trade for Blue by one. Moving it right one column improves it for Red by one. At a direct block, the formula is also the difference between the distances the two pieces have already walked.</p>
+      <p>When deciding whether to release a piece, read the same calculation in reverse. Which player is getting more moves back? Then look one square farther. In the first puzzle, Red seems to get three moves back when Blue vacates c3. The very next square after c3 is occupied. Red would have to wait for <em>another</em> release to use those extra moves.</p>
+      <p>There’s a second reason to be careful with the arithmetic. If two Blue pieces block the same row, they can’t both take credit for denying the same Red moves. Even a beautifully placed blocker has to move if every other Blue lane is stuck. The calculation prices one trade in isolation. A search can check whether the trade will actually happen.</p>
+    </section>
+
+    <section id="search">
+      <h2>Finding a win by working backward</h2>
+      <p>Try a smaller position. Blue has b2, c2 and d3. Red has a2, c3 and c4. Can you win in three moves, including Red’s reply?</p>
+      <div class="example card" data-size="4" data-moves="12223333" role="group" aria-label="Puzzle two. Win in three moves" hidden></div>
+      <details>
+        <summary>See the three-move proof</summary>
+        <p><strong>1. Blue plays d3–d4.</strong> That releases the Red piece on c3 and occupies the last square available to the one on c4. The Red piece on a2 still faces Blue on b2.</p>
+        <p><strong>2. Red must play c3–d3.</strong> That lands on the far edge. It also empties the square above Blue’s piece on c2.</p>
+        <p><strong>3. Blue plays c2–c3.</strong> Red’s three pieces are now blocked, finished and blocked, in that order from bottom to top. The game is over. Blue could have played b2–b3 on the last turn and still won, but that would have given Red another turn.</p>
+        <p>Try starting with b2–b3 instead. Red can force a win in the four moves beginning with Blue’s mistake.</p>
+      </details>
+      <p>There are two different burdens of proof here. To show that Blue can win, it’s enough to exhibit <em>one</em> winning first move. To show that Red can’t escape, every legal Red reply has to fail. In the example, the clever part of d3–d4 is that it reduces the second job to checking a single move.</p>
+      <p>The engine applies the same rule recursively. A position with no legal moves is a loss in zero moves for the player whose turn it is. If any move gives the next player a loss, take the shortest such win. If every move hands the next player a win, choose the longest defense. Add one for the move just made.</p>
+      <p>Every move increases one piece’s progress by exactly one, so a position can never recur in its own future. Even if every square were available, the starting pieces would have only 2<var>m</var>² steps between them. The two outermost pieces can’t both occupy the far corner, so at least one of those steps will go unused. The engine can safely stop a full search at the sum of the remaining distances to the edges.</p>
+
+      <h3>Why a short proof can beat a long search</h3>
+      <p>Imagine the engine has already proved a win in seven moves. On the next candidate it finds a reply that lets the opponent hold on for at least nine. That candidate can’t improve on seven. There’s no need to settle whether the opponent can stretch the defense to eleven or even win.</p>
+      <p>This is <strong>alpha–beta pruning</strong>. Each call keeps track of the range of scores that could still affect the choice above it. The engine always scores from the viewpoint of the player about to move. Switching players negates the score and reverses the ends of the range. This convention is called <strong>negamax</strong>.</p>
+      <p>Move order makes an enormous difference. If the seven-move win turns up last, it can’t save any work on earlier alternatives. The engine first tries the move it liked in a previous search of the position. It also remembers two moves that recently cut short other branches at the same distance from the root. It matches both the lane and the starting square, since moving the same piece from a different square can have quite a different effect.</p>
+      <p>For later candidates, the engine often starts with a narrower question. Can this move beat the current leader by even one point? A negative answer is enough. If the move might take the lead and the exact margin still matters, the engine searches it again with a wider range. This is <strong>principal variation search</strong>. Both passes go to the same depth.</p>
+    </section>
+
+    <section id="defence">
+      <h2>Making a won game hard to win</h2>
+      <p>Here’s an awkward position for Blue. The pieces on b2 and c2 face very different prospects. Red is stuck behind one and blocks the other. Blue also has d1 and e1. Red has a2, c3, a4 and a5.</p>
+      <p>Red can force a win. Two Blue moves delay it equally well. Which one would you be more nervous to face as Red?</p>
+      <div class="example card" data-size="5" data-moves="1222" role="group" aria-label="Puzzle three. Choose the most testing defense" hidden></div>
+      <details>
+        <summary>Compare the defenses</summary>
+        <table>
+          <thead><tr><th scope="col">Blue plays</th><th scope="col">Red wins in</th><th scope="col">Winning Red replies</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">d1–d2</th><td>20 moves</td><td>3 of 3</td></tr>
+            <tr><th scope="row">e1–e2</th><td>22 moves</td><td>3 of 3</td></tr>
+            <tr><th scope="row">b2–b3</th><td>22 moves</td><td>1 of 4</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Play b2–b3.</strong> Only a4–b4 keeps Red’s win. Try any of a2–b2, c3–d3 or a5–b5. In each case Blue suddenly has a forced win. After e1–e2 Red can play any legal move and keep the win.</p>
+      </details>
+      <p>After a full small-board search proves a loss, the engine can spend some of the time left checking for this kind of choice. First it rules out any defense that would let the opponent win faster. Among the remaining moves it prefers the one for which the smallest fraction of legal replies still wins.</p>
+      <p>That fraction measures how many ways there are to go wrong. It says little about how obvious the right move will look to a particular player. The tie-break never trades away a forced win or shortens a proven defense. If the clock interrupts the comparison, the engine already has a move with the right result and distance.</p>
+    </section>
+
+    <section id="estimate">
+      <h2>What the engine sees at the horizon</h2>
+      <p>On a large board the search usually reaches its limit with plenty of moves still available. The engine then estimates how promising each side’s lanes are. A useful way to think about a lane is to look at two crossings at once.</p>
+      <ol>
+        <li><strong>What would moving let go?</strong> The opposing piece in the current row may have passed, may be waiting immediately behind, or may still be several squares away. Leaving a distant piece room to approach is different from giving someone a legal move right now.</li>
+        <li><strong>What would moving pick up?</strong> The next crossing might be occupied. The opponent might already have passed it. If both pieces are one step away, the player to move can claim it first. If the opponent is farther back, taking the square now can create a future block.</li>
+      </ol>
+      <p>These effects interact. In the three-move puzzle, moving to d4 both freed c3 and trapped c4. A rule that charged the same penalty for every release would miss what made that move so strong. The engine scores combinations of the current and next crossings, with different weights for favorable and unfavorable step trades.</p>
+      <p>It also counts consecutive empty squares ahead of each piece. A clear stretch gives a player room to wait while leaving another block intact. There’s a special deduction for an obstruction in the outermost lane. A Red piece in Blue’s rightmost column has already finished and can never leave. The obstructed Blue piece will lose access to every step from that crossing onward, even if the obstruction is still several rows away.</p>
+      <p>The two sides’ scores are subtracted. The player to move gets credit for being first to contested squares, along with a cost for having to spend a turn. In a game where passing would sometimes be wonderful, a move in hand and the obligation to make a move are very different things.</p>
+
+      <h3>Where the numbers came from</h3>
+      <p>The scoring weights were developed in two stages. A separate solver enumerated the 3,824,040 reachable positions from the normal 6 × 6 start. A sample of those positions and solved continuations on larger boards provided the first training examples. Each example had a definite answer to one question. Could the player to move force a win?</p>
+      <p>A statistical model called <strong>logistic regression</strong> fitted weights to features such as the step trade, the distance to the edge and the two crossings described above. The training then continued with three rounds of 28,000 self-play games on sizes 6 through 9. Short searches, randomized starts and occasional imperfect moves gave the model a range of positions. These later labels record who actually won each game. A player who won in self-play might still have lost to a perfect opponent.</p>
+      <p>The browser uses a compact, rounded version of those weights. It can work out the local scores for one lane in advance and reuse them across many boards. There’s no opening book, collection of saved games or model download. The first move goes through the same search as any other move.</p>
+      <p>A score can be useful for ranking two moves even when it’s a poor prediction of the winner. That’s why the analysis bar doesn’t give a percentage chance of winning. A deep search can also change its mind abruptly when a single reply comes into view.</p>
+    </section>
+
+    <section id="clock">
+      <h2>How the search fits on a clock</h2>
+      <p><strong>Casual</strong> looks ahead two moves and varies its choice among moves with close scores. If it sees a forced win, it takes it. <strong>Standard</strong> tries to finish the calculation on boards up to 5 × 5. On larger boards it looks ahead up to nine moves. <strong>Expert</strong> attempts a full search through 6 × 6 and keeps deepening on larger boards while time remains.</p>
+      <p>For timed searches the engine first looks one move ahead, then two, then three, and so on. Each finished pass suggests which move to try first next time. If time runs out partway through a pass, the last completed answer stands. A full small-board attempt also reserves time for this fallback.</p>
+      <p>The bot’s search budgets are 75 milliseconds for Casual, 280 for Standard and 1,150 for Expert, with 1,650 for Expert on 6 × 6. These are limits on the search itself. A proof can end the search much earlier. Starting a worker, scheduling a turn and displaying a move take separate time. In solo play the game can also calculate possible replies while you think.</p>
+
+      <h3>Why the same board can turn up twice</h3>
+      <p>Start on a 5 × 5 board. Play c1–c2, a4–b4, d1–d2. Now try d1–d2, a4–b4, c1–c2. Red faces exactly the same board. The order of Blue’s moves matters to the history panel, but nothing in the rules lets Red tell the two positions apart.</p>
+      <p>Such a meeting of branches is called a <strong>transposition</strong>. Within one search the engine saves results in a fixed-size table. It records whether a value is exact for that search depth, a lower bound or an upper bound. Knowing that a move scores at least 40 can settle a comparison against 30. It can’t settle one against 50.</p>
+      <details>
+        <summary>Technical detail · How a position fits in one number</summary>
+        <p>There’s one Blue piece per nonempty starting column and one Red piece per nonempty starting row. Each stays in its lane forever. Store just the distances traveled, in lane order. On a board of width <var>n</var> each distance is a digit from 0 to <var>n</var> − 1.</p>
+        <p>Read each player’s vector as a base-<var>n</var> number with the first lane as the units digit. Call the mover’s number <var>A</var> and the other player’s <var>B</var>. With <var>m</var> = <var>n</var> − 1 the combined key is <var>A</var> × <var>n</var><sup><var>m</var></sup> + <var>B</var>. Putting the mover first uses the symmetry between Blue moving up and Red moving right. Transposing the board and exchanging the colors preserves every future choice.</p>
+        <p>On 9 × 9 the key is smaller than 9<sup>16</sup> = 1,853,020,188,851,841. JavaScript numbers can represent every integer in that range exactly. A fast hash selects a slot, then the engine checks the entire key. A collision may evict a useful result, but it can’t turn a different board into a hit.</p>
+        <p>The engine also keeps a bit for each movable lane. After a Blue move only one Blue lane and at most two Red lanes can change their legal status. Updating those bits avoids rebuilding two lists at every step. The same argument applies with the colors exchanged.</p>
+      </details>
+
+      <h3>Reading the analysis panel</h3>
+      <p>A <strong>filled point</strong> means the engine has a proof. A <strong>hollow point</strong> means an estimate. A proof can appear on a large board long before the engine could enumerate the whole game, just as the three-move puzzle needed only one forced reply.</p>
+      <p>Internally, the search reserves a separate range of scores for terminal results. A win on move <var>k</var> of the search is worth 10,000 − <var>k</var> to the winner. A loss is its negative. Estimates stay strictly outside this range. Faster wins score higher, slower losses hurt less, and no collection of attractive blocking features can masquerade as a proof.</p>
+      <p>One quirk of the game makes it possible to beat even a perfect opponent. On the standard boards from 3 × 3 through 8 × 8, choosing <strong>Auto</strong> gives the human the side known to have a forced win. Finding that win over the board is the challenge. To try the other side, pick a color explicitly in New game.</p>
+      <p>When reviewing a game, try stopping just before a swing. Find the piece you freed, then follow it for one more square. If it runs into another blocker, look for the move your opponent could afford to save. That spare move is often where the game turned.</p>
+    </section>
+    <p class="closing"><a href="../">Back to Crossing Lanes</a></p>
+  </main>
+</body>
+</html>

@@ -57,6 +57,7 @@
   let reviewChecked = new Set();
   let ponderCache = new Map();
   let workerUnavailable = false;
+  let idleWorker = null;
   let movingPiece = null;
 
   const view = () => positions[cursor];
@@ -751,13 +752,13 @@
   }
 
   function searchOptions(kind, current) {
-    const exactBudget = current.n === engine.EXACT_SIZE ? 1900 : 1250;
+    const exactBudget = current.n === engine.EXACT_SIZE ? 1650 : 1150;
     if (kind === "history") return { solve: current.n <= 5, depth: 12, budget: 90 };
     if (kind === "review") return { solve: true, depth: 14, budget: current.n <= 5 ? 200 : current.n === 6 ? 500 : 300 };
     if (kind !== "bot" && kind !== "ponder") return { solve: true, budget: exactBudget };
     const strength = strengthFor(current.turn);
-    if (strength === "casual") return { depth: 2, variety: 54, budget: 90 };
-    if (strength === "standard") return { depth: 9, budget: 350 };
+    if (strength === "casual") return { depth: 2, variety: 54, budget: 75 };
+    if (strength === "standard") return { solve: current.n <= 5, depth: 9, budget: 280 };
     return { solve: true, budget: exactBudget };
   }
 
@@ -768,6 +769,13 @@
     activeSearch = job;
     function finish(result) {
       if (activeSearch !== job) return;
+      // Keep one warm worker only after a completed request. Interrupted
+      // searches are still terminated so their answers cannot arrive late.
+      if (job.worker && !document.hidden) {
+        job.worker.onmessage = job.worker.onerror = null;
+        idleWorker = job.worker;
+        job.worker = null;
+      }
       release(job);
       activeSearch = null;
       if (modalOpen()) return;
@@ -821,7 +829,10 @@
     }
 
     try {
-      if (scriptURL && !fileMode) {
+      if (idleWorker) {
+        job.worker = idleWorker;
+        idleWorker = null;
+      } else if (scriptURL && !fileMode) {
         job.worker = new Worker(new URL("engine.js", scriptURL));
       } else {
         job.url = URL.createObjectURL(new Blob([engine.workerSource()], { type: "text/javascript" }));
@@ -1111,7 +1122,7 @@
       : `Auto selects ${players[recommended]}, who can force a win from the start.`);
     const helps = {
       casual: "Looks a couple of moves ahead and allows some variety.",
-      standard: "Searches ahead with a short time limit.",
+      standard: "Tries to solve boards up to 5 × 5 and looks ahead up to nine moves on larger boards.",
       expert: `Tries to solve boards up to ${engine.EXACT_SIZE} × ${engine.EXACT_SIZE} exactly and searches larger boards within a time limit.`
     };
     setText(get("strength-help"), helps[data.get("strength")]);
@@ -1225,6 +1236,10 @@
     get("board-well").scrollIntoView({ block: "nearest", behavior: "auto" });
   });
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden && idleWorker) {
+      idleWorker.terminate();
+      idleWorker = null;
+    }
     if (document.hidden && (botTimer || ["bot", "ponder", "history", "review"].includes(activeSearch?.kind))) cancelWork();
     else if (!document.hidden) schedule();
   });
