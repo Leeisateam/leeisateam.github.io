@@ -45,7 +45,7 @@
       <div class="coord-x" id="coordX" aria-hidden="true"></div><div class="coord-y" id="coordY" aria-hidden="true"></div><div class="board" id="board" role="group" aria-label="Game grid"></div>
     </div></div>
     <div class="board-footer">
-      <div class="key-help"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> or click · <kbd>Space</kbd> or click your piece to end turn</div>
+      <div class="key-help"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> or click · <kbd>Space</kbd> or click Rockhopper to end its turn</div>
       <a class="engine-guide" href="guide/" target="_blank" rel="noopener">How the engine works <span aria-hidden="true">↗</span><span class="guide-hint"> (opens in a new tab)</span></a>
     </div>
   </section>
@@ -90,10 +90,10 @@
   <div class="dialog-body">
     <div class="rules-grid">
       <div class="rule-role"><img data-sprite="runner" alt=""><h3>Rockhopper</h3><p><strong>Run away!</strong> Move up to 2 steps on ice. Stay away from Amber!</p></div>
-      <div class="rule-role"><img data-sprite="chaser" alt=""><h3>Amber</h3><p><strong>Tag Rockhopper!</strong> Melt your tile, then move up to 1 step on ice or water.</p></div>
+      <div class="rule-role"><img data-sprite="chaser" alt=""><h3>Amber</h3><p><strong>Tag Rockhopper!</strong> Melt your tile, then move exactly 1 step on ice or water. Amber cannot stay put.</p></div>
     </div>
     <p>Rockhopper goes first and must leave the middle tile before ending the first turn.</p>
-    <div class="rule-detail"><h3>How to move</h3><p>Click a highlighted tile or use the arrow keys. Each step is up, down, left or right. Click your own piece or press Space to end your turn early.</p></div>
+    <div class="rule-detail"><h3>How to move</h3><p>Click a highlighted tile or use the arrow keys. Each step is up, down, left or right. Rockhopper can click its own piece or press Space to end its turn early. Amber’s turn ends automatically after moving.</p></div>
   </div>
   <div class="dialog-actions"><button class="btn primary" data-close="rulesDialog">Got it</button></div>
 </dialog>

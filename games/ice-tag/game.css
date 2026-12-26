@@ -16,8 +16,6 @@ h1{font-size:clamp(27px,3vw,39px);letter-spacing:-1.7px;line-height:1.02;margin:
 .btn:active:not(:disabled){transform:translateY(1px)}
 .btn.primary{color:#112432;background:linear-gradient(#b4e6f4,#83c8e0);border-color:#b7eaf6;box-shadow:0 3px 0 #4c8196}
 .btn.primary:hover:not(:disabled){background:#c6f2fd}
-.btn.warm{background:linear-gradient(#ffc08f,#f38964);color:#301f20;border-color:#ffd2ad;box-shadow:0 3px 0 #8f4b42}
-.btn.warm:hover:not(:disabled){background:#ffd0a8}
 .btn.clear{background:transparent;border-color:var(--line)}
 .btn.danger{color:#ffb2a8;background:#442d37;border-color:#704753}
 .btn.small{font-size:13px;padding:8px 12px;min-height:35px}
@@ -87,6 +85,7 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;background:#233e50;border
 .runner-turn .step-chip.lit{background:#8bd7f4;border-color:#c7eeff;box-shadow:0 0 5px #83d5f450}
 .turn-buttons{display:flex;gap:10px;margin-top:12px}
 .turn-buttons .btn{flex:1 1 0;min-width:0}
+.turn-buttons .btn[hidden]{display:none}
 .panel-title{font-size:13px;font-weight:800;letter-spacing:.2px;margin:0 0 13px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .subtle{font-size:12px;color:var(--muted);font-weight:500}
 .score-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}

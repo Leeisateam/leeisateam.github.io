@@ -70,7 +70,8 @@ function readMatch(){
     if(!raw.over&&((raw.phase==='chaser')!==(raw.roundLog!==null)||
         (raw.phase==='chaser'?raw.steps!==0:raw.steps===0)))return null;
     if(raw.proof!==null&&(typeof raw.proof!=='object'||!raw.proof||
-        !point(raw.proof.expected)))return null;
+        !point(raw.proof.expected)||(raw.proof.skippedPasses!==undefined&&
+        (!Number.isSafeInteger(raw.proof.skippedPasses)||raw.proof.skippedPasses<0))))return null;
     const receipt=raw.recordReceipt;
     if(receipt!==null&&(!raw.over||raw.mode!=='bot'||receipt?.key!==key(n,raw.mode,raw.role)||
         !score(receipt.after)||!(receipt.before===null||score(receipt.before))))return null;
@@ -175,7 +176,7 @@ function targets(){
   const map=new Map();
   if(!canInteract())return map;
   const here=state.phase==='runner'?state.a:state.b;
-  if(!initialDepartureRequired())map.set(here,[]); // Click the active piece to finish its turn.
+  if(state.phase==='runner'&&!initialDepartureRequired())map.set(here,[]); // Rockhopper alone may end early.
   if(state.phase==='runner'){
     for(const p of neighbors(state.a))if(p!==state.b&&!water(p)){
       map.set(p,[p]);
@@ -226,7 +227,7 @@ function renderStatus(){
   $('turnMeta').textContent=over?'Match complete':state.mode==='local'?(runner?'Player 1 turn':'Player 2 turn'):human?'Your turn':'Engine turn';
   $('turnSprite').src=art[over?(state.role==='chaser'||state.mode==='local'?'chaser':'runner'):role];
   $('turnTitle').textContent=over?'Game over!':runner?'Rockhopper':'Amber';
-  $('turnText').textContent=over?'Caught on round '+(state.complete+1):runner?(initialDepartureRequired()?'Leave the middle tile first.':'Move up to 2 tiles.'):'Melt ice, then move.';
+  $('turnText').textContent=over?'Caught on round '+(state.complete+1):runner?(initialDepartureRequired()?'Leave the middle tile first.':'Move up to 2 tiles.'):'Melt ice, then move 1 tile.';
   $('turnText').classList.toggle('score-good',over&&(state.mode==='local'||state.role==='chaser')&&meetsOptimal(state.n,'chaser',state.complete+1));
   const steps=$('stepCaption');steps.replaceChildren();
   if(!over){
@@ -246,9 +247,9 @@ function renderStatus(){
       'Perfect play: '+(state.role==='runner'?bench+' survived':'round '+(bench+1))):'';
   $('turnButtons').hidden=false;
   $('undoBtn').disabled=!undoStack.length;
-  $('endTurnBtn').disabled=!over&&(!canInteract()||initialDepartureRequired());
-  $('endTurnBtn').textContent=over?'Play again':runner?'End turn':'Stay & melt';
-  $('endTurnBtn').className='btn '+(over||runner?'primary':'warm');
+  $('endTurnBtn').hidden=!over&&!runner;
+  $('endTurnBtn').disabled=!over&&(!runner||!canInteract()||initialDepartureRequired());
+  $('endTurnBtn').textContent=over?'Play again':'End turn';
   for(const btn of document.querySelectorAll('[data-dir]'))btn.disabled=!canInteract();
 
   $('aiNote').hidden=state.mode==='local';updatePonderLabel();
@@ -328,12 +329,12 @@ function endRunner(){
   render();scheduleBot();
 }
 function applyChaser(p){
-  if(state.over||state.phase!=='chaser'||(p!==state.b&&!neighbors(state.b).includes(p)))return false;
+  if(state.over||state.phase!=='chaser'||!neighbors(state.b).includes(p))return false;
   const old=state.b;
   state.destroyed|=1n<<BigInt(old);state.lastBreak=old;state.b=p;state.lastChaser=p;
   sound('break');
   if(!state.roundLog)state.roundLog={round:state.complete+1,runner:runnerLog(),chaser:''};
-  state.roundLog.chaser=coord(old)+(p===old?' (stay)':' → '+coord(p));
+  state.roundLog.chaser=coord(old)+' → '+coord(p);
   if(state.a===state.b){finish('chaser');return true;}
   state.history.push(state.roundLog);state.roundLog=null;
   state.complete++;state.phase='runner';state.steps=2;state.currentPath=[];state.runnerStart=state.a;state.botBusy=false;
@@ -342,7 +343,7 @@ function applyChaser(p){
 function onTile(p){
   if(!canInteract())return;
   const here=state.phase==='runner'?state.a:state.b;
-  if(p===here){endTurn();return;}
+  if(p===here){if(state.phase==='runner')endTurn();return;}
   const path=targets().get(p);
   if(!path){
     if(state.phase==='runner'&&p===state.b)showToast('Rockhopper cannot step onto Amber.');
@@ -367,10 +368,10 @@ function moveDir(dir){
 }
 function endTurn(){
   if(state.over){startGame(settings);return;}
-  if(!canInteract())return;
+  if(!canInteract()||state.phase!=='runner')return;
   if(initialDepartureRequired()){showToast('Rockhopper must leave the middle tile first.');return;}
   rememberUndo();
-  if(state.phase==='runner'){sound('pass');endRunner();}else applyChaser(state.b);
+  sound('pass');endRunner();
 }
 function anyDialogOpen(){return Boolean(document.querySelector('dialog[open]'));}
 document.addEventListener('keydown',e=>{
@@ -388,8 +389,11 @@ document.addEventListener('keydown',e=>{
       else moveDir(map[e.key]);
     }
   }else if(e.code==='Space'&&canInteract()&&!e.repeat){
-    // Space is a deliberate turn-ending shortcut unless focused on a non-board control.
-    if(e.target.tagName!=='BUTTON'||e.target.classList.contains('tile')||e.target===document.body){e.preventDefault();endTurn();}
+    // Space only ends Rockhopper's turn. Suppress a synthesized board click
+    // during Amber's turn, but keep native activation of other buttons.
+    if(e.target.tagName!=='BUTTON'||e.target.classList.contains('tile')||e.target===document.body){
+      e.preventDefault();if(state.phase==='runner')endTurn();
+    }
   }
 });
 $('endTurnBtn').addEventListener('click',endTurn);
@@ -415,8 +419,8 @@ function requestKey(r){
 function possibleReplies(){
   const s=state,requests=[];
   if(s.phase==='chaser'){
-    // A capture needs no engine reply; all other moves and pass are covered.
-    const moves=[...neighbors(s.b),s.b].filter(p=>p!==s.a);
+    // A capture needs no engine reply; cover all other legal moves.
+    const moves=neighbors(s.b).filter(p=>p!==s.a);
     const dist=p=>Math.abs(Math.floor(p/s.n)-Math.floor(s.a/s.n))+Math.abs(p%s.n-s.a%s.n);
     moves.sort((a,b)=>dist(a)-dist(b));
     const destroyed=String(s.destroyed|(1n<<BigInt(s.b)));
@@ -537,7 +541,12 @@ function scheduleBot(){
       if(dir&&canInteract()&&!anyDialogOpen())moveDir(dir);
     }else{
       state.previousPlan=Array.isArray(result.plan)?result.plan:[];state.proof=result.proof||null;
-      if(!applyChaser(result.path?.[0]))applyChaser(state.b);
+      if(!applyChaser(result.path?.[0])){
+        // Never pass, even if a worker fails or returns an illegal step.
+        state.previousPlan=[];state.proof=null;
+        engineInfo='Fallback move';
+        applyChaser(neighbors(state.b).find(p=>p===state.a)??neighbors(state.b)[0]);
+      }
     }
   };
   const fallback=()=>{
@@ -549,7 +558,7 @@ function scheduleBot(){
       if(phase==='runner'){
         const opts=neighbors(s.a).filter(p=>!water(p)&&p!==s.b);
         deliver({path:opts.slice(0,1),depth:0,exact:false});
-      }else deliver({path:[neighbors(s.b).find(p=>p===s.a)??neighbors(s.b)[0]??s.b],depth:0,exact:false});
+      }else deliver({path:[neighbors(s.b).find(p=>p===s.a)??neighbors(s.b)[0]],depth:0,exact:false});
     }
   };
   // Cached responses correspond to this exact resulting board. They are
