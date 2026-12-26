@@ -288,7 +288,7 @@
     worker?.postMessage({stop: true});
     replies.clear();
   }
-  function search(tasks, level, pondering, accept) {
+  function search(tasks, level, pondering, accept, start = performance.now()) {
     if (!tasks.length) return;
     try {
       if (!worker) {
@@ -302,9 +302,12 @@
       worker.onmessage = ({data}) => {
         if (id === job && data.id === id) accept(data);
       };
+      // A worker has its own time origin. Charge dispatch, setup and any
+      // pending speculative work against the same real-time budget.
       worker.postMessage({id, w: s.w, h: s.h, tasks, pondering,
+        endBy: performance.timeOrigin + start + 135,
         limit: [0, 0, 1, 2, 3, 4, 5, 7, 9, 12, 225][level]});
-    } catch { /* Fall back to the legal one-ply evaluation or stored strategy. */ }
+    } catch { /* Keep the legal move already selected on the UI thread. */ }
   }
   function ponder() {
     const other = g.turn ^ 1;
@@ -342,7 +345,9 @@
     const a = g.p[side], b = g.p[side ^ 1];
     const random = () => moves[Math.floor(Math.random() * moves.length)];
     let best, searchNeeded = false;
-    if (moves.length === 1) best = {move: moves[0]};
+    // A diagonal reflection exchanges the two first moves on a square.
+    const symmetric = !g.history.length && s.w === s.h;
+    if (moves.length === 1 || (level === 10 && symmetric)) best = {move: moves[0]};
     else if (level === 10 && moves.includes(prescribed)) best = {move: prescribed};
     else if (level === 1 || (level <= 4 && Math.random() < [0, 1, .48, .28, .12][level])) {
       best = {move: random()};
@@ -351,20 +356,28 @@
       searchNeeded = level >= 3 && Math.abs(best.score) < 30000;
     }
 
-    // Keep the deadline on the UI thread. Never await a worker message to
-    // play a move, even when a speculative search was still in progress.
-    const delay = searchNeeded || (s.mode === 'watch' && !step) ? 210 : 100;
-    timer = setTimeout(() => {
+    // Leave time for rendering inside a 200 ms turn even if the worker
+    // is unavailable. Play solved or simple replies sooner in solo mode.
+    const watching = s.mode === 'watch' && !step;
+    function commit() {
       if (id !== job || !active() || (paused && !step)) return;
       const forced = Math.abs(best.score) >= 30000 ? (best.score > 0 ? side : side ^ 1) : null;
       makeMove(best.move, forced);
-    }, Math.max(0, startTime + delay - performance.now()));
+    }
+    function playAfter(ms) {
+      clearTimeout(timer);
+      timer = setTimeout(commit, Math.max(0, startTime + ms - performance.now()));
+    }
+    playAfter(searchNeeded || watching ? 160 : 45);
     if (searchNeeded) {
       search([{a, b, free: g.free, target: -1}], level, false, result => {
-        if (moves.includes(result.move) && (result.depth >= best.depth || Math.abs(result.score) >= 30000)) {
+        if (result.done) {
+          if (!watching) playAfter(45);
+        } else if (moves.includes(result.move) &&
+            (result.depth >= best.depth || Math.abs(result.score) >= 30000)) {
           best = result;
         }
-      });
+      }, startTime);
     }
   }
 

@@ -35,7 +35,7 @@ The trailing slash keeps page-relative assets resolving correctly.
 | `games/tic-tac-toe/` | Five in a Row |
 | `games/ice-tag/` | Ice Tag |
 | `assets/ice-art.js` | Shared ice, water and character sprites |
-| `games/ice-duel/` | Ice Duel, including its offline strategy book |
+| `games/ice-duel/` | Ice Duel and its local search engine |
 | `games/crossing-lanes/` | Crossing Lanes |
 
 Each game’s `index.html` contains its interface, `game.css` styles its board
@@ -104,9 +104,13 @@ in browser storage and restores it on return. Playing in another tab can
 overwrite the saved match; the saves are local to the browser and site origin.
 
 Ice Duel opens on a 9 × 9 board with Blaze against level 10 Amber. Auto
-keeps the chosen colour and changes who opens. Level 10 uses rotation on
-even boards when playing second. On odd boards, `games/ice-duel/book.js`
-holds winning first-player strategies through 11 × 13, plus 9 × 15 and
-the narrower boards. The four remaining shapes (11 × 15, 13 × 13,
-13 × 15 and 15 × 15) have no stored solution. A local worker searches
-other positions and considers replies while you play.
+keeps the chosen colour and uses previously solved starting outcomes to
+choose who opens. Level 10 still rotates the opponent’s moves by 180° when
+playing second on even boards. There is no opening book.
+
+A local worker searches possible replies while you play. It checks for
+guaranteed cuts and bounds how long each player can survive once the
+board splits. The worker targets 135 ms per turn. The interface keeps a
+legal move ready for a 160 ms fallback if the worker is late or blocked.
+
+Run the Ice Duel engine tests with `node --test games/ice-duel/engine.test.js`.
