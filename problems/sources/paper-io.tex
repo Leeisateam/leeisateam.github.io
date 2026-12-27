@@ -2,8 +2,8 @@
 % Original solution: 6.3 Astra Max.
 % REVIEW REQUIRED: incomplete solution
 % Exact attainment in (d)(ii) and exact means in (f) are unresolved.
-% The ratings for (b), (d)(ii), (e) and (f) are provisional.
-% For (b) the rating describes the all-tents construction.
+% The ratings for (a), (d)(ii), (e) and (f) are provisional.
+% For (a) the rating describes the all-tents construction.
 \problem{4200}{Paper.io}{Game Theory,Geometry,Minimax,Nash Equilibrium}
 \begin{statement}
 Alice and Bob simultaneously draw curves in the unit square. Alice
@@ -14,11 +14,13 @@ region between his curve and the top edge.
 If the territories overlap in positive area, the shorter curve wins.
 Otherwise the larger territory wins.
 
-\textbf{(a) [2400]} What is the infimum of the lengths of curves claiming exactly half
-the square? Is it attained?\par
-\textbf{(b) [1800]} If you could submit only one fixed drawing to play
+\textbf{(a) [1800]} If you could submit only one fixed drawing to play
 against the other entrants, what would you submit? There is no unique
 right answer.\par
+\textbf{(b) [2400]} How short can a curve claiming exactly half the
+square be? Find the largest number that is no greater than the length of
+every such curve. Is there a curve of exactly that length, or can curves
+only get arbitrarily close to it?\par
 \textbf{(c) [2700]} Show that against any finite mixture there is
 another strategy winning strictly more than half the time.\par
 \textbf{(d)(i) [3500]} Find \(n\) drawings such that every legal
@@ -39,35 +41,84 @@ additive Borel probability laws, representing each arc in constant speed
 from left to right (or after reflecting Bob's drawing). Mere contact uses area.
 The deciding quantity is compared strictly, with a fair coin if
 equal. We distinguish a win after the coin toss from an outright win.
-Part (a) also considers the convention allowing vertical sides.
+Part (b) also considers the convention allowing vertical sides.
 \end{statement}
-\hint{For (a), integrate a unit vector field along the arc. For (c),
+\hint{For (b), integrate a unit vector field along the arc. For (c),
 start with the shortest drawings in the mixture. For (d), compare a
 short curve with the ellipse whose foci are its endpoints.}
 \begin{solution}
+% solution-part-disclosures
 Write \(A(F),L(F)\) for area and length. We describe both players
 by bottom territories, reflecting the second by
 \(R(x,y)=(x,1-y)\). Let \(I\) denote positive-area overlap and
 \(D=I^c\). For graph profiles \(f,g\), the event \(I\) occurs
 exactly when \(\max_x(f(x)+g(x))>1\).
 
-\textbf{Scope of the solution (partial).}
-Parts (a)--(c), (d)(i) and the bounds requested in (e) are
-proved below. In (d)(ii) the supremum is \(1/2\), with a terminating
-search for strategies arbitrarily close to it. Even one atom
-in a mixed strategy forces it below \(1/2\). Section 8 gives
-an exact criterion for attainment in terms of finite linear
-programs with common bounds. Section 9 constructs a law that
-defends against every legal reply, but may itself have jumps
-at the walls or infinite length. For this class of laws,
-(K8) isolates a single remaining condition on variation at
-the two corners. I have not proved exact attainment for legal
-arcs. In (f) I obtain conditional lower bounds and tail
-estimates. The exact length means remain undetermined.
+\textbf{Scope of the solution.} Parts (d)(ii) and (f) are only partially solved.
 
 \medskip
 
-\subsection*{(a) A sharp length inequality.}
+\subsection*{(a) My submission beats every two-segment tent.}
+
+I would expect many players to choose a single apex and join it to
+the two corners. Here is a counter to that entire family which
+also wins \emph{every} positive overlap, even against a curve
+with overhangs. Linearly interpolate the table and reflect across
+\(x=1/2\).
+\[
+\begin{array}{c|rrrrrrrr}
+ x&0&.001&.025&.10&.17&.25&.34&.50\\ \hline
+ F(x)&0&.170&.248&.341&.384&.406&.402&.388
+\end{array}
+\]
+\answer{A(F)=.367447,\qquad 1.5738158<L(F)<1.5738161.}
+To design this polygon I maximized area numerically while
+requiring a small clearance from the ellipse below. Only the
+following finite verification is needed.
+
+A curve of length at most \(s=1.574\) lies in the ellipse with
+its endpoints as foci and major axis \(s\), by the triangle
+inequality. So does its whole territory, by convexity. For the
+top player the ellipse is given by \(Q(x,y)\le1\), where
+\[
+ Q(x,y)=\frac{(2x-1)^2}{s^2}+\frac{4(1-y)^2}{s^2-1}.
+\]
+On the seven segments of the left half, lower bounds for the
+minima of \(Q(x,F(x))\), in order, are
+\[
+ 2.2670,\quad1.8952,\quad1.4340,\quad1.2031,\quad
+ 1.0561,\quad1.0094,\quad1.0011.
+\]
+These follow by minimizing a quadratic on each segment, as
+detailed in (d)(i). Since \(Q\) increases downwards in the
+square, any opponent hitting us has length above \(1.574\).
+In particular we beat \emph{every} opponent of smaller area.
+% Python exact rational checks used the vertices above and s=787/500.
+% The minimum of Q exceeds 1.001157. Length was bounded by integer roots.
+
+For a tent of height \(z\) the area is \(z/2\), wherever its
+apex is. If \(z>.734\), it reaches height at least \(.9z\)
+somewhere in \([.10,.90]\). Use its peak if inside this interval,
+or the nearer endpoint otherwise. Our height throughout is at
+least \(.341\), and \(.341+.9(.734)>1\). Thus on \(D\) the
+tent has area at most \(.367\). We win outright in both cases.
+
+There is no pure guarantee against unrestricted entrants. For
+example a trapezoid of height \(.40\) and shoulders of width
+\(.05\) avoids this submission and wins with area \(.38\).
+Part (c) applies even to a single drawing.
+
+% The same SVG is generated from the TikZ picture in part (b) below.
+\begin{figure}
+\includegraphics{tex-assets/tikz-1.svg}
+\caption{Right, the polygon from part (a) faces a tent of height
+\(0.734\) with its apex at \(x=0.10\). The left panel illustrates
+part (b)'s half-area construction.}
+\end{figure}
+
+\medskip
+
+\subsection*{(b) A sharp length inequality.}
 
 Let \(w(x)\) be the total vertical slice length of the bottom
 territory. In particular \(A=\int_0^1w(x)\,dx\), including when
@@ -140,62 +191,10 @@ and their lengths converge to the bound.
 \end{scope}
 \end{tikzpicture}
 \par\small\textcolor{BookGray}{Left, the dashed semicircle is lifted
-by \(h_*\). Right, the polygon in (b) faces a tent of height
+by \(h_*\). Right, the polygon in (a) faces a tent of height
 \(0.734\) with its apex at \(x=0.10\).}
 
 
-
-\subsection*{(b) My submission beats every two-segment tent.}
-
-I would expect many players to choose a single apex and join it to
-the two corners. Here is a counter to that entire family which
-also wins \emph{every} positive overlap, even against a curve
-with overhangs. Linearly interpolate the table and reflect across
-\(x=1/2\).
-\[
-\begin{array}{c|rrrrrrrr}
- x&0&.001&.025&.10&.17&.25&.34&.50\\ \hline
- F(x)&0&.170&.248&.341&.384&.406&.402&.388
-\end{array}
-\]
-\answer{A(F)=.367447,\qquad 1.5738158<L(F)<1.5738161.}
-To design this polygon I maximized area numerically while
-requiring a small clearance from the ellipse below. Only the
-following finite verification is needed.
-
-A curve of length at most \(s=1.574\) lies in the ellipse with
-its endpoints as foci and major axis \(s\), by the triangle
-inequality. So does its whole territory, by convexity. For the
-top player the ellipse is given by \(Q(x,y)\le1\), where
-\[
- Q(x,y)=\frac{(2x-1)^2}{s^2}+\frac{4(1-y)^2}{s^2-1}.
-\]
-On the seven segments of the left half, lower bounds for the
-minima of \(Q(x,F(x))\), in order, are
-\[
- 2.2670,\quad1.8952,\quad1.4340,\quad1.2031,\quad
- 1.0561,\quad1.0094,\quad1.0011.
-\]
-These follow by minimizing a quadratic on each segment, as
-detailed in (d)(i). Since \(Q\) increases downwards in the
-square, any opponent hitting us has length above \(1.574\).
-In particular we beat \emph{every} opponent of smaller area.
-% Python exact rational checks used the vertices above and s=787/500.
-% The minimum of Q exceeds 1.001157. Length was bounded by integer roots.
-
-For a tent of height \(z\) the area is \(z/2\), wherever its
-apex is. If \(z>.734\), it reaches height at least \(.9z\)
-somewhere in \([.10,.90]\). Use its peak if inside this interval,
-or the nearer endpoint otherwise. Our height throughout is at
-least \(.341\), and \(.341+.9(.734)>1\). Thus on \(D\) the
-tent has area at most \(.367\). We win outright in both cases.
-
-There is no pure guarantee against unrestricted entrants. For
-example a trapezoid of height \(.40\) and shoulders of width
-\(.05\) avoids this submission and wins with area \(.38\).
-Part (c) applies even to a single drawing.
-
-\medskip
 
 \subsection*{(c) One pure reply beats any finite mixture.}
 
@@ -324,7 +323,7 @@ to avoid every short opponent.}
 Here is the case analysis. The numerical inequalities used in it are
 verified just below. Write \(s=1.60975\).
 \begin{enumerate}
-\item If \(L(B)\le s\), Bob cannot overlap \(C\). Part (a) gives
+\item If \(L(B)\le s\), Bob cannot overlap \(C\). Part (b) gives
 \(a(B)\le(s-\pi/4)/2<a(C)\), so \(C\) wins by area.
 \item If \(L(B)>s\) and Bob overlaps either \(T\) or \(T^*\), that profile
 wins by length. Both have length less than \(s\).
@@ -427,6 +426,20 @@ claim, with no assertion of minimality of \(n\).
 \medskip
 
 \subsection*{(d)(ii) The guarantee and its possible attainment (partial).}
+
+\textbf{Scope of the solution (partial).}
+Parts (a)--(c), (d)(i) and the bounds requested in (e) are
+proved in their respective sections. In (d)(ii) the supremum is \(1/2\), with a terminating
+search for strategies arbitrarily close to it. Even one atom
+in a mixed strategy forces it below \(1/2\). Section 8 gives
+an exact criterion for attainment in terms of finite linear
+programs with common bounds. Section 9 constructs a law that
+defends against every legal reply, but may itself have jumps
+at the walls or infinite length. For this class of laws,
+(K8) isolates a single remaining condition on variation at
+the two corners. I have not proved exact attainment for legal
+arcs. In (f) I obtain conditional lower bounds and tail
+estimates. The exact length means remain undetermined.
 
 Let \(p(\mu)=\inf_G u(\mu,G)\). A pure opponent suffices in
 the infimum because scores average under randomization. For every
@@ -2254,7 +2267,7 @@ For either player's law,
 % Python checks: focal integral compared with quadrature at 101 values,
 % and the root bracket and trapezoid area and length evaluated independently.
 In particular there is a median in \([s_0,b_0]\).
-By (a), \(L\ge \pi/4+2A\), with strict inequality for
+By (b), \(L\ge \pi/4+2A\), with strict inequality for
 proper arcs at \(L=s_0\) and \(L=b_0\).
 An opposing arc of length at most \(s\) is contained, with its
 territory, in the ellipse of focal distance one and major axis
@@ -2508,7 +2521,7 @@ the last two drawings wins by area.
 
 Now consider an opponent that loses to none of the first seven.
 It has length above \(1.60975\) by \(C\), so it avoids \(U,U^*\)
-and matches or exceeds \(A(G_U)=.46460209\). By (a) its
+and matches or exceeds \(A(G_U)=.46460209\). By (b) its
 length exceeds \(1.7134\). It must then avoid \(V_1,V_1^*\)
 and match or exceed \(A(G_{V_1})=.48568005\), giving length
 above \(1.7555\). But
@@ -2645,7 +2658,7 @@ For \(a\ge1/2\) this gives \(1/8\), and
 \(\Prob(Z\mid E)\ge1/3\).
 
 \emph{Applying the bounds to (e).}
-The polygon in (b) beats every opponent of area below \(.367447\).
+The polygon in (a) beats every opponent of area below \(.367447\).
 A sufficiently small vertical stretch still beats every opponent
 it hits, by the strict ellipse margin, and increases its area.
 Thus either law has \(\Prob(A>.367447)\ge1/2\). In the second
@@ -2667,8 +2680,8 @@ The key is to keep track of \emph{which} draws force the
 lower bound \(q\ge1/4\). Cut the pooled area ranking at its
 median, as at the start of (f). At least \(1/4\) of all
 games are overlaps with the higher area rank above the cut.
-By (b) and its small stretch, almost every draw above that
-cut has area greater than \(.367447\). By (a) its length
+By (a) and its small stretch, almost every draw above that
+cut has area greater than \(.367447\). By (b) its length
 exceeds
 \[
              s_1=\pi/4+2(.367447)=1.52029216339\ldots .
@@ -2749,7 +2762,7 @@ In addition, for either optimal law
 Restrict the law to lengths at most \(b_0\), an event of
 positive probability by (9). Select a graph \(g\) of this
 class in the uniform support of the restricted law. It has
-area strictly below half by (a). The graph
+area strictly below half by (b). The graph
 \(1-g\) has area above half and length at most \(b_0\) before
 adding its two vertical joins. Scale it slightly down so the
 area still exceeds half and the length including the joins

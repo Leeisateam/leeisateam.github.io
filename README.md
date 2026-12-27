@@ -80,6 +80,12 @@ images, and TikZ pictures. Custom packages, cross-references and additional
 book macros may need adaptation. Keep the `.tex` as your source and rerun the
 importer after editing it. The script does not publish the source file itself.
 
+For one solution box per lettered part, add `% solution-part-disclosures`
+inside the `solution` environment and start each part with a heading such as
+`\subsection*{(a) Title}`. Consecutive headings such as `(d)(i)` and `(d)(ii)`
+share one box; subsubsections remain visible within it. Text before the first
+part appears as a solution overview, so keep it free of spoilers.
+
 Published pages need only the static files. Existing pages have native MathML
 as a fallback, and imported pages contain pre-rendered KaTeX with MathML for
 assistive technology. Fonts and rendering assets are bundled under

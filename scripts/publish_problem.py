@@ -174,7 +174,7 @@ def normalize_math(source):
     return source
 
 
-def convert(tex, work, assets, source_dir, *, split_solution=False):
+def convert(tex, work, assets, source_dir, *, split_solution=False, part_disclosures=False):
     if not tex.strip():
         return ""
     tex = replace_tikz(tex, work, assets)
@@ -232,7 +232,9 @@ def convert(tex, work, assets, source_dir, *, split_solution=False):
                 markup = f'<span class="proof-scroll">{markup}</span>'
             node.update(t="RawInline", c=["html", markup])
 
-    if split_solution:
+    if part_disclosures:
+        document["blocks"] = collapsible_parts(document["blocks"])
+    elif split_solution:
         document["blocks"] = collapsible_sections(document["blocks"])
 
     return run(["pandoc", "--fail-if-warnings", "-f", "json", "-t", "html5", "--wrap=none"],
@@ -267,6 +269,40 @@ def collapsible_sections(blocks):
     while levels:
         result.append(raw("</div></details>"))
         levels.pop()
+    return result
+
+
+def collapsible_parts(blocks):
+    """Group consecutively numbered subparts into one disclosure per letter."""
+    def raw(html):
+        return {"t": "RawBlock", "c": ["html", html]}
+
+    result = [raw('<section class="problem-disclosure" aria-label="Solution overview">'),
+              raw('<div class="problem-disclosure-body"><h2>Solution</h2>')]
+    current = None
+    seen = set()
+    for block in blocks:
+        if block["t"] == "Header" and block["c"][0] == 2:
+            inlines = block["c"][2]
+            first = inlines[0].get("c", "") if inlines and inlines[0]["t"] == "Str" else ""
+            match = re.fullmatch(r"\(([a-z])\)(?:\([a-z0-9]+\))*", first)
+            if not match:
+                raise ValueError("Part disclosures require subsection headings starting with (a), (b), etc.")
+            part = match[1]
+            if part != current:
+                if part in seen:
+                    raise ValueError(f"Solution headings for part ({part}) must be consecutive.")
+                result.append(raw('</div></details>' if current else '</div></section>'))
+                result.append(raw(f'<details class="problem-disclosure"><summary>'
+                                  f'<span class="disclosure-closed">Show solution ({part})</span>'
+                                  f'<span class="disclosure-open">Hide solution ({part})</span>'
+                                  '</summary><div class="problem-disclosure-body">'))
+                seen.add(part)
+                current = part
+        result.append(block)
+    if current is None:
+        raise ValueError("Part disclosures require at least one lettered subsection heading.")
+    result.append(raw('</div></details>'))
     return result
 
 
@@ -314,16 +350,21 @@ def publish(source, number, entry):
     catalog = PROBLEMS / "index.html"
     catalog_html = update_catalog(catalog.read_text(encoding="utf-8"), number, title, rating, tags)
     template = Template(Path(__file__).with_name("problem-page.html").read_text(encoding="utf-8"))
+    part_disclosures = bool(re.search(r"(?m)^[ \t]*%[ \t]*solution-part-disclosures[ \t]*$",
+                                      sections["solution"]))
     with tempfile.TemporaryDirectory(prefix="problem-") as directory:
         work = Path(directory)
         assets = work / "tex-assets"
         assets.mkdir()
-        blocks = {name: convert(tex, work, assets, source.parent, split_solution=name == "solution")
+        blocks = {name: convert(tex, work, assets, source.parent,
+                                split_solution=name == "solution" and not part_disclosures,
+                                part_disclosures=name == "solution" and part_disclosures)
                   for name, tex in sections.items()}
         html = template.substitute(title=title, rating=rating, tags=tags,
                                    statement=indent(blocks["statement"], "        "),
                                    hint=disclosure("hint", blocks["hint"]),
-                                   solution=disclosure("solution", blocks["solution"]))
+                                   solution=(indent(blocks["solution"], "          ") if part_disclosures
+                                             else disclosure("solution", blocks["solution"])))
 
         # Publish only after all sections, math and figures have rendered successfully.
         if any(assets.iterdir()):
