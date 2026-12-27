@@ -1,0 +1,98 @@
+% BEGIN PROBLEM
+\problem{1600}{Random Angles in a Disk}{Probability,Geometry,Expected Value}
+\begin{statement}
+In both parts, sample the points independently and uniformly by area.
+They are distinct with probability one.
+
+\textbf{(a)} Choose \(A\) and \(B\) in the unit disk with center \(O\).
+Find \(\mathbb E[\angle OAB]\).
+
+\textbf{(b)} Choose \(A,B,C\) in the disk of radius \(R\) with center
+\(O\). Find the limit of \(\mathbb E[\angle ABC]\) as \(R\to\infty\).
+
+\textbf{Attempt 1.} Once we know \(A\) and \(B\), the disk should look
+like the whole plane from \(B\) as \(R\) grows. By rotational symmetry,
+the ray \(BC\) should then be equally likely to point in any direction.
+So \(\angle ABC\) should be uniform on \([0^\circ,180^\circ]\), with
+mean \(90^\circ\).
+
+\textbf{Attempt 2.} All six ways to label the triangle are equally
+likely, so the three angles have the same expectation. They sum to
+\(180^\circ\), so each has mean \(60^\circ\).
+
+Which attempt is correct, and where does the other go wrong?
+
+\emph{Related problem.} In
+\href{https://www.cut-the-knot.org/Probability/ObtuseTriangle.shtml}{\emph{Pillow Problems} (1893), No.~58},
+Lewis Carroll asks for the probability that three random points in the
+plane form an obtuse triangle.
+\end{statement}
+\hint{For (a), what happens to the angle at \(O\) if you reflect \(B\)
+through \(O\)? For (b), divide every length by \(R\). Where is \(B\)
+in the resulting unit disk?}
+\begin{solution}
+\textbf{(a)} Reflect \(B\) through \(O\) to get \(B'\). The pairs
+\((A,B)\) and \((A,B')\) have the same distribution, but the angles
+\(\angle AOB\) and \(\angle AOB'\) sum to \(180^\circ\). Each therefore
+has mean \(90^\circ\).
+
+The other two angles of triangle \(OAB\) therefore sum to \(90^\circ\)
+on average. Swapping \(A\) and \(B\) shows that their means are equal, so
+\answer{\mathbb E[\angle OAB]=45^\circ}
+
+\textbf{(b)} Attempt 2 is correct. With probability one the three points
+form a triangle. For any such triangle, averaging the angle at \(B\)
+over all six labelings counts each angle twice. This gives
+\(2\cdot180^\circ/6=60^\circ\) for every \(R>0\), so
+\answer{\lim_{R\to\infty}\mathbb E[\angle ABC]=60^\circ}
+
+\textbf{Where Attempt 1 goes wrong.} Rotational symmetry about \(O\)
+does make the directions of \(BA\) and \(BC\) individually uniform.
+But rotating the whole picture turns both rays together and leaves
+the angle between them unchanged.
+
+After we fix \(A\) and \(B\), independence means \(C\) is still
+uniform in the disk centered at \(O\). For \(B\ne O\), draw the line
+through \(B\) perpendicular to \(OB\). A uniform direction from \(B\)
+would give each side probability \(1/2\). In fact, \(C\) is more
+likely to land on the side containing \(O\), since that side contains
+more than half the disk.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.55,every node/.style={font=\LARGE,text=BookGray}]
+  \clip (-2.02,-2.02) rectangle (6.62,2.02);
+  \foreach \offset/\theta in {0/90,4.6/60}{
+    \begin{scope}[xshift=\offset cm]
+      \fill[BookBlue!18] (0,0) circle (2);
+      \fill[BookOrange!24] (-\theta:2) arc (-\theta:\theta:2) -- cycle;
+      \draw[BookGray,line width=1.2pt] (0,0) circle (2);
+      \draw[BookGray,line width=1.2pt] (\theta:2) -- (-\theta:2);
+      \fill[BookGray] (0,0) circle (2pt) node[below left] {$O$};
+    \end{scope}
+  }
+  \draw[BookGray,thick] (4.6,0) -- (5.6,0);
+  \draw[BookGray,thick] (5.43,0) -- (5.43,.17) -- (5.6,.17);
+  \fill[BookGray] (5.6,0) circle (2pt) node[below right] {$B$};
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{Each side spans \(180^\circ\) from the
+marked point on the line. Moving the line from \(O\) to \(B\), halfway
+to the boundary, changes the areas.}
+\end{center}
+
+\textbf{Why does the bias survive?} If we held \(B\) fixed and let
+\(R\) grow, the two area fractions would indeed approach \(1/2\).
+Here we also sample \(B\) from the growing disk. For every \(R\),
+the probability that \(OB>R/2\) is \(1-(1/2)^2=3/4\). Scaling the
+whole picture by \(1/R\) gives exactly the same experiment in the
+unit disk, with every angle unchanged.
+
+Part (a) gives a quick check. If \(BC\) were uniform in direction
+given \(B\), the angle it makes with \(BO\) would have mean \(90^\circ\).
+Applying (a) to the pair \(B,C\) gives \(\mathbb E[\angle OBC]=45^\circ\)
+for every radius.
+
+There is no uniform probability distribution on the whole plane.
+Tile it with countably many half-open unit squares. Their probabilities
+would all be equal and could never sum to \(1\).
+\end{solution}
+% END PROBLEM
