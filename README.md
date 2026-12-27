@@ -1,8 +1,9 @@
 # Leeisateam
 
-A static website with Five in a Row, Ice Tag, Crossing Lanes, and Ice Duel. You can open it
-from an extracted folder or serve the same files on GitHub Pages. The games run
-in the browser with no build step, backend, or external dependencies.
+A static website with Ice Tag, Ice Duel, and Crossing Lanes in the public games
+catalog. You can open it from an extracted folder or serve the same files on
+GitHub Pages. The games run in the browser with no build step, backend, or
+external dependencies.
 
 ## Open locally
 
@@ -32,7 +33,7 @@ The trailing slash keeps page-relative assets resolving correctly.
 | `problems/index.html` | Problems page |
 | `problems/problems.css` | Problemset and problem-page styles |
 | `scripts/publish_problem.py` | Generate a problem page and catalog entry from LaTeX |
-| `games/tic-tac-toe/` | Five in a Row |
+| `games/tic-tac-toe/` | Five in a Row (unlisted) |
 | `games/ice-tag/` | Ice Tag |
 | `assets/ice-art.js` | Shared ice, water and character sprites |
 | `games/ice-duel/` | Ice Duel and its local search engine |
@@ -95,6 +96,11 @@ assistive technology. Fonts and rendering assets are bundled under
    `games/my-game/`, update the title and description, and give its
    title and description their own IDs if you use `aria-labelledby` and
    `aria-describedby`.
+
+Five in a Row is unlisted: its game page remains at its original URL, but it is
+not linked from the catalog and has a `noindex` robots meta tag. To relist it,
+restore its homepage card from Git history, update the homepage description,
+and remove the `noindex` tag from its game page.
 
 Five in a Row starts on a 9 × 9 board with five in a row, bot difficulty 10,
 and the human playing X. Use Options in the game to change those settings.
