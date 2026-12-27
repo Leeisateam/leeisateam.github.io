@@ -215,7 +215,7 @@ function renderBoard(){
 function renderStatus(){
   const role=state.phase,human=isHuman(),runner=role==='runner',over=state.over;
   $('boardCaption').textContent=state.n+' × '+state.n;
-  $('boardDetails').textContent=state.mode==='local'?'Two players · Same device':'You VS engine · You play '+(state.role==='runner'?'Rockhopper':'Amber');
+  $('boardDetails').textContent=state.mode==='local'?'Two players · Same device':'Vs AI · You play '+(state.role==='runner'?'Rockhopper':'Amber');
   $('round').textContent=state.complete+1;
   $('survived').textContent=state.complete;
   $('survived').classList.toggle('score-good',(state.mode==='local'||state.role==='runner')&&meetsOptimal(state.n,'runner',state.complete));
@@ -224,7 +224,7 @@ function renderStatus(){
   $('iceCount').textContent=intact+' / '+state.n*state.n;
   $('iceMeter').style.width=100*intact/(state.n*state.n)+'%';
   $('turnPanel').className='panel turn-panel '+(over?'result':runner?'runner-turn':'chaser-turn');
-  $('turnMeta').textContent=over?'Match complete':state.mode==='local'?(runner?'Player 1 turn':'Player 2 turn'):human?'Your turn':'Engine turn';
+  $('turnMeta').textContent=over?'Match complete':state.mode==='local'?(runner?'Player 1 turn':'Player 2 turn'):human?'Your turn':'AI turn';
   $('turnSprite').src=art[over?(state.role==='chaser'||state.mode==='local'?'chaser':'runner'):role];
   $('turnTitle').textContent=over?'Game over!':runner?'Rockhopper':'Amber';
   $('turnText').textContent=over?'Caught on round '+(state.complete+1):runner?(initialDepartureRequired()?'Leave the middle tile first.':'Move up to 2 tiles.'):'Melt ice, then move 1 tile.';

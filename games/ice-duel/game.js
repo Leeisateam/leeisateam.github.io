@@ -148,7 +148,7 @@
         button.type = 'button';
         button.className = 'tile';
         button.dataset.id = id;
-        button.addEventListener('click', () => play(id));
+        button.addEventListener('click', () => { boardEl.focus({preventScroll: true}); play(id); });
         boardEl.append(button);
         cells[id] = button;
       }
@@ -256,7 +256,7 @@
     const leader = over ? g.turn ^ 1 : g.turn;
     $('light').style.setProperty('--light', accents[leader]);
     let status = names[g.turn] + '’s turn';
-    let guide = 'Select an adjacent tile or use the arrow keys.';
+    let guide = 'Focus the board to use the arrow keys or WASD, or select an adjacent tile.';
     if (over) {
       status = solo ? (leader === s.human ? 'You win!' : 'Defeat!') : names[leader] + ' wins!';
       guide = names[g.turn] + ' ran out of moves after ' + moveCount(g.history.length) + '.';
@@ -522,16 +522,19 @@
   document.addEventListener('visibilitychange', resume);
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', event => { if (event.persisted) resume(); });
-  document.addEventListener('keydown', event => {
-    if (modal() || event.altKey || event.repeat) return;
+  boardEl.addEventListener('keydown', event => {
+    if (event.defaultPrevented || modal() || event.altKey || event.repeat) return;
     const key = event.key.toLowerCase();
     if (event.ctrlKey || event.metaKey) {
-      if (key === 'z' && !event.shiftKey) { event.preventDefault(); undo(); }
+      if (key === 'z' && !event.shiftKey && canUndo()) {
+        event.preventDefault(); boardEl.focus({preventScroll: true}); undo();
+      }
       return;
     }
     const dir = {arrowright: 0, d: 0, arrowup: 1, w: 1, arrowleft: 2, a: 2, arrowdown: 3, s: 3}[key];
     if (dir !== undefined && canPlay()) {
       event.preventDefault();
+      boardEl.focus({preventScroll: true});
       play(g.board.steps[g.p[g.turn]][dir]);
     }
   });

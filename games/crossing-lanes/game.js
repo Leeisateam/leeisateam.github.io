@@ -16,6 +16,7 @@
   const strengthFor = side => config.mode === "ai" ? (side === 0 ? config.aiBlue : config.aiRed) : config.strength;
   const cleanStrength = value => Object.prototype.hasOwnProperty.call(strengths, value) ? value : "standard";
   const get = id => document.getElementById(id);
+  const matchStorage = window.matchStorage(storageKey, get("match-save-note"));
   const board = get("board");
   const turnBar = get("turn-bar");
   const turnToken = get("turn-token");
@@ -153,16 +154,12 @@
   }
 
   function persist() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({ settings: config, start: customStart ? positions[0] : undefined, lanes: moves.map(move => move.lane) }));
-    } catch {
-      // The whole match remains playable with storage disabled.
-    }
+    matchStorage.save({ settings: config, start: customStart ? positions[0] : undefined, lanes: moves.map(move => move.lane) });
   }
 
   function readSaved() {
     try {
-      const raw = JSON.parse(localStorage.getItem(storageKey) || "null");
+      const raw = matchStorage.load();
       const settings = validSettings(raw?.settings, Boolean(raw?.lanes?.length));
       const game = raw?.settings?.n === settings.n ? engine.loadHistory(settings.n, raw.lanes, raw.start) : null;
       return { settings, game, custom: Boolean(game && raw.start) };
@@ -346,8 +343,8 @@
         description = `${players[position.turn]} is out of legal moves after ${moveCount}.`;
       }
     } else if (botTurn()) {
-      title = config.mode === "ai" ? (aiPaused ? "Paused" : `${players[side]} bot is thinking…`) : "Bot is thinking…";
-      description = config.mode === "ai" ? `${players[side]} to move · ${strengths[strengthFor(side)]}` : `The bot plays ${players[side]}.`;
+      title = config.mode === "ai" ? (aiPaused ? "Paused" : `${players[side]} AI is thinking…`) : "AI is thinking…";
+      description = config.mode === "ai" ? `${players[side]} to move · ${strengths[strengthFor(side)]}` : `The AI plays ${players[side]}.`;
     } else {
       title = config.mode === "solo" ? `Your turn as ${players[side]}` : `${players[side]} to move`;
       const direction = side === 0 ? "up" : "right";
@@ -355,9 +352,8 @@
     }
     setText(turnTitle, title);
     setText(turnDescription, description);
-    setText(get("match-mode"), (config.mode === "local" ? "Two players" : config.mode === "ai" ? "AI vs AI" : `Solo · ${strengths[config.strength]}`) + (customStart ? " · Custom" : ""));
+    setText(get("match-mode"), (config.mode === "local" ? "Two players" : config.mode === "ai" ? "AI vs AI" : `Vs AI · ${strengths[config.strength]}`) + (customStart ? " · Custom" : ""));
     get("rematch").hidden = !won || !live();
-    get("new-game").classList.toggle("primary", !won || !live());
     get("ai-controls").hidden = config.mode !== "ai" || won || !live() || !settingsPanel.hidden;
     setText(get("ai-pause"), aiPaused ? "Resume" : "Pause");
     get("ai-pause").setAttribute("aria-pressed", String(aiPaused));
@@ -368,7 +364,7 @@
       const count = i === position.turn ? legal.length : engine.legalMoves(position, i).length;
       const team = get(name + "-player");
       team.classList.toggle("active", !won && i === position.turn);
-      const role = config.mode === "local" ? (i === 0 ? "Moves up" : "Moves right") : config.mode === "ai" ? strengths[strengthFor(i)] + " bot" : (i === config.human ? "You" : "Bot");
+      const role = config.mode === "local" ? (i === 0 ? "Moves up" : "Moves right") : config.mode === "ai" ? strengths[strengthFor(i)] + " AI" : (i === config.human ? "You" : "AI");
       setText(get(name + "-role"), role);
       setText(get(name + "-mobility"), countText(count, "legal move"));
     }
@@ -1130,6 +1126,7 @@
 
   function showSetup(open) {
     settingsPanel.hidden = !open;
+    get("new-game").disabled = open;
     get("board-well").hidden = open;
     get("board-actions").hidden = open;
     if (open) {

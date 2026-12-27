@@ -1,21 +1,6 @@
 (() => {
   "use strict";
 
-  // Catalogue links carry the filters into the problem's URL. Preserve
-  // those filters on both ways back to the catalogue, even in a new tab.
-  const params = new URLSearchParams();
-  const incoming = new URLSearchParams(location.search);
-  for (const key of ["q", "tag", "min", "max", "sort", "order"]) {
-    for (const value of incoming.getAll(key)) params.append(key, value);
-  }
-  if (params.size) {
-    for (const link of document.querySelectorAll(".problem-back, .tabs .tab[aria-current=location]")) {
-      const target = new URL(link.href);
-      target.search = params.toString();
-      link.href = target.href;
-    }
-  }
-
   function typeset(container) {
     if (!window.katex) return;
     for (const math of container.querySelectorAll("math")) {

@@ -12,8 +12,11 @@ import subprocess
 import tempfile
 from textwrap import indent
 from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree as ET
 
 
+SITE = "https://leeisateam.github.io/"
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 ROOT = Path(__file__).resolve().parent.parent
 PROBLEMS = ROOT / "problems"
 KATEX = PROBLEMS / "vendor" / "katex" / "katex.min.js"
@@ -131,11 +134,15 @@ def read_problem(source, entry):
 
 def replace_tikz(tex, work, assets):
     chunks = []
+    alternatives = {}
     cursor = 0
     for match in PICTURE.finditer(tex):
         if match[1]:  # The author is showing LaTeX source as code.
             continue
-        chunks.append(tex[cursor:match.start()])
+        prefix = tex[cursor:match.start()]
+        # A plain-text author comment immediately before the TikZ picture.
+        alt = re.search(r"(?m)^[ 	]*%[ 	]*diagram-alt:[ 	]*(.+?)[ 	]*$\s*\Z", prefix)
+        chunks.append(prefix[:alt.start()] if alt else prefix)
         cursor = match.end()
         caption = re.match(r"\s*\\par\s*\\small\s*\\textcolor\{BookGray\}\s*(?=\{)", tex[cursor:])
         number = 1 + len(list(assets.glob("tikz-*.svg")))
@@ -143,13 +150,17 @@ def replace_tikz(tex, work, assets):
         if caption:
             description, cursor = read_argument(tex, cursor + caption.end())
         name = f"tikz-{number}"
+        if alt and alt[1].strip():
+            alternatives[f"{name}.svg"] = alt[1].strip()
+        elif alt or not caption or not description.strip():
+            raise ValueError(f"Add a % diagram-alt: description before {name} (it has no caption).")
         (work / f"{name}.tex").write_text(TIKZ_HEADER + match[0] + "\n\\end{document}\n", encoding="utf-8")
         run(["pdflatex", "-no-shell-escape", "-halt-on-error", "-interaction=nonstopmode", f"{name}.tex"],
             cwd=work, env={**os.environ, "openin_any": "p", "openout_any": "p"})
         run(["pdftocairo", "-svg", f"{name}.pdf", str(assets / f"{name}.svg")], cwd=work)
         chunks.append(f"\n\\begin{{figure}}\n\\includegraphics{{tex-assets/{name}.svg}}\n"
                       f"\\caption{{{description}}}\n\\end{{figure}}\n")
-    return "".join(chunks) + tex[cursor:]
+    return "".join(chunks) + tex[cursor:], alternatives
 
 
 def walk(value):
@@ -177,7 +188,7 @@ def normalize_math(source):
 def convert(tex, work, assets, source_dir, *, split_solution=False, part_disclosures=False):
     if not tex.strip():
         return ""
-    tex = replace_tikz(tex, work, assets)
+    tex, alternatives = replace_tikz(tex, work, assets)
     # Pandoc accepts the short enumerate syntax and otherwise ignores this enumitem label.
     tex = tex.replace(r"\begin{enumerate}[label=\textbf{\alph*)}]", r"\begin{enumerate}[a)]")
     document = json.loads(run(["pandoc", "--fail-if-warnings", "-f", "latex+raw_tex", "-t", "json"],
@@ -203,8 +214,9 @@ def convert(tex, work, assets, source_dir, *, split_solution=False, part_disclos
             target = node["c"][2]
             path = Path(unquote(target[0]))
             if path.parent == Path("tex-assets") and (assets / path.name).is_file():
-                # The surrounding figure already supplies the text caption.
-                node["c"][0][2].append(["alt", ""])
+                # A self-contained caption can act as the equivalent text.
+                # Where it is insufficient, the author supplies diagram-alt.
+                node["c"][0][2].append(["alt", alternatives.get(path.name, "")])
                 continue
             original = (source_dir / path).resolve()
             if not original.is_relative_to(source_dir) or not original.is_file():
@@ -338,6 +350,31 @@ def update_catalog(catalog, number, title, rating, tags):
     return catalog.replace(marker, row + "\n" + marker)
 
 
+def problem_description(title, rating, tags, statement):
+    """Prefer a spoiler-free author description; otherwise use catalogue metadata."""
+    marker = re.search(r"(?m)^[ \t]*%[ \t]*description:[ \t]*(.+)$", statement)
+    if marker and marker[1].strip():
+        return marker[1].strip()
+    return f"Solve {title}, a mathematics problem rated {rating} covering {', '.join(tags)}."
+
+
+def update_sitemap(path, canonical):
+    """Preserve existing entries, including independently maintained pages."""
+    try:
+        tree = ET.parse(path)
+    except ET.ParseError as error:
+        raise ValueError(f"Invalid sitemap.xml: {error}") from error
+    root = tree.getroot()
+    ns = f"{{{SITEMAP_NS}}}"
+    if root.tag != ns + "urlset":
+        raise ValueError("Expected a sitemap urlset in sitemap.xml.")
+    if not any(loc.text == canonical for loc in root.iter(ns + "loc")):
+        ET.SubElement(ET.SubElement(root, ns + "url"), ns + "loc").text = canonical
+    ET.register_namespace("", SITEMAP_NS)
+    ET.indent(tree, space="  ")
+    return ET.tostring(root, encoding="unicode", xml_declaration=True) + "\n"
+
+
 def publish(source, number, entry):
     page_dir = PROBLEMS / str(number)
     page = page_dir / "index.html"
@@ -345,6 +382,10 @@ def publish(source, number, entry):
         raise ValueError(f"Problem {number} already exists as a manually maintained page. Choose an unused number.")
 
     title, rating, tags, sections = read_problem(source.read_text(encoding="utf-8-sig"), entry)
+    description = escape(problem_description(title, rating, tags, sections["statement"]), quote=True)
+    canonical = f"{SITE}problems/{number}/"
+    sitemap = ROOT / "sitemap.xml"
+    sitemap_html = update_sitemap(sitemap, canonical)
     title = escape(title)
     tags = "".join(f"<li>{escape(tag)}</li>" for tag in tags)
     catalog = PROBLEMS / "index.html"
@@ -361,6 +402,7 @@ def publish(source, number, entry):
                                 part_disclosures=name == "solution" and part_disclosures)
                   for name, tex in sections.items()}
         html = template.substitute(title=title, rating=rating, tags=tags,
+                                   description=description, canonical=canonical,
                                    statement=indent(blocks["statement"], "        "),
                                    hint=disclosure("hint", blocks["hint"]),
                                    solution=(indent(blocks["solution"], "          ") if part_disclosures
@@ -372,6 +414,7 @@ def publish(source, number, entry):
         page_dir.mkdir(parents=True, exist_ok=True)
         page.write_text(html, encoding="utf-8", newline="\n")
         catalog.write_text(catalog_html, encoding="utf-8", newline="\n")
+        sitemap.write_text(sitemap_html, encoding="utf-8", newline="\n")
 
 
 def main():

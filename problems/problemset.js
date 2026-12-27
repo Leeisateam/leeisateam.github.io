@@ -18,6 +18,10 @@
   const count = document.getElementById("problem-count");
   const empty = document.getElementById("problem-empty");
   const sortButtons = document.querySelectorAll("[data-sort]");
+  const share = document.getElementById("share-filters");
+  const shareStatus = document.getElementById("filter-share-status");
+  const filterKey = "leeisateam.problem-filters.v1";
+  const filterNames = ["q", "tag", "min", "max", "sort", "order"];
   const favouritePrefix = "play-and-proof.problem-favourite.";
 
   const problems = Array.from(rows.querySelectorAll("[data-problem-id]"), (row) => {
@@ -60,9 +64,9 @@
     favourite: (a, b) => Number(a.favourite) - Number(b.favourite),
   };
 
-  // Keep the catalogue shareable, with no new history entry for each
-  // keystroke or slider movement. Carry the same query into problem pages.
-  function syncURL() {
+  // Persist filters in this catalogue history entry and this tab, rather
+  // than attaching arbitrary search text to every problem link or URL.
+  function filterParams() {
     const params = new URLSearchParams();
     if (search.value.trim()) params.set("q", search.value.trim());
     for (const input of tagInputs) if (input.checked) params.append("tag", input.value);
@@ -70,20 +74,46 @@
     if (maximum.valueAsNumber !== rangeEnd) params.set("max", maximum.value);
     if (sortColumn !== "difficulty" || descending) params.set("sort", sortColumn);
     if (descending) params.set("order", "desc");
-    const url = new URL(location.href);
-    url.search = params.toString();
-    if (url.href !== location.href) {
-      try { history.replaceState(history.state, "", url); } catch { /* Restricted preview. */ }
-    }
-    for (const {link} of problems) {
-      const target = new URL(link.href);
-      target.search = params.toString();
-      link.href = target.href;
-    }
+    return params;
   }
 
-  function readURL() {
-    const params = new URLSearchParams(location.search);
+  function saveFilters() {
+    shareStatus.hidden = true;
+    const value = filterParams().toString();
+    try { sessionStorage.setItem(filterKey, value); } catch { /* Storage may be blocked. */ }
+    const url = new URL(location.href);
+    for (const name of filterNames) url.searchParams.delete(name);
+    try {
+      history.replaceState({...history.state, problemFilters: value}, "", url);
+    } catch { /* Restricted local preview. */ }
+  }
+
+  share.addEventListener("click", async () => {
+    const params = filterParams();
+    // An explicit parameter also distinguishes a shared unfiltered list
+    // from a return visit that should restore the tab's last filters.
+    if (!params.size) params.set("sort", "difficulty");
+    const url = new URL("https://leeisateam.github.io/problems/");
+    url.search = params.toString();
+    try {
+      await navigator.clipboard.writeText(url.href);
+      shareStatus.textContent = "Filter link copied.";
+      shareStatus.hidden = false;
+    } catch {
+      // Clipboard access can be denied, notably in local file previews.
+      window.prompt("Copy this filter link:", url.href);
+    }
+  });
+
+  function readFilters() {
+    let params = new URLSearchParams(location.search);
+    if (!filterNames.some(name => params.has(name))) {
+      let saved = history.state?.problemFilters;
+      if (typeof saved !== "string") {
+        try { saved = sessionStorage.getItem(filterKey); } catch { /* Storage may be blocked. */ }
+      }
+      params = new URLSearchParams(typeof saved === "string" ? saved : "");
+    }
     search.value = params.get("q") ?? "";
     const selected = new Set(params.getAll("tag"));
     for (const input of tagInputs) input.checked = selected.has(input.value);
@@ -126,7 +156,7 @@
       descending = sortColumn === column ? !descending : column === "favourite";
       sortColumn = column;
       sortProblems();
-      syncURL();
+      saveFilters();
     });
     button.disabled = false;
   }
@@ -158,7 +188,7 @@
     empty.hidden = visible > 0;
     const countText = `${visible} ${visible === 1 ? "problem" : "problems"}`;
     if (count.textContent !== countText) count.textContent = countText;
-    syncURL();
+    saveFilters();
   }
 
   form.addEventListener("input", (event) => {
@@ -256,9 +286,9 @@
     if (sortColumn === "favourite") sortProblems();
   });
 
-  window.addEventListener("popstate", readURL);
-  window.addEventListener("pageshow", event => { if (event.persisted) readURL(); });
-  readURL();
+  window.addEventListener("popstate", readFilters);
+  window.addEventListener("pageshow", event => { if (event.persisted) readFilters(); });
+  readFilters();
   form.hidden = false;
   count.hidden = false;
 })();

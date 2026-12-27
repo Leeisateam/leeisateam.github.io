@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="Play Ice Duel as Blaze or Amber. Melt ice, cut off your rival and stay one step ahead. Play offline against a friend or a computer.">
   <title>Ice Duel | Leeisateam</title>
+  <link rel="canonical" href="https://leeisateam.github.io/games/ice-duel/">
   <link rel="icon" type="image/webp" href="../../assets/profile-picture.webp">
   <link rel="stylesheet" href="../../assets/site.css">
   <script src="../../assets/navigation.js" defer></script>
@@ -54,14 +55,15 @@
         </div>
         <div id="stage">
           <canvas id="sky" width="384" height="304" aria-hidden="true"></canvas>
-          <div id="board" role="group" aria-label="Ice tiles" aria-describedby="guidance"></div>
+          <div id="board" tabindex="0" role="group" aria-label="Ice tiles" aria-describedby="guidance"></div>
         </div>
+        <div class="match-save-area"><p class="match-save-note" id="match-save-note" role="status"></p></div>
         <div class="controls">
-          <span id="guidance">Select an adjacent tile or use the arrow keys.</span>
+          <span id="guidance">Focus the board to use the arrow keys or WASD, or select an adjacent tile.</span>
           <div class="actions">
             <button class="button" id="pauseBtn" hidden>Pause</button>
             <button class="button" id="stepBtn" hidden>Step</button>
-            <button class="button" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+            <button class="button" id="undoBtn" title="Undo (Ctrl+Z on the board)" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3"/></svg>Undo
             </button>
             <button class="button primary" id="againBtn" hidden>Play again</button>
@@ -97,7 +99,6 @@
               <tbody id="moves"></tbody>
             </table>
           </div>
-          <p class="match-save-note" id="match-save-note" role="status"></p>
         </section>
         <button class="records panel" id="recordsBtn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5c0 8-10 8-10 0ZM7 6H3v1q0 5 5 5M17 6h4v1q0 5-5 5M12 15v5m-4 0h8"/></svg>
@@ -161,6 +162,7 @@
         <label><input type="checkbox" id="eval">Evaluation</label>
         <label><input type="checkbox" id="sound">Sound</label>
       </div>
+      <p class="detail">Starting a new game replaces this game’s saved match.</p>
       <div class="actions">
         <button type="button" class="button clear" id="defaults">Defaults</button>
         <button type="submit" id="start" class="button primary">Start game</button>
@@ -176,7 +178,7 @@
       <li>If you have no legal move <strong>at the start of your turn</strong>, you lose. If the last move traps both players, the player who made it wins.</li>
     </ol>
     <h3>Controls</h3>
-    <p>Click or tap a tile, or use the arrow keys or WASD. Undo (Ctrl+Z) takes back your last move and any AI reply. In a two-player game, it takes back one move.</p>
+    <p>Click or tap a tile, or focus the board to use the arrow keys or WASD. Undo (Ctrl+Z while focused on the board) takes back your last move and any AI reply. In a two-player game, it takes back one move.</p>
     <h3>First move and evaluation</h3>
     <p>Auto gives you the winning turn order when known. In other cases it lets you open. With two humans or two AIs, Blaze opens by default.</p>
     <p>The bar favours the player with more room to move. Estimates can change. A forced win means a winning strategy is known, but the player still has to find the right moves.</p>

@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="description" content="Play Ice Tag, a strategic board game. Escape as Rockhopper or melt the ice as Amber, with local two-player play and a challenging computer opponent.">
 <title>Ice Tag | Leeisateam</title>
+<link rel="canonical" href="https://leeisateam.github.io/games/ice-tag/">
 <link rel="icon" type="image/webp" href="../../assets/profile-picture.webp">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/navigation.js" defer></script>
@@ -35,15 +36,17 @@
   <div class="brand"><div class="brandmark"><img data-sprite="chaser" alt=""></div><div><h1>Ice Tag</h1><div class="subtitle">One sheet of ice. One fiery pursuer.</div></div></div>
   <div class="header-actions"><button id="rulesBtn" class="btn clear" aria-label="How to play">? <span class="rules-label">Rules</span></button><button class="btn primary" id="setupBtn" aria-label="New game and settings">⚙ <span>New game</span></button></div>
 </header>
+<noscript><p class="no-js-note">Enable JavaScript to play Ice Tag. You can still <a href="../../problems/1/">read the rules and mathematical problem</a>.</p></noscript>
 <main class="layout">
   <section class="board-card" aria-label="Play area">
     <div class="board-top">
-      <div><div class="board-caption" id="boardCaption">9 × 9</div><div class="board-details" id="boardDetails">You VS engine · Amber</div></div>
+      <div><div class="board-caption" id="boardCaption">9 × 9</div><div class="board-details" id="boardDetails">Vs AI · Amber</div></div>
       <div class="metrics-inline"><div class="metric-item"><label>Round</label><b id="round">1</b></div><div class="metric-item"><label>Survived</label><b id="survived" aria-live="polite">0</b></div></div>
     </div>
     <div class="board-stage"><div class="board-shell" id="boardShell">
       <div class="coord-x" id="coordX" aria-hidden="true"></div><div class="coord-y" id="coordY" aria-hidden="true"></div><div class="board" id="board" role="group" aria-label="Game grid"></div>
     </div></div>
+    <div class="match-save-area"><p class="match-save-note" id="match-save-note" role="status"></p></div>
     <div class="board-footer">
       <div class="key-help"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> or click · <kbd>Space</kbd> or click Rockhopper to end its turn</div>
       <a class="engine-guide" href="guide/" target="_blank" rel="noopener">How the engine works <span aria-hidden="true">↗</span><span class="guide-hint"> (opens in a new tab)</span></a>
@@ -66,7 +69,6 @@
     <section class="panel">
       <h2 class="panel-title">Move history <span class="subtle" id="historyCount">0 rounds</span></h2>
       <div class="move-log" id="moveLog"><div class="empty">The ice is untouched. Rockhopper moves first.</div></div>
-      <p class="match-save-note" id="match-save-note" role="status"></p>
       <div class="ai-note" id="aiNote"><span class="engine-mark">Engine</span><span id="aiInfo">Certified chase strategy; exact and strategic runner search.</span></div>
     </section>
     <section class="panel" id="padPanel"><h2 class="panel-title">Movement <span class="subtle">Arrow keys also work</span></h2><div class="dpad"><button data-dir="up" class="up" aria-label="Move up">↑</button><button data-dir="left" class="left" aria-label="Move left">←</button><button data-dir="down" class="down" aria-label="Move down">↓</button><button data-dir="right" class="right" aria-label="Move right">→</button></div></section>
@@ -78,10 +80,11 @@
   <div class="dialog-top"><h2 id="setupHeading">New game</h2><button class="close-x" data-close="setupDialog" aria-label="Close">×</button></div>
   <div class="dialog-body">
     <div class="field"><label for="sizeSelect">Board size</label><select id="sizeSelect"></select></div>
-    <div class="field"><div class="field-name">Opponent</div><div class="choice-row" id="modeChoices"><button class="choice" data-mode="bot"><span class="choice-name">VS engine</span><span class="choice-desc">Strongest available play</span></button><button class="choice" data-mode="local"><span class="choice-name">Two players</span><span class="choice-desc">Share this device</span></button></div></div>
+    <div class="field"><div class="field-name">Opponent</div><div class="choice-row" id="modeChoices"><button class="choice" data-mode="bot"><span class="choice-name">Vs AI</span><span class="choice-desc">Strongest available play</span></button><button class="choice" data-mode="local"><span class="choice-name">Two players</span><span class="choice-desc">Share this device</span></button></div></div>
     <div class="field" id="roleField"><div class="field-name">Play as</div><div class="choice-row"><button class="choice role" data-role="runner"><img data-sprite="runner" alt=""><span><span class="choice-name">Rockhopper</span><span class="choice-desc">Run & survive</span></span></button><button class="choice role" data-role="chaser"><img data-sprite="chaser" alt=""><span><span class="choice-name">Amber</span><span class="choice-desc">Cut off & catch</span></span></button></div></div>
     <div class="switch-row"><label for="hintToggle">Show legal destinations</label><input type="checkbox" id="hintToggle" checked></div>
     <div class="switch-row"><label for="soundToggle">Sound effects</label><input type="checkbox" id="soundToggle"></div>
+    <p class="subtle">Starting a new game replaces this game’s saved match.</p>
   </div>
   <div class="dialog-actions"><button class="btn clear" data-close="setupDialog">Cancel</button><button class="btn primary" id="startBtn">Start game</button></div>
 </dialog>
@@ -98,7 +101,7 @@
   <div class="dialog-actions"><button class="btn primary" data-close="rulesDialog">Got it</button></div>
 </dialog>
 <dialog id="recordsDialog" aria-labelledby="recordsHeading">
-  <div class="dialog-top"><h2 id="recordsHeading">Records VS engine</h2><button class="close-x" data-close="recordsDialog" aria-label="Close">×</button></div>
+  <div class="dialog-top"><h2 id="recordsHeading">Records vs AI</h2><button class="close-x" data-close="recordsDialog" aria-label="Close">×</button></div>
   <div class="dialog-body"><p class="subtle" id="storageNote">Your best scores against the engine. Rockhopper wants more rounds; Amber wants fewer. Perfect play shows Rockhopper / Amber.</p>
   <table class="record-table"><thead><tr><th>Grid</th><th>Rockhopper ↑</th><th>Amber ↓</th><th>Perfect play</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
   <div class="dialog-actions"><button class="btn small danger" id="clearRecords">Clear records</button><button class="btn primary" data-close="recordsDialog">Done</button></div>

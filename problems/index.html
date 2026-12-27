@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Problems | Leeisateam</title>
+  <link rel="canonical" href="https://leeisateam.github.io/problems/">
   <link rel="icon" type="image/webp" href="../assets/profile-picture.webp">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/navigation.js" defer></script>
@@ -43,6 +44,7 @@
         </details>
 
         <button class="button" type="reset">Reset filters</button>
+        <button class="button" id="share-filters" type="button">Copy filter link</button>
       </div>
 
       <fieldset class="difficulty-filter">
@@ -62,6 +64,7 @@
           <span>800</span><span>1600</span><span>2400</span><span>3200</span><span>4000+</span>
         </div>
       </fieldset>
+      <p id="filter-share-status" role="status" hidden></p>
     </form>
 
     <p class="problem-count" id="problem-count" role="status" hidden></p>

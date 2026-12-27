@@ -14,6 +14,7 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 
 main.wrap { padding: 31px 0 48px; }
 .game-hero { flex-wrap: wrap; }
+.game-hero-actions { display: flex; flex-wrap: wrap; gap: 9px; }
 .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(285px, 334px); align-items: start; gap: 20px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; min-width: 0; box-shadow: 0 7px 20px #0b101d27; }
 .play-card { overflow: hidden; }

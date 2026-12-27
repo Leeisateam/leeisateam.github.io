@@ -7,11 +7,13 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="Play Crossing Lanes, a two-player strategy game about blocking paths and finding the last move.">
   <title>Crossing Lanes | Leeisateam</title>
+  <link rel="canonical" href="https://leeisateam.github.io/games/crossing-lanes/">
   <link rel="icon" type="image/webp" href="../../assets/profile-picture.webp">
   <link rel="stylesheet" href="../../assets/site.css">
   <script src="../../assets/navigation.js" defer></script>
 <link rel="stylesheet" href="game.css">
 <script src="engine.js" defer></script>
+<script src="../../assets/match-storage.js" defer></script>
 <script src="game.js" defer></script>
 </head>
 <body>
@@ -34,7 +36,10 @@
         <h1>Crossing Lanes</h1>
         <p>Block the other player’s paths. Whoever runs out of moves loses.</p>
       </div>
-      <button type="button" class="button" id="open-rules">How to play</button>
+      <div class="game-hero-actions">
+        <button type="button" class="button" id="open-rules">Rules</button>
+        <button class="button primary" type="button" id="new-game" aria-controls="setup">New game</button>
+      </div>
     </div>
 
     <div class="game-layout">
@@ -56,7 +61,7 @@
             <fieldset class="setting">
               <legend>Mode</legend>
               <div class="choices mode-choices">
-                <label><input type="radio" name="mode" value="solo" checked><span>Play the bot</span></label>
+                <label><input type="radio" name="mode" value="solo" checked><span>Vs AI</span></label>
                 <label><input type="radio" name="mode" value="local"><span>Two players</span></label>
                 <label><input type="radio" name="mode" value="ai"><span>AI vs AI</span></label>
               </div>
@@ -79,7 +84,7 @@
             </fieldset>
             <p class="setting-note" id="side-help"></p>
             <label class="setting select-field" id="strength-setting">
-              <span>Bot difficulty</span>
+              <span>AI difficulty</span>
               <select name="strength" aria-describedby="strength-help">
                 <option value="casual">Casual</option>
                 <option value="standard" selected>Standard</option>
@@ -88,16 +93,17 @@
             </label>
             <p class="setting-note" id="strength-help"></p>
             <div class="ai-setup" id="ai-setup" hidden>
-              <label class="setting"><span>Blue bot difficulty</span>
+              <label class="setting"><span>Blue AI difficulty</span>
                 <select name="aiBlue"><option value="casual">Casual</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select>
               </label>
-              <label class="setting"><span>Red bot difficulty</span>
+              <label class="setting"><span>Red AI difficulty</span>
                 <select name="aiRed"><option value="casual">Casual</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select>
               </label>
               <label class="setting"><span>Playback speed</span>
                 <select name="speed"><option value="fast">Fast</option><option value="normal" selected>Normal</option><option value="slow">Slow</option></select>
               </label>
             </div>
+            <p class="setting-note">Starting a new game replaces this game’s saved match.</p>
             <div class="modal-actions">
               <button class="button" type="button" data-close-setup>Cancel</button>
               <button class="button primary" type="submit">Start game</button>
@@ -114,7 +120,6 @@
           </div>
         </div>
         <div class="board-actions" id="board-actions">
-          <button class="button primary" type="button" id="new-game" aria-controls="setup">New game</button>
           <button class="button primary" type="button" id="rematch" hidden>Rematch</button>
           <button class="button" type="button" id="undo" disabled>Undo</button>
           <button class="button" type="button" id="hint" aria-pressed="false">Hint</button>
@@ -126,13 +131,14 @@
           <select id="ai-speed"><option value="fast">Fast</option><option value="normal">Normal</option><option value="slow">Slow</option></select>
         </div>
         <p class="hint-note" id="hint-note" role="status" hidden></p>
+        <div class="match-save-area"><p class="match-save-note" id="match-save-note" role="status"></p></div>
       </section>
 
       <aside class="sidebar" aria-label="Match information">
         <section class="card side-card match-card" aria-labelledby="match-heading">
           <div class="side-heading">
             <h2 id="match-heading">Match</h2>
-            <span id="match-mode">Solo · Standard</span>
+            <span id="match-mode">Vs AI · Standard</span>
           </div>
           <div id="blue-player" class="player blue active">
             <span class="player-token blue" aria-hidden="true"><i class="arrow"></i></span>
@@ -141,7 +147,7 @@
           </div>
           <div id="red-player" class="player red">
             <span class="player-token red" aria-hidden="true"><i class="arrow"></i></span>
-            <div class="player-name"><strong>Red</strong><span id="red-role">Bot</span></div>
+            <div class="player-name"><strong>Red</strong><span id="red-role">AI</span></div>
             <span class="player-mobility" id="red-mobility"></span>
           </div>
         </section>

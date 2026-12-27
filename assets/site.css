@@ -286,3 +286,8 @@ main.shell { padding-block: 38px 60px; }
 }
 
 .match-save-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.match-save-area { padding: 0 clamp(12px, 2vw, 20px) 10px; }
+.match-save-conflict { color: var(--amber); font-weight: 650; }
+.match-save-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.match-save-actions .button { font-size: .8rem; min-height: 36px; padding: 5px 9px; }
+.no-js-note a { color: var(--cyan); text-decoration: underline; }

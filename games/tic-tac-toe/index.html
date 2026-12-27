@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="robots" content="noindex">
   <title>Five in a Row | Leeisateam</title>
+  <link rel="canonical" href="https://leeisateam.github.io/games/tic-tac-toe/">
   <link rel="icon" type="image/webp" href="../../assets/profile-picture.webp">
   <link rel="stylesheet" href="../../assets/site.css">
   <script src="../../assets/navigation.js" defer></script>
@@ -48,6 +49,7 @@
         <div class="play-area">
           <div class="board-panel">
             <div class="board" id="board" role="group" aria-label="Five in a Row board"></div>
+            <p class="match-save-note" id="match-save-note" role="status"></p>
           </div>
           <section class="history-panel" aria-labelledby="history-heading">
             <div class="history-header">
@@ -63,7 +65,6 @@
             </div>
             <p id="history-empty">Moves will appear here as you play.</p>
             <ol id="history-list" class="history-list" aria-label="Moves (row, column)"></ol>
-            <p class="match-save-note" id="match-save-note" role="status"></p>
           </section>
         </div>
         <section class="match" aria-labelledby="match-heading">
@@ -90,6 +91,7 @@
             <div><dt>To win</dt><dd id="match-win">5 in a row</dd></div>
             <div id="match-bot-row"><dt>Bot difficulty</dt><dd id="match-bot">10 / 10</dd></div>
           </dl>
+          <p class="match-save-note">Restart replaces this game’s saved match.</p>
           <div class="actions">
             <button class="button" id="restart" type="button">Restart</button>
             <button class="button" id="pause" type="button" hidden>Pause</button>
@@ -102,7 +104,7 @@
       <div class="hero">
         <div>
           <h1 id="options-heading" tabindex="-1">Game options</h1>
-          <p>Set the rules for a new match.</p>
+          <p>Set the rules for a new match. Starting it replaces this game’s saved match.</p>
         </div>
       </div>
       <div class="surface settings-surface">

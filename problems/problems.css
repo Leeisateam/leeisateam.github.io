@@ -49,7 +49,8 @@
 }
 
 .problem-filters { padding: clamp(14px, 3vw, 24px); }
-.problem-filter-controls { display: flex; gap: 10px; }
+.problem-filter-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+#filter-share-status { margin: 8px 0 0; color: var(--muted); font-size: .85rem; }
 .problem-search {
   flex: 1;
   min-width: 0;
@@ -248,10 +249,8 @@
   line-height: 1.3;
 }
 
-/* Give individual problems more reading space without changing the catalog or games. */
-main.shell:has(> .problem-reading) {
-  width: min(1600px, calc(100% - clamp(24px, 4vw, 64px)));
-}
+/* Use the normal site shell. Keep prose narrow inside it, while standalone
+   displays, tables and figures can use the wider panel. */
 .problem-reading {
   --proof-serif: "Latin Modern Roman", Georgia, serif;
   --proof-ink: #f1ede4;
@@ -277,9 +276,37 @@ main.shell:has(> .problem-reading) {
   font: 400 clamp(1.125rem, 2.4vw, 1.25rem) / 1.56 var(--proof-serif);
   overflow-wrap: break-word;
 }
+.problem-reading :is(.problem-statement, .problem-disclosure-body, .proof-part-body) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 76ch) minmax(0, 1fr);
+}
+.problem-reading :is(.problem-statement, .problem-disclosure-body, .proof-part-body) > * {
+  grid-column: 2;
+  min-width: 0;
+}
+.problem-reading :is(.problem-statement, .problem-disclosure-body, .proof-part-body)
+  > :is(.proof-scroll, .proof-scroll-hint, figure, pre, .proof-part) {
+  grid-column: 1 / -1;
+}
+/* Pandoc normally puts a displayed equation inside a paragraph. Let those
+   standalone scroll areas use the full panel without widening the prose.
+   Displays inside list items keep their existing, narrower scroll area. */
+@supports (width: 1cqi) {
+  .problem-reading :is(.problem-statement, .problem-disclosure-body, .proof-part-body) {
+    container-type: inline-size;
+  }
+  .problem-reading :is(.problem-statement, .problem-disclosure-body, .proof-part-body)
+    > p > .proof-scroll {
+    max-width: none;
+    margin-inline: min(0px, calc((76ch - 100cqi) / 2));
+  }
+}
 .problem-reading :is(.problem-statement, .problem-disclosure-body) > :first-child { margin-top: 0; }
 .problem-reading :is(.problem-statement, .problem-disclosure-body) > :last-child { margin-bottom: 0; }
 .problem-reading :is(.problem-statement, .problem-disclosure-body) :is(p, ol, ul) { margin-block: .8em; }
+.problem-reading :is(.problem-statement, .problem-disclosure-body, .proof-part-body) > :is(p, ol, ul) {
+  margin-block: .4em;
+}
 .problem-reading :is(.problem-statement, .problem-disclosure-body) :is(ol, ul) { padding-inline-start: 1.45em; }
 .problem-reading :is(.problem-statement, .problem-disclosure-body) li + li { margin-top: .2em; }
 .problem-reading ol[type="a"] > li::marker { content: counter(list-item, lower-alpha) ") "; }
@@ -382,6 +409,7 @@ main.shell:has(> .problem-reading) {
 .proof-scroll tbody th { text-align: left; }
 .proof-scroll caption { caption-side: bottom; color: var(--proof-muted); font-size: .86em; }
 .problem-reading figure { max-width: 520px; margin: 1.25em auto; text-align: center; }
+.problem-reading figure:has(> img[src^="tex-assets/tikz-"]) { max-width: min(100%, 48rem); }
 .problem-reading :is(figure, .problem-statement, .problem-disclosure-body) img {
   display: block;
   max-width: 100%;

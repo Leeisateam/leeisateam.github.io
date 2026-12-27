@@ -65,6 +65,7 @@ The importer accepts the problem-book format used by the batch `.tex` files:
 ```latex
 \problem{1600}{A Coin Toss}{Probability,Expected Value}
 \begin{statement}
+% description: Find the expected number of heads when a fair coin is tossed.
 What is the expected number of heads in one fair coin toss?
 \end{statement}
 \hint{Use an indicator variable.}
@@ -74,11 +75,32 @@ Let \(X\) be the number of heads. Then \(\mathbb E[X]=1/2\).
 ```
 
 Use `--entry 2` to pick the second `\problem` in a batch. Hints are optional.
+The optional plain-text `% description:` comment at the start of the statement
+sets the spoiler-free search and sharing description; otherwise the publisher
+uses the title, rating and tags. It also adds the canonical problem URL to
+`sitemap.xml`.
 The importer supports lists, tables, ordinary LaTeX math, the book's
 `\Prob`, `\answer`, `\keyidea`, `\watchout` and `\takeaway` macros, local web
 images, and TikZ pictures. Custom packages, cross-references and additional
 book macros may need adaptation. Keep the `.tex` as your source and rerun the
 importer after editing it. The script does not publish the source file itself.
+
+For a TikZ figure, put a plain-text alternative immediately before the picture:
+
+```latex
+% diagram-alt: A triangle with its right angle at A and hypotenuse BC.
+\begin{tikzpicture}
+  % ...
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{A right triangle.}
+```
+
+The alternative should explain spatial relationships that the caption omits.
+When a diagram carries a proof step, explain that step in the surrounding
+prose too. A meaningful caption can be the text equivalent on its own; an
+uncaptioned TikZ picture requires a nonempty alternative. When revising
+Paper.io or Portal Placement Game, preserve the diagram descriptions by
+adding these comments to the original LaTeX source before republishing.
 
 For one solution box per lettered part, add `% solution-part-disclosures`
 inside the `solution` environment and start each part with a heading such as
@@ -112,8 +134,18 @@ Five in a Row starts on a 9 × 9 board with five in a row, bot difficulty 10,
 and the human playing X. Use Options in the game to change those settings.
 
 Each game automatically saves its latest match (including moves and settings)
-in browser storage and restores it on return. Playing in another tab can
-overwrite the saved match; the saves are local to the browser and site origin.
+in browser storage and restores it on return. The saves are local to the
+browser and site origin. Starting a new game normally replaces that game's
+save. If another tab changes the save, the stale tab stops autosaving and
+offers a choice: save its own match instead or reload the other tab's saved
+match. You can continue playing in memory without choosing either.
+
+The problem catalogue remembers its filters and sorting in the current tab.
+Problem links remain clean. Use **Copy filter link** to explicitly share a
+filtered list.
+
+The sitemap lists public pages, not the unlisted Five in a Row game. When
+adding or removing a non-problem page, update `sitemap.xml` as appropriate.
 
 Ice Duel opens on a 9 × 9 board with Blaze against level 10 Amber. Auto
 keeps the chosen colour and uses previously solved starting outcomes to
@@ -124,5 +156,8 @@ A local worker searches possible replies while you play. It checks for
 guaranteed cuts and bounds how long each player can survive once the
 board splits. The worker targets 135 ms per turn. The interface keeps a
 legal move ready for a 160 ms fallback if the worker is late or blocked.
+
+Run the cross-tab match storage tests with
+`node --test scripts/match-storage.test.js`.
 
 Run the Ice Duel engine tests with `node --test games/ice-duel/engine.test.js`.
