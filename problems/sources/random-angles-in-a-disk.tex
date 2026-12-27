@@ -1,5 +1,5 @@
 % BEGIN PROBLEM
-\problem{1600}{Random Angles in a Disk}{Probability,Geometry,Expected Value}
+\problem{1600}{Random Angle Paradox}{Probability,Geometry,Expected Value}
 \begin{statement}
 In both parts, sample the points independently and uniformly by area.
 They are distinct with probability one.
@@ -21,24 +21,30 @@ likely, so the three angles have the same expectation. They sum to
 \(180^\circ\), so each has mean \(60^\circ\).
 
 Which attempt is correct, and where does the other go wrong?
-
-\emph{Related problem.} In
-\href{https://www.cut-the-knot.org/Probability/ObtuseTriangle.shtml}{\emph{Pillow Problems} (1893), No.~58},
-Lewis Carroll asks for the probability that three random points in the
-plane form an obtuse triangle.
 \end{statement}
-\hint{For (a), what happens to the angle at \(O\) if you reflect \(B\)
-through \(O\)? For (b), divide every length by \(R\). Where is \(B\)
-in the resulting unit disk?}
+\hint{For (a), consider the directions of \(OA\) and \(OB\).
+How do the other two angles compare in expectation? For (b), divide
+every length by \(R\). Where is \(B\) in the resulting unit disk?}
 \begin{solution}
-\textbf{(a)} Reflect \(B\) through \(O\) to get \(B'\). The pairs
-\((A,B)\) and \((A,B')\) have the same distribution, but the angles
-\(\angle AOB\) and \(\angle AOB'\) sum to \(180^\circ\). Each therefore
-has mean \(90^\circ\).
+\textbf{(a)} Fix \(A\ne O\). By independence, \(B\) is still uniform
+in the disk, so the direction of \(OB\) is uniform around the full
+circle. For \(0^\circ\le t\le180^\circ\), the directions for which
+\(\angle AOB\le t\) occupy a total angular width of \(2t\) out of
+\(360^\circ\). This holds for every \(A\ne O\), so unconditionally
+\(\angle AOB\) is uniform on \([0^\circ,180^\circ]\), and
+\(\mathbb E[\angle AOB]=90^\circ\).
 
 The other two angles of triangle \(OAB\) therefore sum to \(90^\circ\)
 on average. Swapping \(A\) and \(B\) shows that their means are equal, so
 \answer{\mathbb E[\angle OAB]=45^\circ}
+
+\textbf{Alternative solution to (a).} We can obtain the mean of
+\(\angle AOB\) directly by symmetry, without finding its distribution.
+Reflect \(B\) through \(O\) to get \(B'\). The pairs
+\((A,B)\) and \((A,B')\) have the same distribution, but the angles
+\(\angle AOB\) and \(\angle AOB'\) sum to \(180^\circ\). Each therefore
+has mean \(90^\circ\). As above, the remaining angles have equal
+expectations summing to \(90^\circ\), so each has mean \(45^\circ\).
 
 \textbf{(b)} Attempt 2 is correct. With probability one the three points
 form a triangle. For any such triangle, averaging the angle at \(B\)
@@ -92,7 +98,10 @@ Applying (a) to the pair \(B,C\) gives \(\mathbb E[\angle OBC]=45^\circ\)
 for every radius.
 
 There is no uniform probability distribution on the whole plane.
-Tile it with countably many half-open unit squares. Their probabilities
-would all be equal and could never sum to \(1\).
+
+\emph{Related problem.} In
+\href{https://www.cut-the-knot.org/Probability/ObtuseTriangle.shtml}{\emph{Pillow Problems} (1893), No.~58},
+Lewis Carroll asks for the probability that three random points in the
+plane form an obtuse triangle.
 \end{solution}
 % END PROBLEM
