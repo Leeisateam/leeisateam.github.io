@@ -388,6 +388,8 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 .modal-heading h2 { font-size: 1.38rem; letter-spacing: -.025em; }
 .icon-button { width: 38px; min-height: 38px; padding: 0; }
 .modal h2 { font-family: var(--display); }
+/* Lock the viewport as well as the body while a game dialog is open. */
+html:has(.arcade .modal[open]),
 body:has(.modal[open]) { overflow: hidden; }
 .setting { min-width: 0; display: grid; gap: 7px; border: 0; margin: 0 0 14px; padding: 0; font-size: .9rem; font-weight: 650; }
 .setting legend { margin-bottom: 7px; padding: 0; }
