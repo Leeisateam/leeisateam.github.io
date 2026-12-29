@@ -7,12 +7,14 @@ external dependencies.
 
 ## Open locally
 
-Extract the entire ZIP, then double-click the top-level `index.html`. It opens
-the Games tab. The links use relative paths, so keep the folders together.
-
-To preview the same clean URLs used on GitHub Pages, run
-`python -m http.server 8000` from the repository root and open
+To preview the site with the same clean directory URLs used on GitHub Pages,
+run `python -m http.server 8000` from the repository root and open
 `http://localhost:8000/`.
+
+You can also extract the entire ZIP and double-click the top-level
+`index.html` to open the Games tab without a web server. Keep the folders
+together. In this offline `file://` mode, the navigation script adds the
+filename to directory links so they open a page instead of a folder listing.
 
 ## Publish on GitHub Pages
 
@@ -21,7 +23,10 @@ The top-level `index.html`, `assets/`, and `games/` should be beside one another
 in the folder selected in your repository’s Pages settings. Link to page
 directories (for example, `games/ice-tag/` and `problems/4/`) rather than
 their `index.html` files. GitHub Pages serves the index file automatically.
-The trailing slash keeps page-relative assets resolving correctly.
+The trailing slash keeps page-relative assets resolving correctly. If someone
+opens an old HTTP(S) URL ending in `/index.html`, the navigation script replaces
+it with the directory URL in the address bar without reloading the page,
+preserving any query parameters and fragment.
 
 ## Where to edit
 
