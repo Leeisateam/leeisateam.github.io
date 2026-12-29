@@ -217,7 +217,7 @@
     }
     const ourMoves = legalMask(mine, other, last);
     const theirMoves = legalMask(other, mine, last);
-    if (!ourMoves) return { lane: null, score: -MATE, exact: true, plies: 0, depth: 0, nodes: 0 };
+    if (!ourMoves) return { lane: null, bestLanes: [], score: -MATE, exact: true, plies: 0, depth: 0, nodes: 0 };
 
     const bits = size <= 4 || maxDepth <= 3 || remaining <= 11 ? 10 :
       (size === 5 || (!solve && maxDepth <= 10)) ? 15 :
@@ -289,6 +289,7 @@
       const original = alpha;
       let best = -MATE, lane = 0;
       const variety = !ply && options.variety;
+      const collect = !ply && options.allBest;
       for (let j = start; j < end; j++) {
         const i = 15 - (order[j] & 15);
         const d = a[i];
@@ -300,21 +301,23 @@
         const nextReplies = d + 1 < last && b[d + 2] !== i ? moves : moves ^ (1 << i);
         a[i]++;
 
-        // Principal variation search. A later move first has to beat
-        // alpha by one. Re-search at full width if the lead is uncertain.
+        // Normally a score of alpha can be just an upper bound. For hints,
+        // put equality inside the root window so a tie is proved. A move
+        // that could take the lead still gets the usual wider re-search.
         const scout = j !== start && depth >= 3 && alpha + 1 < beta && !variety;
+        const floor = collect && j !== start ? alpha - 1 : alpha;
         let score = -search(b, a, bc, ac + place[i], nextMoves, nextReplies,
-          depth - 1, ply + 1, scout ? -alpha - 1 : -beta, variety ? MATE : -alpha);
+          depth - 1, ply + 1, scout ? -alpha - 1 : -beta, variety ? MATE : -floor);
         if (scout && score > alpha && score < beta) {
           score = -search(b, a, bc, ac + place[i], nextMoves, nextReplies,
             depth - 1, ply + 1, -beta, -alpha);
         }
         a[i]--;
-        if (variety) candidates[i] = score;
+        if (variety || collect) candidates[i] = score;
         if (score > best) {
           best = score;
           lane = i;
-          if (best >= beta || best === MATE - ply - 1) {
+          if (best >= beta || (!collect && best === MATE - ply - 1)) {
             const code = 16 * i + d;
             if (killer[ply] !== code) {
               secondKiller[ply] = killer[ply];
@@ -349,7 +352,11 @@
         const lane = close[Math.floor(Math.random() * close.length)];
         return result(lane, candidates[lane], depth);
       }
-      return result(rootLane, score, depth);
+      const answer = result(rootLane, score, depth);
+      if (options.allBest && answer.exact) {
+        answer.bestLanes = legalMoves(position).filter(i => candidates[i] === score);
+      }
+      return answer;
     }
 
     // Among equally long forced losses, prefer the defence that offers the
@@ -391,7 +398,7 @@
       let solved;
       try {
         solved = iteration(remaining);
-        if (solved.score < 0 && (ourMoves & (ourMoves - 1))) hardestDefence(solved);
+        if (!options.allBest && solved.score < 0 && (ourMoves & (ourMoves - 1))) hardestDefence(solved);
       } catch (error) {
         if (error !== TIME_UP) throw error;
         reset();

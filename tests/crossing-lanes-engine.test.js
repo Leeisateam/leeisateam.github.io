@@ -24,13 +24,14 @@ function reference(p) {
   return result;
 }
 
-function checkProof(p, result) {
+function checkProof(p, result, allBest = false) {
   const expected = reference(p);
   assert.equal(result.exact, true);
   assert.equal(result.score > 0, expected.win);
   assert.equal(result.plies, expected.plies);
   if (expected.plies) assert.ok(expected.lanes.includes(result.lane));
   else assert.equal(result.lane, null);
+  if (allBest) assert.deepEqual(result.bestLanes, expected.lanes);
 }
 
 test("all valid boards through 4 × 4, including unbalanced editor positions", () => {
@@ -40,10 +41,15 @@ test("all valid boards through 4 × 4, including unbalanced editor positions", (
     for (const blue of vectors) for (const red of vectors) for (const turn of [0, 1]) {
       const p = { n, blue, red, turn };
       if (!engine.validPosition(p)) continue;
-      checkProof(p, engine.pick(p, { solve: true, budget: 5000 }));
-      const limited = engine.pick(p, { depth: 4, budget: 5000 });
-      if (limited.exact) checkProof(p, limited);
-      else assert.equal(limited.plies, null);
+      for (const allBest of [false, true]) {
+        checkProof(p, engine.pick(p, { solve: true, allBest, budget: 5000 }), allBest);
+        const limited = engine.pick(p, { depth: 4, allBest, budget: 5000 });
+        if (limited.exact) checkProof(p, limited, allBest);
+        else {
+          assert.equal(limited.plies, null);
+          assert.equal(limited.bestLanes, undefined);
+        }
+      }
     }
   }
 });
@@ -74,7 +80,16 @@ test("guide positions include a winning release and a tie between longest defens
     checkProof(p, result);
     assert.equal(result.lane, lane);
     assert.equal(result.plies, plies);
+    checkProof(p, engine.pick(p, { solve: true, allBest: true, budget: 5000 }), true);
   }
+});
+
+test("hints keep every immediate win on a large custom board", () => {
+  const p = engine.initial(9);
+  p.red.fill(8, 1);
+  const result = engine.pick(p, { allBest: true, depth: 1 });
+  assert.equal(result.plies, 1);
+  assert.deepEqual(result.bestLanes, [1, 2, 3, 4, 5, 6, 7]);
 });
 
 test("a short deadline in the offline worker leaves a legal, completed iteration", () => {
@@ -87,10 +102,11 @@ test("a short deadline in the offline worker leaves a legal, completed iteration
   for (const n of [9, 6, 8, 7]) {
     const p = engine.initial(n);
     const before = JSON.stringify(p);
-    request({ data: { position: p, options: { solve: true, budget: 15 } } });
+    request({ data: { position: p, options: { solve: true, allBest: true, budget: 15 } } });
     assert.equal(JSON.stringify(p), before);
     assert.ok(engine.legalMoves(p).includes(response.lane));
     assert.equal(response.exact, false);
+    assert.equal(response.bestLanes, undefined);
     assert.ok(response.depth > 0);
     const sameDepth = engine.pick(p, { depth: response.depth, budget: 5000 });
     assert.equal(response.score, sameDepth.score);

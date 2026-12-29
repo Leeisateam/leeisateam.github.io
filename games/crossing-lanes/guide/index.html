@@ -111,7 +111,8 @@
         </table>
         <p><strong>Play b2–b3.</strong> Only a4–b4 keeps Red’s win. Try any of a2–b2, c3–d3 or a5–b5. In each case Blue suddenly has a forced win. After e1–e2 Red can play any legal move and keep the win.</p>
       </details>
-      <p>After a full small-board search proves a loss, the engine can spend some of the time left checking for this kind of choice. First it rules out any defense that would let the opponent win faster. Among the remaining moves it prefers the one for which the smallest fraction of legal replies still wins.</p>
+      <p>In the main game, <strong>Hint</strong> shows every move tied for the fastest win or longest defense. If the search can only estimate the outcome, it suggests one move.</p>
+      <p>The bot has to pick one defense. After a full small-board search proves a loss, it can use the remaining time to break ties. First it rules out any defense that would let the opponent win faster. Among the remaining moves it prefers the one for which the smallest fraction of legal replies still wins.</p>
       <p>That fraction measures how many ways there are to go wrong. It says little about how obvious the right move will look to a particular player. The tie-break never trades away a forced win or shortens a proven defense. If the clock interrupts the comparison, the engine already has a move with the right result and distance.</p>
     </section>
 

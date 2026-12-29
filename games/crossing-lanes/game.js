@@ -334,10 +334,7 @@
     if (last) board.style.setProperty("--last", last.side === 0 ? "#53cfff" : "#ff7488");
     const lastFrom = last ? cellIndex(...last.from) : -1;
     const lastTo = last ? cellIndex(...last.to) : -1;
-    const advice = currentHint?.position === position && currentHint?.result.lane
-      ? engine.moveDetails(position, currentHint.result.lane) : null;
-    const hintFrom = advice ? cellIndex(...advice.from) : -1;
-    const hintTo = advice ? cellIndex(...advice.to) : -1;
+    const hintSquares = currentHint?.position === position ? currentHint.squares : null;
 
     for (let i = 0; i < cells.length; i += 1) {
       const cell = cells[i];
@@ -345,14 +342,14 @@
       const occupant = occupied[i];
       const origin = starts.get(i);
       const target = destinations.get(i);
+      const hint = hintSquares?.get(i);
       const finished = occupant?.distance === n - 1;
       const suffix = [];
       if (origin) suffix.push("origin");
       if (target) suffix.push("target");
       if (i === lastFrom) suffix.push("last-from");
       if (i === lastTo) suffix.push("last-to");
-      if (i === hintFrom) suffix.push("hint-from");
-      if (i === hintTo) suffix.push("hint-to");
+      if (hint) suffix.push(hint);
       button.className = suffix.length ? tileClass + " " + suffix.join(" ") : tileClass;
       cell.lane = origin || target || 0;
       cell.occupant = occupant;
@@ -368,7 +365,7 @@
       if (origin) label.push("can move");
       if (target) label.push(`destination for ${players[position.turn]}`);
       if (i === lastTo) label.push("last move");
-      if (i === hintFrom || i === hintTo) label.push("hint");
+      if (hint) label.push("hint");
       button.setAttribute("aria-label", label.join(", "));
     }
   }
@@ -426,13 +423,9 @@
 
     get("undo").disabled = !live() || !undoCount();
     hintButton.disabled = !canPlay() || won;
-    const namedHint = currentHint?.position === position ? currentHint.result : null;
-    if (namedHint?.lane) {
-      const info = engine.moveDetails(position, namedHint.lane);
-      const label = namedHint.exact
-        ? (namedHint.score > 0 ? "Forced win" : "Longest defense")
-        : "Suggested move";
-      setText(hintNote, `${label} · ${moveText(info)}`);
+    const showingHint = currentHint?.position === position;
+    if (showingHint) {
+      setText(hintNote, currentHint.text);
       hintNote.hidden = false;
     } else if (activeSearch?.kind === "hint") {
       setText(hintNote, "Looking for a move…");
@@ -440,7 +433,7 @@
     } else {
       hintNote.hidden = true;
     }
-    hintButton.setAttribute("aria-pressed", String(Boolean(namedHint?.lane)));
+    hintButton.setAttribute("aria-pressed", String(showingHint));
   }
 
   function renderHistory() {
@@ -862,6 +855,8 @@
 
   function startSearch(kind, current = view()) {
     const options = searchOptions(kind, current);
+    // Hint can reuse analysis, including a past position after Undo.
+    options.allBest = kind !== "bot" && kind !== "ponder";
     cancelWork();
     const job = { kind, position: current, root: view(), worker: null, url: null, timer: 0, fallbackTimer: 0 };
     activeSearch = job;
@@ -901,8 +896,8 @@
         schedule();
       } else {
         rememberEvaluation(current, result);
-        if (kind === "hint") currentHint = { position: current, result: evaluationCache.get(current) };
-        update();
+        if (kind === "hint") showHint(current, evaluationCache.get(current));
+        else update();
       }
     }
 
@@ -1012,6 +1007,22 @@
     }
   }
 
+  function showHint(position, result) {
+    const lanes = result.bestLanes ?? [result.lane];
+    const choices = lanes.map(lane => engine.moveDetails(position, lane));
+    const squares = new Map();
+    for (const { from, to } of choices) {
+      squares.set(cellIndex(...from), "hint-from");
+      squares.set(cellIndex(...to), "hint-to");
+    }
+    const label = result.exact
+      ? (result.score > 0 ? "Fastest win" : "Longest defense")
+      : "Suggested move";
+    const list = new Intl.ListFormat("en", { type: "disjunction" }).format(choices.map(moveText));
+    currentHint = { position, squares, text: `${label} · ${list}` };
+    update();
+  }
+
   function askHint() {
     if (!canPlay() || !engine.legalMoves(view()).length) return;
     if (currentHint?.position === view()) {
@@ -1022,8 +1033,7 @@
     if (activeSearch?.kind === "hint") return;
     const cached = evaluationCache.get(view());
     if (cached?.lane && !cached.quick) {
-      currentHint = { position: view(), result: cached };
-      update();
+      showHint(view(), cached);
       return;
     }
     startSearch("hint");
@@ -1318,10 +1328,7 @@
     if (!Number.isInteger(index) || index < 0 || index >= moves.length) return;
     seek(index);
     const result = evaluationCache.get(view());
-    if (result?.lane) {
-      currentHint = { position: view(), result };
-      update();
-    }
+    if (result?.lane) showHint(view(), result);
     get("board-well").scrollIntoView({ block: "nearest", behavior: "auto" });
   });
   document.addEventListener("visibilitychange", () => {
