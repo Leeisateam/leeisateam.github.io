@@ -61,9 +61,50 @@
   let idleWorker = null;
   let movingPiece = null;
 
+  // The board remains playable throughout an effect. Never wait for a frame
+  // or sound to finish before accepting a move or starting an engine search.
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const soundButton = get("sound");
+  const SoundContext = window.AudioContext || window.webkitAudioContext;
+  let audio;
+  let soundEnabled = false;
+
+  function sound(start, end, duration) {
+    if (!soundEnabled || audio?.state !== "running") return;
+    const time = audio.currentTime;
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    tone.type = "triangle";
+    tone.frequency.setValueAtTime(start, time);
+    tone.frequency.exponentialRampToValueAtTime(end, time + duration);
+    volume.gain.setValueAtTime(0, time);
+    volume.gain.linearRampToValueAtTime(.115, time + .005);
+    volume.gain.exponentialRampToValueAtTime(.0001, time + duration);
+    tone.connect(volume).connect(audio.destination);
+    tone.start();
+    tone.stop(time + duration);
+  }
+
+  soundButton.hidden = !SoundContext;
+  soundButton.addEventListener("click", async () => {
+    try {
+      audio ??= new SoundContext();
+      soundEnabled = !soundEnabled;
+      soundButton.setAttribute("aria-pressed", String(soundEnabled));
+      soundButton.title = soundEnabled ? "Mute sound effects" : "Turn on sound effects";
+      if (soundEnabled) {
+        await audio.resume();
+        sound(320, 900, .15);
+      }
+    } catch {
+      soundEnabled = false;
+      soundButton.hidden = true;
+    }
+  });
+
   const view = () => positions[cursor];
   const live = () => cursor === moves.length;
-  const modalOpen = () => !settingsPanel.hidden || rulesDialog.open || editorDialog.open;
+  const modalOpen = () => settingsPanel.open || rulesDialog.open || editorDialog.open;
   const botTurn = () => live() && (config.mode === "ai" || (config.mode === "solo" && view().turn !== config.human));
   const canPlay = () => live() && config.mode !== "ai" && !botTurn() && !modalOpen();
   const gameFinished = () => !engine.legalMoves(positions.at(-1)).length;
@@ -187,6 +228,13 @@
     boardFeedback = "";
     persist();
     update();
+    if (!moves.length && !custom && !reducedMotion.matches) {
+      for (const { piece, occupant } of cells) {
+        if (!occupant) continue;
+        piece.animate?.([{ transform: "scale(.75)" }, { transform: "scale(1.08)" },
+          { transform: "none" }], { duration: 150, delay: 8 * occupant.lane, fill: "backwards" });
+      }
+    }
   }
 
   function makePiece(className) {
@@ -211,6 +259,9 @@
     const columns = get("column-labels");
     const rows = get("row-labels");
     board.replaceChildren();
+    for (const edge of document.querySelectorAll(".edge-legend")) {
+      edge.replaceChildren(...Array.from({ length: n }, () => document.createElement("span")));
+    }
     columns.replaceChildren();
     rows.replaceChildren();
     cells = [];
@@ -262,7 +313,7 @@
     const n = position.n;
     if (drawnSize !== n) buildBoard(n);
     setText(boardBadge, `${n} × ${n}`);
-    cueCells = [];
+    clearCue();
     const occupied = Array(n * n).fill(null);
     for (let lane = 1; lane < n; lane += 1) {
       occupied[cellIndex(lane, position.blue[lane])] = { side: 0, lane, distance: position.blue[lane] };
@@ -280,6 +331,7 @@
       }
     }
     const last = moves[cursor - 1];
+    if (last) board.style.setProperty("--last", last.side === 0 ? "#53cfff" : "#ff7488");
     const lastFrom = last ? cellIndex(...last.from) : -1;
     const lastTo = last ? cellIndex(...last.to) : -1;
     const advice = currentHint?.position === position && currentHint?.result.lane
@@ -324,6 +376,7 @@
   function renderStatus(position, legal) {
     const won = legal.length === 0;
     const side = won ? 1 - position.turn : position.turn;
+    turnBar.dataset.thinking = String(!won && botTurn() && !aiPaused);
     turnBar.dataset.side = side;
     turnBar.dataset.result = String(won && live());
     turnToken.className = "turn-token " + sideClass(side);
@@ -343,18 +396,18 @@
         description = `${players[position.turn]} is out of legal moves after ${moveCount}.`;
       }
     } else if (botTurn()) {
-      title = config.mode === "ai" ? (aiPaused ? "Paused" : `${players[side]} AI is thinking…`) : "AI is thinking…";
+      title = aiPaused ? "Paused" : "AI is thinking…";
       description = config.mode === "ai" ? `${players[side]} to move · ${strengths[strengthFor(side)]}` : `The AI plays ${players[side]}.`;
     } else {
-      title = config.mode === "solo" ? `Your turn as ${players[side]}` : `${players[side]} to move`;
+      title = config.mode === "solo" ? "Your turn" : `${players[side]} to move`;
       const direction = side === 0 ? "up" : "right";
-      description = boardFeedback || `Choose a piece or its target to move ${direction}.`;
+      description = boardFeedback || `Move one ${sideClass(side)} piece ${direction}.`;
     }
     setText(turnTitle, title);
     setText(turnDescription, description);
     setText(get("match-mode"), (config.mode === "local" ? "Two players" : config.mode === "ai" ? "AI vs AI" : `Vs AI · ${strengths[config.strength]}`) + (customStart ? " · Custom" : ""));
     get("rematch").hidden = !won || !live();
-    get("ai-controls").hidden = config.mode !== "ai" || won || !live() || !settingsPanel.hidden;
+    get("ai-controls").hidden = config.mode !== "ai" || won || !live() || settingsPanel.open;
     setText(get("ai-pause"), aiPaused ? "Resume" : "Pause");
     get("ai-pause").setAttribute("aria-pressed", String(aiPaused));
     get("ai-speed").value = config.speed;
@@ -366,7 +419,9 @@
       team.classList.toggle("active", !won && i === position.turn);
       const role = config.mode === "local" ? (i === 0 ? "Moves up" : "Moves right") : config.mode === "ai" ? strengths[strengthFor(i)] + " AI" : (i === config.human ? "You" : "AI");
       setText(get(name + "-role"), role);
-      setText(get(name + "-mobility"), countText(count, "legal move"));
+      const mobility = get(name + "-mobility");
+      setText(mobility.firstElementChild, String(count));
+      setText(mobility.lastElementChild, count === 1 ? "move" : "moves");
     }
 
     get("undo").disabled = !live() || !undoCount();
@@ -377,7 +432,7 @@
       const label = namedHint.exact
         ? (namedHint.score > 0 ? "Forced win" : "Longest defense")
         : "Suggested move";
-      setText(hintNote, `${label}: ${moveText(info)}.`);
+      setText(hintNote, `${label} · ${moveText(info)}`);
       hintNote.hidden = false;
     } else if (activeSearch?.kind === "hint") {
       setText(hintNote, "Looking for a move…");
@@ -390,8 +445,12 @@
 
   function renderHistory() {
     setText(get("move-count"), countText(moves.length, "move"));
-    setText(get("history-first-side"), players[positions[0].turn]);
-    setText(get("history-second-side"), players[1 - positions[0].turn]);
+    // Custom positions may start with either colour.
+    for (const [offset, id] of ["history-first-side", "history-second-side"].entries()) {
+      const side = (positions[0].turn + offset) % 2;
+      get(id).className = sideClass(side);
+      setText(get(id), players[side]);
+    }
     get("history-empty").hidden = moves.length > 0;
     get("history-table").hidden = moves.length === 0;
     get("first").disabled = cursor === 0;
@@ -529,7 +588,7 @@
     }
     chart.setAttribute("aria-label", `Winning side by move number. ${count} of ${positions.length} positions evaluated. Move ${cursor}: ${selected}.`);
     const pending = count < positions.length ? ` Evaluated ${count} of ${positions.length} positions.` : "";
-    setText(get("chart-detail"), "Filled point: proven. Hollow point: estimated." + pending);
+    setText(get("chart-detail"), "Filled points show proven results. Hollow points show estimates." + pending);
   }
 
   function renderAnalysis() {
@@ -635,16 +694,52 @@
   }
 
   function cancelAnimation() {
+    get("board-well").querySelector(".confetti")?.remove();
     if (!movingPiece) return;
     movingPiece.wrapper.classList.remove("moving");
     movingPiece.animation.cancel();
     movingPiece = null;
   }
 
+  function celebrate() {
+    // Short, deterministic sprays from both corners, clipped to the cabinet.
+    const burst = document.createElement("div");
+    burst.className = "confetti";
+    burst.setAttribute("aria-hidden", "true");
+    const width = board.clientWidth;
+    const colors = ["#ffe459", "#79ebff", "#ff627b", "#ae92ff", "#71ffc5"];
+    for (let i = 0; i < 36; i += 1) {
+      const bit = document.createElement("i");
+      bit.style.backgroundColor = colors[i % colors.length];
+      burst.append(bit);
+      bit.style.left = i % 2 ? "100%" : "0%";
+      const x = (i % 2 ? -1 : 1) * width * (.12 + (i * 19) % 66 / 100);
+      const y = -width * (.18 + (i * 17) % 58 / 100);
+      bit.animate([
+        { transform: "none", opacity: 1, easing: "ease-out" },
+        { transform: `translate(${x * .7}px, ${y}px) rotate(215deg)`, opacity: 1, offset: .4, easing: "ease-in" },
+        { transform: `translate(${x}px, ${width * .36}px) rotate(530deg)`, opacity: 0 }
+      ], { duration: 680 + (i % 7) * 50, delay: (i % 4) * 34, fill: "both" });
+    }
+    get("board-well").append(burst);
+    window.setTimeout(() => burst.remove(), 1100);
+  }
+
   function animateMove(move, origin) {
-    const destination = cells[cellIndex(...move.to)];
-    if (!origin || typeof destination.piece.animate !== "function" ||
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const won = turnBar.dataset.result === "true";
+    const victory = won && (config.mode !== "solo" || move.side === config.human);
+    if (won) sound(victory ? 280 : 215, victory ? 1340 : 55, .34);
+    else sound(move.side === 0 ? 740 : 490, 120, .115);
+    if (reducedMotion.matches || !turnToken.animate) return;
+    if (victory) celebrate();
+    slidePiece(origin, move.to, config.mode === "ai" && config.speed === "fast" ? 125 : 185);
+    turnToken.animate([{ transform: "scale(.8) rotate(-8deg)" }, { transform: "scale(1.08)" },
+      { transform: "none" }], { duration: 190, easing: "ease-out" });
+  }
+
+  function slidePiece(origin, to, duration) {
+    const destination = cells[cellIndex(...to)];
+    if (!origin || !destination.piece.animate || reducedMotion.matches) return;
     const rect = destination.piece.getBoundingClientRect();
     if (!rect.width) return;
     const dx = origin.left + origin.width / 2 - rect.left - rect.width / 2;
@@ -652,9 +747,11 @@
     const wrapper = destination.button.parentElement;
     wrapper.classList.add("moving");
     const animation = destination.piece.animate([
-      { transform: `translate(${dx}px, ${dy}px)` },
-      { transform: "translate(0, 0)" }
-    ], { duration: 120, easing: "ease-out" });
+      { transform: `translate(${dx}px, ${dy}px)`, easing: "cubic-bezier(.3,.05,.4,1)" },
+      { transform: `translate(${-dx * .045}px, ${-dy * .045}px) scale(1.075)`, offset: .68 },
+      { transform: "scale(.96)", offset: .86 },
+      { transform: "none" }
+    ], { duration });
     movingPiece = { wrapper, animation };
     animation.onfinish = animation.oncancel = () => {
       if (movingPiece?.animation !== animation) return;
@@ -690,10 +787,15 @@
     if (!Number.isInteger(index) || index < 0 || index > moves.length || cursor === index) return;
     cancelWork();
     cancelAnimation();
+    // Only animate adjacent positions. A jump may involve several pieces.
+    const step = Math.abs(index - cursor) === 1 ? moves[Math.min(index, cursor)] : null;
+    const forward = index > cursor;
+    const origin = step && cells[cellIndex(...(forward ? step.from : step.to))].piece.getBoundingClientRect();
     cursor = index;
     currentHint = null;
     boardFeedback = "";
     update();
+    if (step) slidePiece(origin, forward ? step.to : step.from, 145);
   }
 
   function undoCount() {
@@ -938,7 +1040,10 @@
     const lane = cells[index]?.lane;
     if (!lane || !canPlay()) return;
     const move = engine.moveDetails(view(), lane);
-    cueCells = [cells[cellIndex(...move.from)].button, cells[cellIndex(...move.to)].button];
+    const edge = move.side === 0
+      ? document.querySelector(".blue-edge").children[lane]
+      : document.querySelector(".red-edge").children[config.n - 1 - lane];
+    cueCells = [cells[cellIndex(...move.from)].button, cells[cellIndex(...move.to)].button, edge];
     for (const button of cueCells) button.classList.add("cue");
   }
 
@@ -961,6 +1066,11 @@
       play(cell.lane, event.detail === 0);
     } else if (cell.occupant?.side === view().turn) {
       const { lane, distance } = cell.occupant;
+      sound(140, 60, .105);
+      if (!reducedMotion.matches) {
+        cell.piece.animate?.([{ transform: "none" }, { transform: "translateX(-7%)" },
+          { transform: "translateX(7%)" }, { transform: "none" }], { duration: 145 });
+      }
       boardFeedback = distance === config.n - 1
         ? "A piece at the far edge stays there."
         : `The piece is blocked at ${coordinate(engine.moveDetails(view(), lane).to)}.`;
@@ -1124,17 +1234,6 @@
     setText(get("strength-help"), helps[data.get("strength")]);
   }
 
-  function showSetup(open) {
-    settingsPanel.hidden = !open;
-    get("new-game").disabled = open;
-    get("board-well").hidden = open;
-    get("board-actions").hidden = open;
-    if (open) {
-      hintNote.hidden = true;
-      get("ai-controls").hidden = true;
-    }
-  }
-
   get("new-game").addEventListener("click", () => {
     cancelWork();
     field("mode").value = config.mode;
@@ -1145,7 +1244,7 @@
     field("aiRed").value = config.aiRed;
     field("speed").value = config.speed;
     renderSetup();
-    showSetup(true);
+    settingsPanel.showModal();
     field("size").focus();
   });
   get("open-rules").addEventListener("click", () => {
@@ -1156,17 +1255,10 @@
     button.addEventListener("click", () => rulesDialog.close());
   }
   rulesDialog.addEventListener("close", update);
-  function cancelSetup() {
-    showSetup(false);
-    update();
-    get("new-game").focus({ preventScroll: true });
-  }
   for (const button of settingsPanel.querySelectorAll("[data-close-setup]")) {
-    button.addEventListener("click", cancelSetup);
+    button.addEventListener("click", () => settingsPanel.close());
   }
-  settingsPanel.addEventListener("keydown", event => {
-    if (event.key === "Escape") cancelSetup();
-  });
+  settingsPanel.addEventListener("close", update);
   settingsForm.addEventListener("change", renderSetup);
   settingsForm.addEventListener("submit", event => {
     event.preventDefault();
@@ -1176,7 +1268,7 @@
       sideChoice: data.get("side"), strength: data.get("strength"),
       aiBlue: data.get("aiBlue"), aiRed: data.get("aiRed"), speed: data.get("speed")
     });
-    showSetup(false);
+    settingsPanel.close();
     loadMatch(settings, null);
     get("new-game").focus({ preventScroll: true });
   });

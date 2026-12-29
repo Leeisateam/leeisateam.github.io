@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 571 75">
+  <title>Crossing Lanes</title>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".48" stop-color="#f5f8ff"/>
+      <stop offset=".5" stop-color="#c5d8ff"/><stop offset="1" stop-color="#95adff"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff891"/><stop offset=".48" stop-color="#ffe746"/>
+      <stop offset=".5" stop-color="#ffcf28"/><stop offset="1" stop-color="#ff9d21"/>
+    </linearGradient>
+    <path id="S" d="M7 0H35V10H12V15H29L35 21V35L28 42H0V32H23V26H6L0 20V7Z"/>
+    <g id="crossing" fill-rule="evenodd">
+      <path d="M8 0H35V11H13V31H35V42H8L0 34V8Z"/>
+      <path transform="translate(39)" d="M0 0H31L38 7V21L31 27L40 42H25L17 28H13V42H0ZM13 10V18H25V10Z"/>
+      <path transform="translate(82)" d="M8 0H32L40 8V34L32 42H8L0 34V8ZM13 11V31H27V11Z"/>
+      <use xlink:href="#S" x="127"/><use xlink:href="#S" x="166"/>
+      <path d="M206 0H219V42H206Z M225 0H238L252 21V0H264V42H251L237 21V42H225Z"/>
+      <path transform="translate(269)" d="M8 0H38V10H13V32H27V26H20V17H39V35L32 42H8L0 34V8Z"/>
+    </g>
+    <g id="lanes" transform="translate(325)" fill-rule="evenodd">
+      <path d="M0 0H13V31H32V42H0Z M34 42L46 0H68L80 42H66L64 34H50L48 42ZM53 24H61L58 10H56Z"/>
+      <path d="M83 0H96L110 21V0H122V42H109L95 21V42H83Z M128 0H163V10H141V16H161V25H141V32H163V42H128Z"/>
+      <use xlink:href="#S" x="167"/>
+    </g>
+    <g id="type"><use xlink:href="#crossing"/><use xlink:href="#lanes"/></g>
+    <path id="glint" d="M0 -11L2 -2L10 0L2 2L0 11L-2 2L-10 0L-2 -2Z"/>
+  </defs>
+  <g transform="translate(35 11) skewX(-13)" stroke-linejoin="round">
+    <path fill="#9271ff" d="M-24 6H12V13H-17Z M-30 18H6V25H-23Z M-20 30H8V37H-13Z"/>
+    <path fill="#ff6a90" d="M515 6H535L528 13H515Z M520 18H543L536 25H520Z M515 30H536L529 37H515Z"/>
+    <use xlink:href="#type" y="7" stroke="#0b062a" stroke-width="9"/>
+    <use xlink:href="#crossing" y="6" fill="#4e57df" stroke="#4e57df" stroke-width="2"/>
+    <use xlink:href="#lanes" y="6" fill="#e3444e" stroke="#e3444e" stroke-width="2"/>
+    <use xlink:href="#crossing" fill="url(#ice)" stroke="#f8faff" stroke-width="1.4"/>
+    <use xlink:href="#lanes" fill="url(#sun)" stroke="#ffef7c" stroke-width="1.4"/>
+  </g>
+  <g fill="#fff"><use xlink:href="#glint" x="121" y="11"/><use xlink:href="#glint" x="499" y="52"/></g>
+</svg>

@@ -4,19 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0b0928">
   <meta name="description" content="Play Crossing Lanes, a two-player strategy game about blocking paths and finding the last move.">
   <title>Crossing Lanes | Leeisateam</title>
   <link rel="canonical" href="https://leeisateam.github.io/games/crossing-lanes/">
   <link rel="icon" type="image/webp" href="../../assets/profile-picture.webp">
+  <link rel="preload" href="arcade/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/site.css">
   <script src="../../assets/navigation.js" defer></script>
-<link rel="stylesheet" href="game.css">
-<script src="engine.js" defer></script>
-<script src="../../assets/match-storage.js" defer></script>
-<script src="game.js" defer></script>
+  <link rel="stylesheet" href="game.css">
+  <script src="engine.js" defer></script>
+  <script src="../../assets/match-storage.js" defer></script>
+  <script src="game.js" defer></script>
 </head>
-<body>
+<body class="arcade">
   <header class="topbar">
     <div class="shell">
       <a class="wordmark" href="../../">
@@ -24,106 +25,47 @@
         Leeisateam
       </a>
       <nav class="tabs" aria-label="Site sections">
-        <a class="tab" href="../../" aria-current="true">Games</a>
+        <a class="tab" href="../../" aria-current="true"><svg class="icon i-games" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10c3 0 4 4 5 11 .6 4-3 5-5 2l-2-3H9l-2 3c-2 3-5.6 2-5-2C3 9 4 5 7 5zm-2 5h4M7 8v4m8-1h.2M18 9h.2"/></svg>Games</a>
         <a class="tab" href="../../problems/">Problems</a>
         <a class="tab" href="../../about/">About</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    <div class="hero game-hero">
-      <div>
-        <h1>Crossing Lanes</h1>
-        <p>Block the other player’s paths. Whoever runs out of moves loses.</p>
+    <div class="game-hero">
+      <div class="brand">
+        <h1><img src="arcade/title.svg" width="571" height="75" alt="Crossing Lanes"></h1>
+        <p>Block your rival. Make the last move to win.</p>
       </div>
       <div class="game-hero-actions">
-        <button type="button" class="button" id="open-rules">Rules</button>
-        <button class="button primary" type="button" id="new-game" aria-controls="setup">New game</button>
+        <button type="button" class="button" id="sound" aria-pressed="false" aria-label="Sound effects" title="Turn on sound effects" hidden>
+          <svg class="icon i-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5.5 9H2v6h3.5l5.5 5zM16 9l6 6m0-6-6 6"/></svg><svg class="icon i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5.5 9H2v6h3.5l5.5 5zM15 9a4.2 4.2 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12"/></svg>
+        </button>
+        <button type="button" class="button" id="open-rules" aria-haspopup="dialog">
+          <svg class="icon i-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>How to play
+        </button>
+        <button type="button" class="button primary" id="new-game" aria-haspopup="dialog" aria-controls="setup">
+          <svg class="icon i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke-width="3"/></svg>New game
+        </button>
       </div>
     </div>
 
     <div class="game-layout">
-      <section class="card play-card" aria-label="Play Crossing Lanes">
-        <div class="turn-bar" id="turn-bar" data-side="0">
-          <span class="turn-token blue" id="turn-token" aria-hidden="true"><i class="arrow"></i></span>
-          <div class="turn-copy" role="status" aria-live="polite" aria-atomic="true">
-            <h2 id="turn-title">Loading…</h2>
-            <p id="turn-description">Choose a piece or its marked destination.</p>
-          </div>
-          <span class="board-badge" id="board-badge">5 × 5</span>
-        </div>
-        <section id="setup" class="setup-panel" aria-labelledby="setup-title" hidden>
-          <form id="game-settings" autocomplete="off">
-            <div class="modal-heading">
-              <h2 id="setup-title">New game</h2>
-              <button type="button" class="icon-button" data-close-setup aria-label="Close settings">×</button>
-            </div>
-            <fieldset class="setting">
-              <legend>Mode</legend>
-              <div class="choices mode-choices">
-                <label><input type="radio" name="mode" value="solo" checked><span>Vs AI</span></label>
-                <label><input type="radio" name="mode" value="local"><span>Two players</span></label>
-                <label><input type="radio" name="mode" value="ai"><span>AI vs AI</span></label>
-              </div>
-            </fieldset>
-            <label class="setting select-field">
-              <span>Board size</span>
-              <select name="size">
-                <option value="3">3 × 3</option><option value="4">4 × 4</option>
-                <option value="5" selected>5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option>
-                <option value="8">8 × 8</option><option value="9">9 × 9</option>
-              </select>
-            </label>
-            <fieldset class="setting" id="side-setting">
-              <legend>Play as</legend>
-              <div class="choices side-choices">
-                <label><input type="radio" name="side" value="auto" checked><span>Auto</span></label>
-                <label><input type="radio" name="side" value="0"><span><span class="blue-text" aria-hidden="true">↑</span> Blue</span></label>
-                <label><input type="radio" name="side" value="1"><span><span class="red-text" aria-hidden="true">→</span> Red</span></label>
-              </div>
-            </fieldset>
-            <p class="setting-note" id="side-help"></p>
-            <label class="setting select-field" id="strength-setting">
-              <span>AI difficulty</span>
-              <select name="strength" aria-describedby="strength-help">
-                <option value="casual">Casual</option>
-                <option value="standard" selected>Standard</option>
-                <option value="expert">Expert</option>
-              </select>
-            </label>
-            <p class="setting-note" id="strength-help"></p>
-            <div class="ai-setup" id="ai-setup" hidden>
-              <label class="setting"><span>Blue AI difficulty</span>
-                <select name="aiBlue"><option value="casual">Casual</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select>
-              </label>
-              <label class="setting"><span>Red AI difficulty</span>
-                <select name="aiRed"><option value="casual">Casual</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select>
-              </label>
-              <label class="setting"><span>Playback speed</span>
-                <select name="speed"><option value="fast">Fast</option><option value="normal" selected>Normal</option><option value="slow">Slow</option></select>
-              </label>
-            </div>
-            <p class="setting-note">Starting a new game replaces this game’s saved match.</p>
-            <div class="modal-actions">
-              <button class="button" type="button" data-close-setup>Cancel</button>
-              <button class="button primary" type="submit">Start game</button>
-            </div>
-          </form>
-        </section>
+      <section class="play-card" aria-label="Play Crossing Lanes">
         <div class="board-well" id="board-well">
           <div class="board-diagram">
-            <div class="edge-legend blue-edge">Blue’s edge <span aria-hidden="true">↑</span></div>
+            <div class="edge-legend blue-edge" aria-hidden="true"></div>
             <div class="row-labels" id="row-labels" aria-hidden="true"></div>
-            <div class="board" id="board" role="grid" aria-label="Crossing Lanes board"></div>
-            <div class="edge-legend red-edge"><span class="edge-copy">Red’s edge <span class="edge-direction" aria-hidden="true">→</span></span></div>
+            <div class="board" id="board" role="grid" aria-label="Crossing Lanes board" aria-describedby="board-help"></div>
+            <div class="edge-legend red-edge" aria-hidden="true"></div>
             <div class="column-labels" id="column-labels" aria-hidden="true"></div>
           </div>
+          <p class="sr-only" id="board-help">Blue moves up and Red moves right. Use the arrow keys to focus a square, then press Enter or Space to move.</p>
         </div>
         <div class="board-actions" id="board-actions">
-          <button class="button primary" type="button" id="rematch" hidden>Rematch</button>
-          <button class="button" type="button" id="undo" disabled>Undo</button>
-          <button class="button" type="button" id="hint" aria-pressed="false">Hint</button>
-          <button class="button" type="button" id="open-editor" aria-haspopup="dialog">Edit position</button>
+          <button class="button" type="button" id="undo" disabled><svg class="icon i-undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 2.5 9.5 8 15M3 9.5h11a6.5 6.5 0 0 1 0 13" transform="translate(0 -1.5)"/></svg>Undo</button>
+          <button class="button" type="button" id="hint" aria-pressed="false"><svg class="icon i-bulb" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9zm1 4h4M10 8a2 2 0 0 1 2-2"/></svg>Hint</button>
+          <button class="button" type="button" id="open-editor" aria-haspopup="dialog"><svg class="icon i-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 12-12a2.8 2.8 0 0 0-4-4l-12 12L4 20zM14 20h7"/></svg>Edit position</button>
         </div>
         <div class="ai-controls" id="ai-controls" hidden>
           <button class="button" type="button" id="ai-pause">Pause</button>
@@ -135,86 +77,156 @@
       </section>
 
       <aside class="sidebar" aria-label="Match information">
-        <section class="card side-card match-card" aria-labelledby="match-heading">
-          <div class="side-heading">
-            <h2 id="match-heading">Match</h2>
-            <span id="match-mode">Vs AI · Standard</span>
+        <section class="card match-card" aria-label="Match">
+          <div class="turn-bar" id="turn-bar" data-side="0">
+            <span class="turn-token blue" id="turn-token" aria-hidden="true"><i class="arrow"></i></span>
+            <div class="turn-copy" role="status" aria-live="polite" aria-atomic="true">
+              <h2 id="turn-title">Loading…</h2>
+              <p id="turn-description">Choose a piece or its marked destination.</p>
+            </div>
+            <button class="button primary" type="button" id="rematch" hidden><svg class="icon i-rematch" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M20 10a8.2 8.2 0 0 0-15-3m-1 7a8.2 8.2 0 0 0 15 3"/></svg>Rematch</button>
           </div>
-          <div id="blue-player" class="player blue active">
-            <span class="player-token blue" aria-hidden="true"><i class="arrow"></i></span>
-            <div class="player-name"><strong>Blue</strong><span id="blue-role">You</span></div>
-            <span class="player-mobility" id="blue-mobility"></span>
+          <div class="match-info">
+            <span><svg class="icon i-games" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10c3 0 4 4 5 11 .6 4-3 5-5 2l-2-3H9l-2 3c-2 3-5.6 2-5-2C3 9 4 5 7 5zm-2 5h4M7 8v4m8-1h.2M18 9h.2"/></svg><span id="match-mode">Vs AI · Standard</span></span>
+            <span><svg class="icon i-board" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 4v16m6-16v16M4 9h16M4 15h16"/></svg><span id="board-badge">5 × 5</span></span>
           </div>
-          <div id="red-player" class="player red">
-            <span class="player-token red" aria-hidden="true"><i class="arrow"></i></span>
-            <div class="player-name"><strong>Red</strong><span id="red-role">AI</span></div>
-            <span class="player-mobility" id="red-mobility"></span>
+          <div class="players">
+            <div id="blue-player" class="player blue">
+              <span class="player-token blue" aria-hidden="true"><i class="arrow"></i></span>
+              <div class="player-name"><strong>Blue</strong><span id="blue-role"></span></div>
+              <span class="player-mobility" id="blue-mobility"><span></span> <span class="qualifier">legal </span><span></span></span>
+            </div>
+            <div id="red-player" class="player red">
+              <span class="player-token red" aria-hidden="true"><i class="arrow"></i></span>
+              <div class="player-name"><strong>Red</strong><span id="red-role"></span></div>
+              <span class="player-mobility" id="red-mobility"><span></span> <span class="qualifier">legal </span><span></span></span>
+            </div>
           </div>
         </section>
 
         <section class="card side-card history-card" aria-labelledby="history-heading">
           <div class="side-heading">
-            <h2 id="history-heading">Move history</h2>
+            <h2 id="history-heading"><svg class="icon i-history" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5m-5 0a9 9 0 1 1 1 9M12 7v5l3 2"/></svg>Move history</h2>
             <span id="move-count">0 moves</span>
           </div>
           <div class="history-scroll" id="history-scroll">
             <p class="history-empty" id="history-empty">Moves will appear here as you play.</p>
             <table class="history-table" id="history-table" aria-label="Moves played" hidden>
-              <thead><tr><th scope="col"><span class="sr-only">Round</span></th><th scope="col" id="history-first-side">Blue</th><th scope="col" id="history-second-side">Red</th></tr></thead>
+              <thead><tr><th scope="col"><span aria-hidden="true">#</span><span class="sr-only">Round</span></th><th scope="col" id="history-first-side">Blue</th><th scope="col" id="history-second-side">Red</th></tr></thead>
               <tbody id="move-list"></tbody>
             </table>
           </div>
           <div class="history-nav" aria-label="Replay controls">
-            <button class="button small" type="button" id="first" aria-label="Review starting position">Start</button>
-            <button class="button small" type="button" id="previous" aria-label="Review previous move">Prev</button>
-            <button class="button small" type="button" id="next" aria-label="Review next move">Next</button>
+            <button class="button small" type="button" id="first" aria-label="Review starting position" title="Starting position"><svg class="icon i-first" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m12-13-7 6 7 6Z" fill="currentColor"/></svg></button>
+            <button class="button small" type="button" id="previous" aria-label="Review previous move" title="Previous move"><svg class="icon i-previous" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke-width="2.6"/></svg></button>
+            <button class="button small" type="button" id="next" aria-label="Review next move" title="Next move"><svg class="icon i-next" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke-width="2.6"/></svg></button>
             <button class="button small" type="button" id="latest" aria-label="Return to live game">Live</button>
           </div>
         </section>
 
-        <details class="card side-card analysis-card" id="analysis-panel">
-          <summary>Position analysis</summary>
-          <div class="analysis-body">
-            <p id="analysis-verdict" class="analysis-verdict">Calculating…</p>
-            <div class="eval-track" id="eval-track" hidden aria-hidden="true"><div id="eval-blue"></div></div>
-            <p id="analysis-detail" class="analysis-detail"></p>
-            <figure class="evaluation-history">
-              <canvas id="evaluation-chart" role="img" aria-label="Winning side by move number"></canvas>
-              <figcaption id="chart-detail">Filled point: proven. Hollow point: estimated.</figcaption>
-            </figure>
-          </div>
-        </details>
-        <details class="card side-card analysis-card" id="review-panel" hidden>
-          <summary>Game review</summary>
-          <div class="analysis-body">
-            <p id="review-progress" class="analysis-detail" role="status"></p>
-            <ol id="review-list" class="review-list"></ol>
-          </div>
-        </details>
-        <details class="card side-card analysis-card" id="records-panel">
-          <summary>Expert high scores</summary>
-          <div class="analysis-body">
-            <p class="records-intro">Fastest win and longest survival in defeat against Expert, by board and side. Standard starting positions only. Both players’ moves count.</p>
-            <p id="records-empty" class="analysis-detail">Finish an Expert game to set a record.</p>
-            <table id="records-table" class="records-table" hidden>
-              <thead><tr><th scope="col">Board</th><th scope="col">Side</th><th scope="col">Fastest win</th><th scope="col">Longest defeat</th></tr></thead>
-              <tbody id="records-list"></tbody>
-            </table>
-          </div>
-        </details>
-        <a class="engine-guide" href="guide/" target="_blank" rel="noopener">
-          How the engine works <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
-        </a>
+        <div class="card tools">
+          <details class="analysis-card" id="analysis-panel">
+            <summary><svg class="icon i-chart" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 14l5-5 4 3 5-7"/></svg>Position analysis</summary>
+            <div class="analysis-body">
+              <p id="analysis-verdict" class="analysis-verdict">Calculating…</p>
+              <div class="eval-track" id="eval-track" hidden aria-hidden="true"><div id="eval-blue"></div></div>
+              <p id="analysis-detail" class="analysis-detail"></p>
+              <figure class="evaluation-history">
+                <canvas id="evaluation-chart" role="img" aria-label="Winning side by move number"></canvas>
+                <figcaption id="chart-detail">Filled points show proven results. Hollow points show estimates.</figcaption>
+              </figure>
+            </div>
+          </details>
+          <details class="analysis-card" id="review-panel" hidden>
+            <summary><svg class="icon i-review" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m-3 6h3m-3 6h3M10 6h11m-11 6h11m-11 6h11"/></svg>Game review</summary>
+            <div class="analysis-body">
+              <p id="review-progress" class="analysis-detail" role="status"></p>
+              <ol id="review-list" class="review-list"></ol>
+            </div>
+          </details>
+          <details class="analysis-card" id="records-panel">
+            <summary><svg class="icon i-trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zm0 2H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 16v4m-4 1h8"/></svg>Expert high scores</summary>
+            <div class="analysis-body">
+              <p class="records-intro">Fastest win and longest survival in defeat against Expert, by board and side. Standard starting positions only. Both players’ moves count.</p>
+              <p id="records-empty" class="analysis-detail">Finish an Expert game to set a record.</p>
+              <table id="records-table" class="records-table" hidden>
+                <thead><tr><th scope="col">Board</th><th scope="col">Side</th><th scope="col">Fastest win</th><th scope="col">Longest defeat</th></tr></thead>
+                <tbody id="records-list"></tbody>
+              </table>
+            </div>
+          </details>
+          <a class="engine-guide" href="guide/" target="_blank" rel="noopener">
+            <svg class="icon i-chip" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zm0-7v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>How the engine works <svg class="icon i-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
       </aside>
     </div>
     <noscript><p class="no-js">Enable JavaScript to play Crossing Lanes.</p></noscript>
   </main>
 
+  <dialog id="setup" class="modal setup-panel" aria-labelledby="setup-title">
+    <form id="game-settings" autocomplete="off">
+      <div class="modal-heading">
+        <h2 id="setup-title">New game</h2>
+        <button type="button" class="icon-button" data-close-setup aria-label="Close settings"><svg class="icon i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </div>
+      <fieldset class="setting">
+        <legend>Mode</legend>
+        <div class="choices mode-choices">
+          <label><input type="radio" name="mode" value="solo" checked><span>Vs AI</span></label>
+          <label><input type="radio" name="mode" value="local"><span>Two players</span></label>
+          <label><input type="radio" name="mode" value="ai"><span>AI vs AI</span></label>
+        </div>
+      </fieldset>
+      <label class="setting select-field">
+        <span>Board size</span>
+        <select name="size">
+          <option value="3">3 × 3</option><option value="4">4 × 4</option>
+          <option value="5" selected>5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option>
+          <option value="8">8 × 8</option><option value="9">9 × 9</option>
+        </select>
+      </label>
+      <fieldset class="setting" id="side-setting">
+        <legend>Play as</legend>
+        <div class="choices side-choices">
+          <label><input type="radio" name="side" value="auto" checked><span>Auto</span></label>
+          <label><input type="radio" name="side" value="0"><span><span class="blue-text" aria-hidden="true">↑</span> Blue</span></label>
+          <label><input type="radio" name="side" value="1"><span><span class="red-text" aria-hidden="true">→</span> Red</span></label>
+        </div>
+      </fieldset>
+      <p class="setting-note" id="side-help"></p>
+      <label class="setting select-field" id="strength-setting">
+        <span>AI difficulty</span>
+        <select name="strength" aria-describedby="strength-help">
+          <option value="casual">Casual</option>
+          <option value="standard" selected>Standard</option>
+          <option value="expert">Expert</option>
+        </select>
+      </label>
+      <p class="setting-note" id="strength-help"></p>
+      <div class="ai-setup" id="ai-setup" hidden>
+        <label class="setting"><span>Blue AI difficulty</span>
+          <select name="aiBlue"><option value="casual">Casual</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select>
+        </label>
+        <label class="setting"><span>Red AI difficulty</span>
+          <select name="aiRed"><option value="casual">Casual</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select>
+        </label>
+        <label class="setting"><span>Playback speed</span>
+          <select name="speed"><option value="fast">Fast</option><option value="normal" selected>Normal</option><option value="slow">Slow</option></select>
+        </label>
+      </div>
+      <p class="setting-note save-warning">Starting a new game replaces your saved match.</p>
+      <div class="modal-actions">
+        <button class="button" type="button" data-close-setup>Cancel</button>
+        <button class="button primary" type="submit">Start game</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog class="modal editor-modal" id="editor" aria-labelledby="editor-title">
     <div class="modal-heading">
       <h2 id="editor-title">Edit position</h2>
-      <button type="button" class="icon-button" id="editor-close" aria-label="Close editor">×</button>
+      <button type="button" class="icon-button" id="editor-close" aria-label="Close editor"><svg class="icon i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <p class="setting-note">Select a piece, then an empty square in its lane. Pieces may be repositioned in either direction. Choose who moves next.</p>
     <div class="editor-board" id="editor-board" role="group" aria-label="Editable board"></div>
@@ -233,15 +245,15 @@
   <dialog class="modal rules-modal" id="rules" aria-labelledby="rules-title">
     <div class="modal-heading">
       <h2 id="rules-title">How to play</h2>
-      <button type="button" class="icon-button" data-close aria-label="Close rules">×</button>
+      <button type="button" class="icon-button" data-close aria-label="Close rules"><svg class="icon i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <ol class="rules-list">
-      <li><strong class="blue-text">Blue moves first.</strong> Blue’s round pieces start along the bottom and move one square up.</li>
-      <li><strong class="red-text">Red moves second.</strong> Red’s square pieces start along the left and move one square right.</li>
-      <li>On your turn, move one piece into an empty square. A piece that reaches the far edge stays on its square and can still block the other player.</li>
-      <li>If you have no legal move on your turn, you lose.</li>
+      <li><strong class="blue-text">Blue moves first.</strong> The round pieces start along the bottom. Move one piece up one square.</li>
+      <li><strong class="red-text">Red moves second.</strong> The square pieces start along the left. Move one piece right one square.</li>
+      <li><strong>Move into an empty square.</strong> A lock means the way is blocked. A piece that reaches the far edge stays there and can still block a lane.</li>
+      <li><strong>Make the last move to win.</strong> If you can’t move on your turn, you lose.</li>
     </ol>
-    <p class="keyboard-help">Click a movable piece or its marked destination. On a keyboard, use the arrow keys to focus a square, then press Enter or Space.</p>
+    <p class="keyboard-help">Tap a piece or its matching dot. With a keyboard, use the arrow keys to choose a square, then press Enter or Space.</p>
     <details class="puzzle">
       <summary>Perfect-play results <span>(spoilers)</span></summary>
       <p>Can you work out who wins from the starting position? These are the computed results included with the original puzzle. The winner tries to finish as quickly as possible, while the loser tries to prolong the game.</p>
