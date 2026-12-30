@@ -546,19 +546,27 @@
   for (const arrow of arrows) {
     arrow.addEventListener('click', () => moveInDirection(arrow.dataset.dir));
   }
-  boardEl.addEventListener('keydown', event => {
-    if (event.defaultPrevented || modal() || event.altKey || event.repeat) return;
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey || !active()) return;
+    // Play immediately on page load and after using a game button. Leave
+    // navigation, editing, history scrolling and save conflicts alone.
+    const target = event.target;
+    if (target.isContentEditable ||
+        target.closest('a, input, textarea, select, [role="textbox"], #log, .match-save-area')) return;
+
     const key = event.key.toLowerCase();
     if (event.ctrlKey || event.metaKey) {
-      if (key === 'z' && !event.shiftKey && canUndo()) {
-        event.preventDefault(); boardEl.focus({preventScroll: true}); undo();
-      }
+      if (key !== 'z' || (event.ctrlKey && event.metaKey) || !canUndo()) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      boardEl.focus({preventScroll: true});
+      undo();
       return;
     }
     const dir = {arrowright: 0, d: 0, arrowup: 1, w: 1, arrowleft: 2, a: 2, arrowdown: 3, s: 3}[key];
     if (dir !== undefined && canPlay()) {
       event.preventDefault();
-      moveInDirection(dir);
+      if (!event.repeat) moveInDirection(dir);
     }
   });
   updateRecord();

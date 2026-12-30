@@ -61,7 +61,7 @@
         <div class="controls">
           <div id="guidance">
             <span id="playGuide">
-              Select an adjacent tile or focus the board to use
+              Select an adjacent tile or use
               <span class="shortcuts">
                 <span class="keyset" role="img" aria-label="the arrow keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span>
                 or <span class="keyset" role="img" aria-label="W A S D"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
@@ -78,7 +78,7 @@
           <div class="actions">
             <button class="button" id="pauseBtn" hidden>Pause</button>
             <button class="button" id="stepBtn" hidden>Step</button>
-            <button class="button" id="undoBtn" title="Undo (Ctrl+Z on the board)" disabled>
+            <button class="button" id="undoBtn" title="Undo (Ctrl+Z or ⌘Z)" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3"/></svg>Undo
             </button>
             <button class="button primary" id="againBtn" hidden>Play again</button>
@@ -211,8 +211,8 @@
       <li>If you have no legal move <strong>at the start of your turn</strong>, you lose. If the last move traps both players, the player who made it wins.</li>
     </ol>
     <h3>Controls</h3>
-    <p>Click or tap an adjacent tile. On small screens you can also use the direction buttons. For keyboard play, focus the board and use the arrow keys or WASD.</p>
-    <p>Undo (Ctrl+Z on the board) takes back your last move and any AI reply. In a two-player game, it takes back one move.</p>
+    <p>Use the arrow keys or WASD to move. You can also click or tap an adjacent tile, or use the direction buttons on small screens.</p>
+    <p>Undo (Ctrl+Z or ⌘Z) takes back your last move and any AI reply. In a two-player game, it takes back one move.</p>
     <h3>First move and evaluation</h3>
     <p>Auto gives you the winning turn order when known. In other cases it lets you open. With two humans or two AIs, Blaze opens by default.</p>
     <p>The bar favours the player with more room to move. Estimates can change. A forced win means a winning strategy is known, but the player still has to find the right moves.</p>
