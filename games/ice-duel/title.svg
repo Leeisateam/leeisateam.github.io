@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 56" fill-rule="evenodd">
+  <defs>
+    <linearGradient id="frost" x2="0" y2="1">
+      <stop stop-color="white"/>
+      <stop offset=".43" stop-color="#e5faff"/>
+      <stop offset=".44" stop-color="#b4edff"/>
+      <stop offset="1" stop-color="#45bfff"/>
+    </linearGradient>
+    <linearGradient id="fire" x2="0" y2="1">
+      <stop stop-color="#fff1a6"/>
+      <stop offset=".43" stop-color="#ffd16c"/>
+      <stop offset=".44" stop-color="#ffac3d"/>
+      <stop offset="1" stop-color="#ff662b"/>
+    </linearGradient>
+    <path id="ice" d="M0 0h12v40H0z M23 0h26v10H28l-1 1v18l1 1h21v3l-7 7H22l-6-6V7z M53 0h31v10H64v5h16v9H64v6h20v10H53z"/>
+    <path id="duel" d="M98 0h27l8 8v24l-8 8H98z M110 10v20h9l2-2V12l-2-2z M137 0h12v28l2 2h7l2-2V0h12v33l-7 7h-21l-7-7z M176 0h31v10h-20v5h16v9h-16v6h20v10h-31z M211 0h12v30h19l-9 10h-22z"/>
+    <path id="star" d="M0-7 1-1 8 0 1 1 0 7-1 1-8 0-1-1Z"/>
+  </defs>
+  <g transform="translate(12 6) skewX(-12)" stroke-linejoin="round">
+    <g transform="translate(0 3.5)" stroke-width="2">
+      <use href="#ice" fill="#1965af" stroke="#063868"/>
+      <use href="#duel" fill="#ba3615" stroke="#6e2012"/>
+    </g>
+    <use href="#ice" fill="url(#frost)" stroke="#d5fcff" stroke-width=".85"/>
+    <use href="#duel" fill="url(#fire)" stroke="#ffe499" stroke-width=".85"/>
+    <path fill="#fff" opacity=".38" d="M7 0h5v12L0 28v-15zm32 0h9l-8 10h-9zm31 0h8L64 15h-7zm48 0h7l2 2-8 8h-9zm35 30h5l2-2V16L149 30zm38-30h12l-9 10h-7v6h-11z"/>
+    <path fill="#16629f" d="M0 37l7-7-3 6 1-1-2 5H0zm27-13-7 5 3-5-6-4 8 3-2 3zM70 40l9-8-4 8z"/>
+    <path fill="#bb3217" d="M98 35l8-6-4 5 2-1-3 7h-3zm77.5 0 9-5-9 8zm39 5 9-7-5 7z"/>
+  </g>
+  <g fill="#fff">
+    <use href="#star" transform="translate(43 6)"/>
+    <use href="#star" transform="translate(76 45) scale(.7)"/>
+    <use href="#star" transform="translate(179 7) scale(.8)"/>
+  </g>
+</svg>

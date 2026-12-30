@@ -1,77 +1,71 @@
-// A static low-resolution landscape. The ice and water on the playing
-// surface itself are the same textures as in Ice Tag.
+// Small, reusable transparent textures. The light across the rink comes
+// from the board underneath, so it doesn't restart at every tile edge.
 (() => {
   'use strict';
-  const canvas = document.getElementById('sky');
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height, horizon = 171;
-  let seed = 517;
-  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  function box(x, y, w, h, color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h));
-  }
-  function gradient(y, bottom, stops) {
-    const paint = ctx.createLinearGradient(0, y, 0, bottom);
-    stops.forEach((color, i) => paint.addColorStop(i / (stops.length - 1), color));
-    return paint;
+  function texture(index, water) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    let seed = Math.imul(index + 9, 2654435761);
+    const random = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296;
+    function stroke(path, color, width = 1) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke(new Path2D(path));
+    }
+    function fill(path, color) {
+      ctx.fillStyle = color;
+      ctx.fill(new Path2D(path));
+    }
+    if (water) {
+      for (let i = 0; i < 7; i++) {
+        const x = random() * 96, y = 8 + random() * 112;
+        stroke('M' + x + ' ' + y + 'q9-5 18-1t19-1', i % 3 ? '#1757856b' : '#3896c078', 2);
+      }
+      if (index % 2 === 0) {
+        ctx.translate(65 * random(), 63 * random());
+        fill('M18 27l13-5 8 7-16 6z M40 18l6 2-5 5z', '#80d0f68c');
+      }
+    } else {
+      // Refraction below the surface and short glints along the edge.
+      const a = 23 + random() * 75, b = 30 + random() * 64;
+      fill('M0 0H128L' + a + ' ' + b + ' 0 98Z', '#bceaff17');
+      fill('M0 123L' + a + ' ' + b + ' 128 50V128Z', '#001f5224');
+      fill('M0 0H128L95 6 24 9 0 43Z M128 75V128H54L101 117Z', '#c6f6ff32');
+      stroke('M12 4h' + (20 + random() * 62) + 'M4 12v22', '#e3ffff77', 2);
+      if (index % 3 === 0) fill('M0 57L68 0h28L0 74z M0 82L107 0h6L0 87z', '#dafaff12');
+      // Only a few tiles have distinct fissures.
+      ctx.translate(64, 64);
+      ctx.rotate(Math.floor(index / 4) * Math.PI / 2);
+      ctx.translate(-64, -64);
+      if (index % 4 === 1) {
+        stroke('M0 39L24 28l10 5 23-15M24 28L34 0', '#0a416052', 2);
+        stroke('M0 41L24 30l10 5 23-15M26 28L36 0', '#c8faff62', 1.8);
+      }
+      for (let i = 0; i < 10; i++) {
+        const x = 8 + random() * 110, y = 7 + random() * 110;
+        stroke('M' + x + ' ' + y + 'l' + (i % 3 ? '2 -1' : '8 -4'), '#ddffff52', 1.6);
+      }
+    }
+    return 'url(' + canvas.toDataURL() + ')';
   }
 
-  box(0, 0, W, horizon, gradient(0, horizon, ['#09182f', '#124568', '#66b0ba']));
-  for (let i = 0; i < 210; i++) {
-    const x = random() * W, y = random() * 127;
-    box(x, y, 1, 1, i % 4 ? '#a5e1f99e' : '#efffff');
-    if (i % 17 === 0) {
-      box(x - 1, y, 3, 1, '#edffff66');
-      box(x, y - 2, 1, 5, '#edffff66');
-    }
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  function glide(piece, move, width) {
+    if (!motion.matches || !piece.animate) return;
+    const x = (move.from % width) - (move.to % width);
+    const y = Math.floor(move.to / width) - Math.floor(move.from / width);
+    // Animate the sprite, leaving the button and its hit area in place.
+    piece.animate([
+      {transform: `translate(${x * 100}%, ${y * 100}%)`},
+      {transform: `translate(${x * 42}%, ${y * 42 - 9}%) scale(1.08)`, offset: .45},
+      {transform: 'none'}
+    ], {duration: 145, easing: 'ease-out'});
   }
-  for (let k = 0; k < 2; k++) {
-    for (let x = 0; x < W; x++) {
-      const y = 41 + 20 * k + 24 * Math.sin(x / 61 + k) - 12 * Math.sin(x / 24 + k);
-      const top = y - 35 - random() * 45;
-      ctx.globalAlpha = (k ? .4 : .65) * (.55 + random() * .45);
-      box(x, top, 1, y - top, gradient(top, y, ['#50d5e000', '#47c8c738', '#40f2b6c9']));
-      box(x, y, 1, 9, gradient(y, y + 9, ['#59ecabbd', '#77f4ec00']));
-    }
-  }
-  ctx.globalAlpha = 1;
 
-  // Each mountain has a jagged snow line and a shaded eastern face.
-  function peak(cx, top, span, palette) {
-    for (let i = -span; i <= span; i++) {
-      const x = cx + i;
-      const y = top + Math.floor(Math.abs(i) / span * (horizon - top) + Math.sin(x / 3) * 1.6 + random() * 1.5);
-      if (y >= horizon) continue;
-      const face = i > Math.sin(x / 11) * 5 ? 1 : 0;
-      box(x, y, 1, horizon - y, palette[face]);
-      const snow = .33 * (horizon - top) - Math.abs(i) * .37 + Math.sin(x * .43) * 3 + random() * 3;
-      if (snow > 0) box(x, y, 1, Math.min(snow, horizon - y), palette[face + 2]);
-    }
-  }
-  const distant = ['#38688d', '#264e75', '#a0cacf', '#6999ae'];
-  for (let x = -20; x < W + 40; x += 50) peak(x, 113 + random() * 32, 58, distant);
-  const near = ['#224869', '#112e50', '#bbdfeb', '#6795ae'];
-  peak(33, 101, 66, near);
-  peak(359, 91, 84, near);
-  peak(-8, 130, 53, near);
-  peak(389, 134, 47, near);
-
-  box(0, horizon, W, H - horizon, gradient(horizon, H, ['#2f7895', '#124261', '#091f38']));
-  box(0, horizon, W, 1, '#8ed7de');
-  for (let i = 0; i < 590; i++) {
-    const y = horizon + random() * (H - horizon);
-    box(random() * W, y, 2 + random() * 12, 1, i % 3 ? '#79bed327' : '#081e3952');
-  }
-  function floe(x, y, width) {
-    for (let i = 0; i < width; i++) {
-      const edge = Math.min(i, width - 1 - i, width * .22);
-      const cap = Math.floor(edge * .35);
-      box(x + i, y - cap, 1, 2 * cap + 4, '#29698e');
-      box(x + i, y - cap, 1, 2 * cap + 2, '#75b9ca');
-      box(x + i, y - cap, 1, 1, '#c8f1f5');
-    }
-  }
-  for (const args of [[-11,198,27],[23,237,14],[5,259,30],[-16,277,36],
-    [346,214,25],[370,223,19],[359,265,32],[345,276,10]]) floe(...args);
+  window.IceDuelArt = {
+    ice: Array.from({length: 12}, (_, i) => texture(i, false)),
+    water: Array.from({length: 4}, (_, i) => texture(i, true)),
+    glide
+  };
 })();

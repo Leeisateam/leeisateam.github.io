@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const {create, firstPlayer, opening} = window.IceDuelMatch;
-  const art = window.IceArt;
+  const art = window.IceDuelArt;
   const names = ['Blaze', 'Amber'], colors = ['blue', 'red'];
   const accents = ['var(--player-blue)', 'var(--player-red)'];
   const defaults = {w: 9, h: 9, mode: 'solo', human: 0, first: 'auto',
@@ -11,6 +11,8 @@
   const matchStorage = window.matchStorage('ice-duel.match.v1', $('match-save-note'));
   const boardEl = $('board');
   const stage = $('stage');
+  const matchEl = stage.closest('.match');
+  const arrows = $('directions').querySelectorAll('button');
   const file = x => String.fromCharCode(65 + x);
   const coord = i => file(i % s.w) + (1 + Math.floor(i / s.w));
   const isAI = side => s.mode === 'watch' || (s.mode === 'solo' && side !== s.human);
@@ -132,8 +134,9 @@
 
   function fitBoard() {
     const width = stage.clientWidth, height = stage.clientHeight;
+    // Leave room for two-digit ranks, the frame, and the file labels.
     const margin = width < 440 ? 46 : 64;
-    const tile = Math.min(94, (width - margin) / s.w, (height - 54) / s.h);
+    const tile = Math.min(94, (width - margin) / s.w, (height - 58) / s.h);
     boardEl.style.setProperty('--tile', Math.floor(tile * 10) / 10 + 'px');
   }
   function buildBoard() {
@@ -170,26 +173,32 @@
     const moves = g.legal(), human = canPlay();
     const leader = g.turn ^ Number(!moves.length);
     const last = g.history.at(-1);
+    // Do not reveal which moves are legal when hints are switched off.
+    for (const arrow of arrows) {
+      const to = g.board.steps[g.p[g.turn]][arrow.dataset.dir];
+      arrow.disabled = !human || (s.hints && !moves.includes(to));
+    }
     for (const [id, cell] of cells.entries()) {
       const side = g.p.indexOf(id);
       const water = side < 0 && !g.free[id];
       const legal = human && moves.includes(id);
-      const variant = ((id % s.w) * 5 + Math.floor(id / s.w) * 3 + (id >> 2)) & 7;
       const sprite = water ? 'water' : 'ice';
       if (cell.dataset.sprite !== sprite) {
         cell.dataset.sprite = sprite;
-        cell.style.backgroundImage = 'url(' + art[sprite][variant] + ')';
+        const textures = art[sprite];
+        const variant = (5 * (id % s.w) + 7 * Math.floor(id / s.w) + (id >> 2)) % textures.length;
+        cell.style.setProperty('--surface', textures[variant]);
       }
       let style = 'tile ' + sprite;
       if (side >= 0) {
         style += side === 0 ? ' blaze' : ' amber';
         if (side === leader) style += ' active';
         if (!cell.firstChild) {
-          const piece = document.createElement('img');
-          piece.src = side === 0 ? art.blaze : art.chaser;
-          piece.alt = '';
-          piece.draggable = false;
+          const piece = document.createElement('span');
+          piece.className = 'spirit';
+          piece.setAttribute('aria-hidden', 'true');
           cell.append(piece);
+          if (animate && last?.to === id) art.glide(piece, last, s.w);
         }
       } else if (cell.firstChild) cell.replaceChildren();
       if (legal && s.hints) style += ' legal';
@@ -207,6 +216,7 @@
   function drawHistory() {
     const log = $('moves'), history = g.history;
     $('count').textContent = moveCount(history.length);
+    $('log').classList.toggle('empty', !history.length && !g.finished());
     log.replaceChildren();
     const row = log.insertRow();
     row.insertCell().textContent = 'Start';
@@ -254,12 +264,15 @@
   function render(animate = false) {
     const over = g.finished(), watch = s.mode === 'watch', solo = s.mode === 'solo';
     const leader = over ? g.turn ^ 1 : g.turn;
-    $('light').style.setProperty('--light', accents[leader]);
+    matchEl.dataset.leader = colors[leader];
+    matchEl.classList.toggle('finished', over);
     let status = names[g.turn] + '’s turn';
-    let guide = 'Focus the board to use the arrow keys or WASD, or select an adjacent tile.';
+    let guide = '';
     if (over) {
       status = solo ? (leader === s.human ? 'You win!' : 'Defeat!') : names[leader] + ' wins!';
-      guide = names[g.turn] + ' ran out of moves after ' + moveCount(g.history.length) + '.';
+      guide = names[g.turn] + (g.history.length
+        ? ' ran out of moves after ' + moveCount(g.history.length) + '.'
+        : ' has no legal opening move.');
     } else if (watch) {
       if (paused) status = 'Paused · ' + status;
       guide = paused ? 'Step through one move at a time.' : 'AI vs AI';
@@ -267,7 +280,10 @@
       status = isAI(g.turn) ? names[g.turn] + ' is thinking…' : 'Your turn · ' + names[g.turn];
     }
     $('status').textContent = status;
-    $('guidance').textContent = guide;
+    $('playGuide').hidden = !!guide;
+    $('directions').hidden = !!guide;
+    $('matchGuide').hidden = !guide;
+    $('matchGuide').textContent = guide;
     $('size').textContent = s.w + ' × ' + s.h;
     for (let i = 0; i < 2; i++) {
       $('role' + i).textContent = isAI(i) ? 'AI · Level ' + s.levels[i] : solo ? 'You' : 'Player ' + ((i ^ g.first) + 1);
@@ -278,8 +294,9 @@
     $('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
     $('stepBtn').hidden = !watch || !paused || over;
     drawBoard(animate);
-    drawHistory();
     assess();
+    // The evaluation changes the available height for the scrolling list.
+    drawHistory();
   }
 
   function stop() {
@@ -522,6 +539,13 @@
   document.addEventListener('visibilitychange', resume);
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', event => { if (event.persisted) resume(); });
+  function moveInDirection(dir) {
+    boardEl.focus({preventScroll: true});
+    play(g.board.steps[g.p[g.turn]][dir]);
+  }
+  for (const arrow of arrows) {
+    arrow.addEventListener('click', () => moveInDirection(arrow.dataset.dir));
+  }
   boardEl.addEventListener('keydown', event => {
     if (event.defaultPrevented || modal() || event.altKey || event.repeat) return;
     const key = event.key.toLowerCase();
@@ -534,8 +558,7 @@
     const dir = {arrowright: 0, d: 0, arrowup: 1, w: 1, arrowleft: 2, a: 2, arrowdown: 3, s: 3}[key];
     if (dir !== undefined && canPlay()) {
       event.preventDefault();
-      boardEl.focus({preventScroll: true});
-      play(g.board.steps[g.p[g.turn]][dir]);
+      moveInDirection(dir);
     }
   });
   updateRecord();
