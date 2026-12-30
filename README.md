@@ -107,7 +107,12 @@ uncaptioned TikZ picture requires a nonempty alternative. When revising
 Paper.io or Portal Placement Game, preserve the diagram descriptions by
 adding these comments to the original LaTeX source before republishing.
 
-For one solution box per lettered part, add `% solution-part-disclosures`
+By default, one **Show solution** button reveals the entire solution. Use
+ordinary headings for sections and subsections; do not put them in nested
+expandable boxes. Keep this behavior when editing problem pages manually.
+
+For a problem with genuinely separate lettered parts, you can explicitly opt
+into one solution box per part: add `% solution-part-disclosures`
 inside the `solution` environment and start each part with a heading such as
 `\subsection*{(a) Title}`. Consecutive headings such as `(d)(i)` and `(d)(ii)`
 share one box; subsubsections remain visible within it. Text before the first
