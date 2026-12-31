@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <style>
+    #badge { display: none }
+    @media (max-width: 64px) {
+      #board { display: none }
+      #badge { display: inline }
+    }
+  </style>
+  <defs>
+    <linearGradient id="blue" x2=".2" y2="1">
+      <stop stop-color="#76edff"/>
+      <stop offset=".55" stop-color="#128dff"/>
+      <stop offset="1" stop-color="#316dff"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".2" y2="1">
+      <stop stop-color="#ffac88"/>
+      <stop offset=".55" stop-color="#ff4154"/>
+      <stop offset="1" stop-color="#ff2f57"/>
+    </linearGradient>
+    <path id="arrow" fill="white" d="M0-9 9 0H3V8H-3V0H-9Z"/>
+    <g id="up">
+      <circle cy="3" r="15" fill="#1243c2"/>
+      <circle r="14.5" fill="url(#blue)" stroke="#73dfff"/>
+      <use href="#arrow"/>
+    </g>
+    <g id="right">
+      <rect x="-15" y="-12" width="30" height="30" rx="8" fill="#bd1f50"/>
+      <rect x="-14.5" y="-14.5" width="29" height="29" rx="7" fill="url(#red)" stroke="#ff9981"/>
+      <use href="#arrow" transform="rotate(90)"/>
+    </g>
+    <pattern id="tiles" width="76" height="76" patternUnits="userSpaceOnUse" x="4" y="4">
+      <rect x="1" y="1" width="36" height="36" rx="6" fill="#373b6e"/>
+      <rect x="39" y="39" width="36" height="36" rx="6" fill="#373b6e"/>
+      <rect x="39" y="1" width="36" height="36" rx="6" fill="#30335f"/>
+      <rect x="1" y="39" width="36" height="36" rx="6" fill="#30335f"/>
+    </pattern>
+  </defs>
+  <g id="board">
+    <rect x="1" y="1" width="158" height="158" rx="12" fill="#0f1030" stroke="#8184bc" stroke-width="2"/>
+    <rect x="4" y="4" width="152" height="152" fill="url(#tiles)"/>
+    <use href="#right" x="23" y="21"/>
+    <use href="#right" x="61" y="59"/>
+    <use href="#right" x="61" y="97"/>
+    <use href="#up" x="61" y="135"/>
+    <use href="#up" x="99" y="97"/>
+    <use href="#up" x="137" y="97"/>
+  </g>
+  <g id="badge">
+    <use href="#right" transform="translate(51 47) scale(2.8)"/>
+    <use href="#up" transform="translate(109 104) scale(2.8)"/>
+  </g>
+</svg>

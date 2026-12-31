@@ -59,7 +59,7 @@
   let ponderCache = new Map();
   let workerUnavailable = false;
   let idleWorker = null;
-  let movingPiece = null;
+  const movingPieces = new Map();
 
   // The board remains playable throughout an effect. Never wait for a frame
   // or sound to finish before accepting a move or starting an engine search.
@@ -688,10 +688,11 @@
 
   function cancelAnimation() {
     get("board-well").querySelector(".confetti")?.remove();
-    if (!movingPiece) return;
-    movingPiece.wrapper.classList.remove("moving");
-    movingPiece.animation.cancel();
-    movingPiece = null;
+    for (const [wrapper, animation] of movingPieces) {
+      wrapper.classList.remove("moving");
+      animation.cancel();
+    }
+    movingPieces.clear();
   }
 
   function celebrate() {
@@ -745,21 +746,30 @@
       { transform: "scale(.96)", offset: .86 },
       { transform: "none" }
     ], { duration });
-    movingPiece = { wrapper, animation };
+    movingPieces.set(wrapper, animation);
     animation.onfinish = animation.oncancel = () => {
-      if (movingPiece?.animation !== animation) return;
+      if (movingPieces.get(wrapper) !== animation) return;
       wrapper.classList.remove("moving");
-      movingPiece = null;
+      movingPieces.delete(wrapper);
     };
   }
 
   function play(lane, focusDestination = false) {
     if (!live()) return;
     const current = view();
-    const child = engine.advance(current, lane);
+    let child = engine.advance(current, lane);
     if (!child) return;
-    cancelWork();
-    cancelAnimation();
+    // Pondering uses the same options as a real bot turn. Keep the worker
+    // and its position object so the completion guard still checks identity.
+    if (activeSearch?.kind === "ponder" && activeSearch.root === current &&
+        ponderKey(activeSearch.position) === ponderKey(child)) {
+      activeSearch.kind = "bot";
+      child = activeSearch.position;
+    } else {
+      cancelWork();
+    }
+    // An immediate solo reply can slide alongside the human piece.
+    if (config.mode !== "solo" || !botTurn()) cancelAnimation();
     const move = engine.moveDetails(current, lane);
     const origin = cells[cellIndex(...move.from)]?.piece.getBoundingClientRect();
     moves = [...moves, move];
@@ -861,6 +871,7 @@
     const job = { kind, position: current, root: view(), worker: null, url: null, timer: 0, fallbackTimer: 0 };
     activeSearch = job;
     function finish(result) {
+      const kind = job.kind;
       if (activeSearch !== job) return;
       // Keep one warm worker only after a completed request. Interrupted
       // searches are still terminated so their answers cannot arrive late.
@@ -904,7 +915,7 @@
     function fallback() {
       if (activeSearch !== job) return;
       release(job);
-      if (kind === "ponder") {
+      if (job.kind === "ponder") {
         // Never run speculative work on the main thread.
         workerUnavailable = true;
         activeSearch = null;
@@ -948,7 +959,7 @@
 
   function nextPonderPosition(current) {
     if (workerUnavailable || document.hidden || !live() || config.mode !== "solo" ||
-        current.turn !== config.human || config.strength === "casual") return null;
+        current.turn !== config.human) return null;
     const lanes = engine.legalMoves(current);
     const preferred = evaluationCache.get(current)?.lane;
     if (lanes.includes(preferred)) {
@@ -967,14 +978,18 @@
     const current = view();
     const hasMove = engine.legalMoves(current).length > 0;
     if (hasMove && botTurn() && !(config.mode === "ai" && aiPaused)) {
-      const delay = config.mode === "ai" ? speeds[config.speed] : 210;
+      const key = config.mode === "solo" ? ponderKey(current) : null;
+      const cached = key && ponderCache.get(key);
+      // Yield to finish rendering the human move, without artificial think time.
+      const delay = config.mode === "ai" ? speeds[config.speed] : 0;
       botTimer = window.setTimeout(() => {
         botTimer = 0;
         if (modalOpen() || document.hidden || !botTurn() || (config.mode === "ai" && aiPaused)) return;
-        const actual = view();
-        const cached = config.mode === "solo" ? ponderCache.get(ponderKey(actual)) : null;
-        if (cached?.lane && engine.legalMoves(actual).includes(cached.lane)) {
-          if (cached.exact) rememberEvaluation(actual, cached);
+        if (current !== view()) return;
+        if (cached?.lane && engine.legalMoves(current).includes(cached.lane)) {
+          // Casual samples a fresh reply if the player undoes and tries again.
+          if (config.strength === "casual") ponderCache.delete(key);
+          if (cached.exact) rememberEvaluation(current, cached);
           play(cached.lane);
         } else {
           startSearch("bot");
