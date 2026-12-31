@@ -24,6 +24,12 @@
   const filterNames = ["q", "tag", "min", "max", "sort", "order"];
   const favouritePrefix = "play-and-proof.problem-favourite.";
 
+  // Keep the original query in shared links. Normalize only for matching.
+  function searchWords(text) {
+    return text.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "")
+      .match(/#[0-9]+|[\p{L}\p{N}]+/gu) ?? [];
+  }
+
   const problems = Array.from(rows.querySelectorAll("[data-problem-id]"), (row) => {
     const link = row.querySelector("th a");
     const title = link.textContent.trim();
@@ -37,7 +43,7 @@
       title,
       tags,
       difficulty: Number(row.querySelector("td.difficulty-column").textContent),
-      searchText: [title, ...tags].join(" ").toLowerCase(),
+      searchText: searchWords([title, ...tags].join(" ")).join(" "),
       favouriteKey: favouritePrefix + row.dataset.problemId,
       button,
       favourite: false,
@@ -174,14 +180,17 @@
     rail.style.setProperty("--range-low", `${100 * (low - rangeStart) / (rangeEnd - rangeStart)}%`);
     rail.style.setProperty("--range-high", `${100 * (high - rangeStart) / (rangeEnd - rangeStart)}%`);
 
-    const query = search.value.trim().toLowerCase();
+    const terms = searchWords(search.value);
     const selectedTags = tagInputs.filter((input) => input.checked).map((input) => input.value);
     tagLabel.textContent = selectedTags.length ? `Tags (${selectedTags.length})` : "Tags";
 
     let visible = 0;
     for (const problem of problems) {
       const matches = problem.difficulty >= minRating && problem.difficulty <= maxRating &&
-        problem.searchText.includes(query) && selectedTags.every((tag) => problem.tags.includes(tag));
+        terms.every((term) => term.startsWith("#")
+          ? term === `#${problem.id}`
+          : problem.searchText.includes(term)) &&
+        selectedTags.every((tag) => problem.tags.includes(tag));
       problem.row.hidden = !matches;
       if (matches) visible += 1;
     }
