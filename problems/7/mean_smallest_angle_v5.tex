@@ -1,0 +1,3286 @@
+% BEGIN PROBLEM
+% REVIEW REQUIRED: incomplete solution
+% Provisional ratings reflect the geometric optimisation and the
+% computer-assisted bounds. A closed form could change the estimates.
+% The exact algorithm and the convergent series are complete.
+% Review concerns the open geometric classification from n=11 on.
+\problem{3900}{(48) Maximising the Mean Smallest Angle}{Geometry,Expected Value,Combinatorics,Optimization,Numerical Methods}
+\begin{statement}
+Place \(n\ge3\) distinct points anywhere in the plane. Choose one of their
+\(\binom n3\) triples uniformly at random. Let \(\alpha\) be the smallest
+angle of the resulting triangle, with \(\alpha=0\) for a collinear triple.
+
+[3700] How should the points be placed to maximise \(\mathbb E[\alpha]\)?
+
+[3900] What does the optimal expected value tend to as \(n\to\infty\)?
+\end{statement}
+\hint{Compare a point set with a random subset and with a set obtained by
+replacing every point by a tiny cluster. For a sharper comparison, pair
+points that a random line through a third point rarely separates.}
+\begin{solution}
+Let \(M_n\) be the supremum of the mean angle in radians.
+A maximising sequence could have points that coalesce after rescaling.
+
+\textbf{Results.} We determine the maximisers through \(n=10\) and give
+an exact algorithm for any fixed \(n\). It reduces the problem to
+at most \(n^{O(n)}\) algebraic candidates, including limiting
+configurations, and tests whether the best score is attained.
+For eleven points we prove that a maximiser exists, certify a
+strict local maximum and obtain
+ \(28.6079451488^\circ<M_{11}<28.79^\circ\).
+Every maximiser has at least five hull vertices and at least three
+points strictly inside the hull. The best mean with nine or more
+boundary points is exactly \(26\pi/165\), attained only by a regular
+decagon and its centre.
+After normalising the diameter to one, the best possible limiting
+mean when points coalesce is exactly \(26\pi/165\). For \(L=\lim M_n\)
+we give a convergent series and the bounds
+\[
+ M_n=L+\frac{3L}{n}+O(n^{-3/2}),\qquad
+ 22.45598^\circ<L<23.17^\circ.
+\]
+For a limiting optimal measure, a single site has mass strictly below
+\(0.20838\). We also obtain a quantitative bound on the mass in any
+small disc. The geometric classification
+for \(n\ge11\) remains partial. We have no uniform proof of attainment
+for all \(n\) or closed form for \(L\).
+
+\textbf{Small configurations.}
+Define
+\[
+ u=\frac{\pi}{42},\qquad d=2\sin u,\qquad
+ \beta=\arctan\frac{d\sin(5\pi/7)}{1-d\cos(5\pi/7)}.
+\]
+The table gives one maximiser for each size. The proofs use computer assistance.
+\[
+\begin{array}{c|c|l}
+ n&M_n&\text{Placement}\\ \hline
+ 3&60^\circ&\text{Equilateral triangle}\\
+ 4&45^\circ&\text{Square}\\
+ 5&36^\circ&\text{Regular pentagon}\\
+ 6&36^\circ&\text{Regular pentagon and its centre}\\
+ 7&(240/7)^\circ&\text{Regular hexagon and its centre}\\
+ 8&(225/7)^\circ&\text{Regular heptagon and its centre}\\
+ 9&\pi/6+\beta/42&\text{Regular heptagon and two equilateral apices}\\
+ 10&29.25^\circ&\text{Regular nonagon and its centre}
+\end{array}
+\]
+For \(6\le n\le10\) the displayed configurations are unique up to
+similarity and relabelling. In particular,
+\(M_9\approx30.14526857^\circ\), beating the \(30^\circ\) obtained
+from a regular octagon and its centre.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[scale=.92]
+  \foreach \m/\offset/\lab in {6/0/7,7/4/8,9/12/10}{
+    \begin{scope}[xshift=\offset cm]
+      \draw[book boundary] (0:1.4)
+        \foreach \i in {1,...,\m}{--({360*\i/\m}:1.4)};
+      \foreach \i in {1,...,\m}
+        \fill[BookBlue] ({360*\i/\m}:1.4) circle (2pt);
+      \fill[book region] (0,0) circle (2.4pt);
+      \node at (0,-1.78) {$n=\lab$};
+    \end{scope}
+  }
+  \begin{scope}[xshift=8cm]
+    \pgfmathsetmacro{\radin}{1.4*(cos(180/7)-sqrt(3)*sin(180/7))}
+    \draw[book boundary] (0:1.4)
+      \foreach \i in {1,...,7}{--({360*\i/7}:1.4)};
+    \foreach \s in {-1,1}{
+      \draw[book auxiliary] ({\s*360/7}:1.4)
+        --({\s*540/7}:\radin)--({\s*720/7}:1.4);
+      \fill[book region] ({\s*540/7}:\radin) circle (2.4pt);
+    }
+    \foreach \i in {1,...,7}
+      \fill[BookBlue] ({360*\i/7}:1.4) circle (2pt);
+    \node at (0,-1.78) {$n=9$};
+  \end{scope}
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{The dashed segments complete the
+two equilateral triangles in the nine-point optimum. With ten points,
+one central point is again optimal.}
+\end{minipage}
+\end{center}
+
+\textbf{Evaluating the constructions.}
+In a regular \(m\)-gon, a triple divides the perimeter into three arcs
+of \(a,b,c\) edges. Its angles are \(\pi a/m,\pi b/m,\pi c/m\) in some
+order. The number of triples with all three gaps at least \(j\) is
+\[
+ \frac m3\binom{m-3j+2}{2}.
+\]
+Indeed, mark a starting vertex, count the ordered gaps by stars and bars,
+then divide by three choices of starting vertex. Summing over \(j\), the
+sum of the smallest angles in units of \(\pi\) is
+\[
+ S_m=\frac13\sum_{j=1}^{\lfloor m/3\rfloor}\binom{m-3j+2}{2}.
+\]
+Adding the centre contributes a further
+\[
+ \frac m2\sum_{h=1}^{m-1}
+  \min\left(x_h,\frac{1-x_h}{2}\right),
+ \qquad x_h=\frac{2\min(h,m-h)}m,
+\]
+by the base angles of an isosceles triangle. This includes antipodal
+pairs, whose contribution is zero.
+
+\textbf{The exact nine-point value.}
+Use the unit regular heptagon with vertices \(P_j=e^{2\pi\mathrm i j/7}\)
+for \(0\le j<7\). Complete inward equilateral triangles on \(P_1P_2\)
+and \(P_5P_6\), with respective apices \(E,F\). Their coordinates are
+\[
+ E=d e^{3\pi\mathrm i/7},\qquad F=\overline E,
+ \qquad d=\cos(\pi/7)-\sqrt3\sin(\pi/7)=2\sin u.
+\]
+The formula subtracts the equilateral altitude from the heptagon's
+apothem.
+
+The three side directions of a triangle, taken modulo \(\pi\), cut a
+circle of circumference \(\pi\) into gaps equal to the three angles.
+Thus the smallest angle is the least pairwise circular distance between
+these directions. This also gives zero for collinear triples.
+
+In units of \(u\), put \(x=\beta/u\), so \(1.42<x<1.43\).
+The directions of \(P_j-E\) in index order are
+\[
+ -2,\quad 11,\quad25,\quad38,\quad-36+x,\quad-24,\quad-12-x.
+\]
+Indeed, \(1-E=(2\cos(2u)-1)e^{-2\mathrm i u}\).
+The next two directions follow from the equilateral triangle, and
+reflection about the ray through \(E\) gives the fourth.
+Factoring out \(P_4\) or \(P_6\) gives the corrections \(\pm\beta\).
+The ray to \(P_5\) passes through the origin.
+
+The direction of \(P_j-P_i\) modulo \(42\) is \(21+6(i+j)\).
+The following table gives the smallest angles in units of \(u\),
+using circular distances modulo \(42\).
+\[
+\begin{array}{c|l|c}
+ i& EP_iP_j\text{ for }j=i+1,\ldots,6&EFP_i\\ \hline
+ 0&13,\ 7,\ 1,\ 3+x,\ 9,\ 10+x&4\\
+ 1&14,\ 7,\ 3-x,\ 3,\ 9-x&1+x\\
+ 2&13,\ 9-x,\ 3,\ 3-x&1\\
+ 3&10+x,\ 9,\ 3+x&2+x\\
+ 4&12-x,\ 9+x&2+x\\
+ 5&12-x&1\\
+ 6& &1+x
+\end{array}
+\]
+The outer triangles contribute \(252\) units by the formula for \(S_7\).
+Each apex alone contributes \(162-x\) units, and the last column sums
+to \(12+4x\). The resulting mean is
+\[
+ \frac{u}{84}\bigl(252+2(162-x)+12+4x\bigr)
+ =\frac\pi6+\frac{\beta}{42}.
+\]
+% Independent verification by the cosine rule using Python and Arb.
+% The sum in units of pi is in (14.06779200067299,14.06779200067300).
+% The certified mean in degrees is in (30.14526857,30.14526858).
+
+\textbf{Why move points into the interior?}
+In fact a regular \(m\)-gon is optimal among sets in convex position.
+Fix three positive gaps \(r,s,t\) summing to \(m\) and place them along
+the boundary of an arbitrary convex \(m\)-gon, with a uniform starting
+vertex and a uniform choice of traversal direction.
+
+Consider the angle opposite the gap \(s\). It is the polygon's interior
+angle at the chosen vertex minus the two angles cut off by the chords
+spanning \(r\) and \(t\) edges. For a chord spanning \(r\) edges, the
+angles cut off at its two ends sum to the exterior turns at the \(r-1\)
+intermediate vertices, by the angle sum of the polygon cut off by the
+chord. Both sides are zero for \(r=1\). Each end is equally likely, so
+the mean cut at one end is \((r-1)\pi/m\). The expected angle opposite
+\(s\) is therefore
+\[
+ \pi-\frac{2\pi}{m}-\frac{(r-1)\pi}{m}-\frac{(t-1)\pi}{m}
+ =\frac{s\pi}{m}.
+\]
+The expected minimum cannot exceed the smallest of the three means.
+The regular polygon achieves equality for every gap pattern. Averaging
+over the patterns proves the claim. Moreover, the sum for \(S_m\)
+is asymptotic to \(m^3/54\) by a Riemann sum, so the best convex mean
+tends to \(\pi/9=20^\circ\).
+
+\textbf{All the strictly convex equality cases.}
+For \(m\ge6\) the answer depends on parity.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+ \item For odd \(m\), only the regular polygon is optimal.
+ \item For \(m=2h\), take two concentric regular \(h\)-gons, rotate
+ one through \(\delta=\pi/h\) relative to the other and interlace their
+ vertices. The radii \(R,r\) may be chosen arbitrarily subject to
+ \[
+   \cos\delta<r/R<\sec\delta.
+ \]
+ These are exactly the strictly convex maximisers.
+\end{itemize}
+
+At equality, in every triangle each smallest gap must face a smallest
+angle. Indeed, each such angle has the same average as the minimum in
+the gap argument, and dominates it term by term. The converse follows
+by the same averaging.
+
+Write the vertices in cyclic order as \(P_i\), with subscripts modulo
+\(m\). The gaps \(1,1,m-2\) force all sides equal. The gaps \(2,2,m-4\)
+force
+\[
+ |P_iP_{i+2}|=|P_{i+2}P_{i+4}|.
+\]
+Since the sides are equal, the interior angles at \(P_{i+1}\) and
+\(P_{i+3}\) agree by the cosine rule. This proves regularity for odd
+\(m\). For \(m=2h\), the exterior turns alternate and two successive
+turns sum to \(2\pi/h\). The shift by two vertices is therefore a
+rotation through \(2\pi/h\). Indeed, the rotation taking the first
+oriented side to the third takes every side to the one two places ahead.
+Each parity class forms a regular \(h\)-gon about the same centre.
+A vertex of one class is equidistant from its two neighbours in the
+other, so it lies on the bisector of their central angle. The rotation
+centre is interior, fixing the cyclic order. Strict convexity requires
+each vertex to lie beyond the chord between its neighbours, giving
+precisely the stated inequalities.
+
+\begin{center}
+\begin{tikzpicture}
+ \foreach \off/\ratio in {0/1,5/0.78}{
+  \begin{scope}[xshift=\off cm]
+   \draw[BookGray,dotted] (0,0) circle (1.52);
+   \draw[book auxiliary] (0:1.52)--(90:1.52)--(180:1.52)--(270:1.52)--cycle;
+   \draw[BookGreen,thick,densely dotted] (45:{1.52*\ratio})
+      --(135:{1.52*\ratio})--(225:{1.52*\ratio})--(315:{1.52*\ratio})--cycle;
+   \draw[book boundary] (0:1.52)
+      \foreach \j in {0,...,3}{--({90*\j+45}:{1.52*\ratio})--({90*\j+90}:1.52)};
+   \foreach \j in {0,...,3}{
+    \fill[BookBlue] ({90*\j}:1.52) circle (2pt);
+    \path[book region] ({90*\j+45}:{1.52*\ratio}) circle (2.3pt);
+   }
+   \node at (0,-1.96) {\(r/R=\ratio\)};
+  \end{scope}
+ }
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{Both octagons attain the convex
+maximum. The dashed and dotted squares show the two parity classes.}
+\end{center}
+
+For sufficiency, fix a vertex of radius \(R\), scale \(R\) to one
+and write \(x=r/R\). The distance \(d_j\) to a vertex \(j\) steps away
+in either direction satisfies
+\[
+ d_j^2=1+x_j^2-2x_j\cos(j\delta),\qquad
+ x_j=\begin{cases}1&j\text{ even},\\x&j\text{ odd}.\end{cases}
+\]
+We claim \(d_1<\cdots<d_{h-1}\). For \(1\le j\le h-2\),
+if \(j\) is even, \(d_{j+1}^2-d_j^2\) is increasing in
+\(x\ge\cos\delta\), so substitution of \(\cos\delta\) bounds it below by
+\[
+ 2\sin\delta\sin((j+1)\delta)-\sin^2\delta>0.
+\]
+If \(j\) is odd the difference is strictly decreasing for
+\(x>\cos\delta\). Substitution of \(\sec\delta\) gives the strict lower bound
+\[
+ 2\tan\delta\sin((j+1)\delta)-\tan^2\delta
+ \ge\tan^2\delta(2\cos\delta-1)\ge0.
+\]
+Also \(d_h>d_{h-2}\) by the same-parity formula. These comparisons
+hold from either parity class since the interval for \(x\) is invariant
+under reciprocation.
+
+Compare a smallest gap \(s\) with a larger one \(t\) at their common
+endpoint. Its shorter cyclic distance for \(t\) is
+\(\min(t,2h-t)>s\), since \(2h-t\) includes two gaps. If this distance
+is \(h\), then \(s\le\lfloor h/2\rfloor\le h-2\), so \(d_h>d_s\)
+still holds. Equal gaps give equal distances. Thus every smallest gap
+indeed corresponds to a shortest side.
+
+\textbf{Certifying the small-case upper bounds.}
+We may perturb the points into general position, since the smallest angle
+is continuous at every triple of distinct points. Choose a hull vertex
+\(P_0\) as the origin, with all other points in the right half-plane.
+Label them in increasing order of polar angle. Measure directions in
+units of \(\pi\). Let \(t_i\) be the direction of \(P_0P_i\), after a common
+shift into \([0,1]\). For \(0<i<j\), unwrap the direction \(x_{ij}\)
+of \(P_iP_j\) into \([t_j,1+t_i]\).
+
+The angles of \(P_0P_iP_j\), in vertex order, are
+\[
+ (t_j-t_i,\ 1+t_i-x_{ij},\ x_{ij}-t_j).
+\]
+For \(0<i<j<k\), write \(s_{ijk}=1\) for counterclockwise orientation
+and \(-1\) otherwise. The three edge directions lie in \([t_j,1+t_j]\),
+so the angles of \(P_iP_jP_k\) are
+\[
+ \bigl(s_{ijk}(x_{ik}-x_{ij}),\
+       1+s_{ijk}(x_{ij}-x_{jk}),\
+       s_{ijk}(x_{jk}-x_{ik})\bigr).
+\]
+
+The orientation signs obey a useful restriction. Write
+\(P_i=(X_i,Y_i)\) and set \(u_i=Y_i/X_i,\ v_i=1/X_i\).
+The \(u_i\) increase, and the transformation preserves each triple's
+orientation, as is seen by multiplying the rows of the orientation
+determinant by the positive \(X_i\).
+For \(i<j<k<l\), the list
+\[
+ s_{ijk},\ s_{ijl},\ s_{ikl},\ s_{jkl}
+\]
+changes sign at most once. Indeed, interpolate the four transformed
+points by a cubic \(Au^3+Bu^2+Cu+D\). The second divided difference on
+any triple is \(A\) times the sum of its three abscissae plus \(B\).
+These sums increase along the displayed list, and the signs of the
+divided differences are the orientation signs.
+
+For each retained pattern, denote the three angle expressions of a
+triple \(T\) by \(a_{T,r}\), \(1\le r\le3\). Maximise \(\sum_T z_T\)
+subject to \(0\le z_T\le a_{T,r}\) for every \(r\), allowing the direction
+variables to be free. This linear programme is an upper bound because
+every actual configuration of this pattern supplies a feasible solution.
+
+The first calculation gives the following bounds on the sum in units
+of \(\pi\). The case \(n=3\) is immediate.
+\[
+\begin{array}{c|rrrrrr}
+ n&4&5&6&7&8&9\\ \hline
+ \text{Sign patterns}&2&8&62&908&24\,698&1\,232\,944\\
+ \text{Upper bound}&1&2&4&20/3&10&14.18356
+\end{array}
+\]
+For reproducibility, generate patterns recursively, appending signs
+\(s_{ijm}\) in lexicographic order when adding index \(m\). Reject a
+branch as soon as a completed four-index list changes sign twice.
+All these operations use integers.
+
+The following certificate test makes the upper bounds independent of
+floating-point solver tolerances. Find nonnegative integer weights
+\(w_{T,r}\) with \(\sum_r w_{T,r}\ge d\) for each \(T\) and some integer \(d>0\). Collect
+coefficients to write
+\[
+ \sum_{T,r}w_{T,r}a_{T,r}=b+\sum_e c_e x_e ,
+\]
+where the variables \(x_e\) include the \(t_i\). Since the actual
+directions lie in \([0,2]\), it suffices to check
+\[
+ b+2\sum_e\max(c_e,0)\le d\,U
+\]
+for the claimed bound \(U\). This follows by multiplying each minimum
+by \(d\) and bounding it by the corresponding weighted sum.
+The linear programme's dual supplies candidate weights. The displayed
+integer inequality is the final test.
+
+For \(n\le8\) these upper bounds coincide with the construction values.
+At equality for \(n=6,7,8\), we can also recover all the directions.
+Impose the sharp bound as a lower bound on \(\sum_T z_T\), set
+\(t_1=0\) by rotation, and minimise and maximise every direction.
+The calculation gives
+\[
+\begin{array}{c|ccc}
+ n&6&7&8\\ \hline
+ \text{Patterns reaching equality}&1&8&1\\
+ \text{Distinct direction tables}&1&2&1\\
+ \text{Possible index of the centre}&3&3,4&4
+\end{array}
+\]
+Every direction interval is a singleton. The resulting tables are
+exactly those of the regular \((n-1)\)-gon with its centre inserted
+at the indicated index in the radial order. The two orders for the
+hexagon come from a collinear triple. The directions determine the
+configuration up to similarity, since after fixing one triangle we can
+recover each other point by intersecting two nonparallel lines.
+The argument includes collinearities by taking limits of perturbations.
+
+\textbf{All equality cases at four and five points.}
+The direction calculation also gives a sum at most \(5\pi/6\) for
+four points with triangular hull, and at most \(5\pi/3\) for five
+with triangular hull. Points on hull edges can be perturbed inwards,
+so these bounds include such degeneracies.
+
+With four or five points in strictly convex position, the convex
+averaging proof forces equality of the two base angles in every
+triangle of consecutive vertices. Indeed, both correspond to gaps
+of one edge, so both must realise the minimum. Thus all polygon sides
+are equal and every interior angle is at least \(60^\circ\).
+Conversely these conditions make all diagonals at least as long as
+a side. They suffice, since every triple contains a polygon side.
+This classifies the four-point maximisers as rhombi with angles in
+\([60^\circ,120^\circ]\). It also gives the strictly convex five-point maximisers.
+
+For a quadrilateral hull with a fifth point on an edge, the same
+argument applies by continuity, except that the flat corner alone
+cannot force equality of adjacent lengths. The other four corners
+still force all five sides equal. Thus the convex pentagon description
+includes a possible flat corner.
+
+It remains to consider a point \(O\) strictly inside a quadrilateral
+\(ABCD\). Label the corners cyclically so that \(O\) lies in both closed
+triangles \(ABC\) and \(ABD\), choosing the side \(AB\) of the region
+containing \(O\) in the subdivision by the diagonals.
+Write \(a,b,c,d'\) for the successive angles around \(O\), starting
+with \(\angle AOB\). Then \(a+b,a+d'\ge\pi\).
+
+In the four triangles \(AOB,AOC,BOD,COD\), bound the minimum by the
+average of the two angles away from \(O\). These bounds sum to
+\[
+ 2\pi-\tfrac12\bigl(a+(c+d')+(b+c)+c\bigr)=\pi-c.
+\]
+For the other six triangles use the individual angles
+\[
+ \angle BAC,\quad\angle ABD,\quad\angle CAD,\quad
+ \angle CBD,\quad\angle ADO,\quad\angle BCO.
+\]
+Their sum is \(2\pi-(\angle ODC+\angle OCD)=\pi+c\).
+Equality requires \(OA=OB\) and \(OC=OD\), and either nondegenerate
+diagonal triangle forces the two common lengths equal. If both are
+degenerate, the two diagonal triangles contribute zero. Equality then
+requires the four outer triangles to contribute \(\pi\) and the four
+triangles through \(O\) and adjacent corners to contribute \(\pi\).
+Equality in the base-angle bounds for the latter again forces all
+four radii equal.
+
+The remaining equality cases are four points on a circle
+together with its centre, with all central gaps in \([60^\circ,180^\circ)\)
+and a largest and a smallest gap opposite each other. Indeed, equality
+in the selected angles requires
+\(a\ge\max(b,d')\) and \(c\le\min(b,d')\), and every outer side must
+be at least a radius. Conversely, under these conditions both \(b,d'\)
+are at most \(120^\circ\), and both diagonals subtend minor arcs of
+at least \(120^\circ\). Hence all the selected angles are minima.
+
+\textbf{The nine-point certificate.}
+The initial bound \(14.18356\) leaves a gap. The direction variables
+need to describe straight segments with mutually consistent lengths.
+The sine rule provides the missing constraints.
+
+Use \(14.06769\) as a preliminary cutoff. Sum the bounds for the nine eight-point subsets and divide by six,
+since each triple survives six deletions. This first test leaves
+\(31\,484\) patterns, or \(15\,756\) up to reflection.
+Applying the direction programme to these leaves \(466\).
+Grouping by relabelling and reflection gives \(77\) classes.
+To do the grouping, traverse the hull in either direction from every
+possible starting point and permute the interior labels, reversing all
+orientation signs under reflection. Use the lexicographically largest
+resulting sign list as the class representative for comparison.
+
+\emph{Tightening the angle intervals.}
+Let \(a\) denote an angle in units of \(\pi\), \(e\) its opposite
+edge and \(T\) its triangle. Write \(l_e\) for the logarithm of the edge
+length and \(b_T\) for the logarithm of twice the circumradius.
+The sine rule reads
+\[
+ l_e-b_T=f(a),\qquad f(a)=\log\sin(\pi a).
+\]
+We work with noncollinear triples and pass to limits afterwards.
+Since \(f''(a)=-\pi^2\csc^2(\pi a)<0\), a secant bounds \(f\) from
+below and any tangent bounds it from above.
+
+Set \(S=2^{38}\), \(R=2^{19}\) and
+\(g=\lfloor14.067792S\rfloor/S\). The construction exceeds \(g\).
+For each class carry out the following finite procedure.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item Impose \(\sum_T z_T\ge g\). Bound each of the \(252\) angles
+above and below by linear programming. Round the endpoints outwards
+to multiples of \(1/R\), intersecting with \([0,1]\).
+\item On each current interval \([p,q]\) of positive length contained
+in \([0.001,0.999]\), impose the secant lower bound for \(l_e-b_T\).
+For every triangle having at least one such secant, impose tangent
+upper bounds for all three angles at
+\[
+ p+\lambda(q-p),\qquad
+ \lambda\in\{1/6,1/2,5/6\},
+\]
+using each angle's own interval and clipping the tangency points to
+\([0.001,0.999]\).
+\item Discard the class if infeasibility or an upper bound below \(g\)
+is certified. Otherwise recompute the angle intervals, intersect them
+with the previous intervals and repeat, rebuilding the secants and
+tangents.
+\end{enumerate}
+The first three rounds exclude \(67,8,1\) classes, respectively.
+The last class has the orientation pattern of the proposed configuration.
+After eight rounds every angle differs from its proposed value by
+less than \(0.000047\) in units of \(\pi\).
+
+\emph{Certifying the arithmetic.}
+For an upper line \(ma+b\), round the slope down and the intercept
+up to multiples of \(1/S\), adding \(2/S\) to the intercept.
+For a lower line round both down. These give valid inequalities
+throughout \([0,1]\). The rounding uses enclosing intervals for the
+transcendental quantities.
+
+For constraints \(My\le b\) and known bounds \(|y_i|\le B_i\), any
+nonnegative multiplier vector \(v\) gives the rigorous lower bound
+\[
+ c^\mathsf{T}y\ge
+ -v^\mathsf{T}b-\sum_i B_i\bigl|c_i+(M^\mathsf{T}v)_i\bigr|.
+\]
+For \(c=0\), a positive right-hand side proves infeasibility.
+Round candidate dual multipliers to nonnegative multiples of
+\(2^{-43}\) and evaluate this expression with integers after clearing
+denominators.
+
+The direction and minimum-angle bounds are \(2\) and \(1\).
+Normalise \(l_{01}=0\) by scaling. Join two edge variables if their
+opposite angles in a common triangle both admit secants. The graph
+has diameter at most three in every round, checked by graph search.
+On a secant interval \(-6<f(a)\le0\), so adjacent logarithms differ
+by at most six. Hence \(|l_e|\le18\) and \(|b_T|\le24\) for the
+circumradius variables used.
+
+\emph{Closing the remaining interval.}
+Let \(a^*\) denote the corresponding angle of the proposed placement.
+Suppose a competitor in the remaining class has at least its score,
+and put
+\[
+ r=\max_a|a-a^*|.
+\]
+If \(r>0\), divide all changes in the direction and logarithm variables
+by \(r\), denoting these normalised changes by \(\Delta\).
+Write \(A=\Delta a\). Then \(|A|\le1\), with equality somewhere.
+For \(\delta=1/1000\), Taylor's theorem gives
+\[
+ -C_a\le \Delta l_e-\Delta b_T-f'(a^*)A\le0,
+ \qquad
+ C_a=\frac{\pi^2\delta}
+ {2\min\{\sin^2(\pi(a^*-\delta)),\sin^2(\pi(a^*+\delta))\}}.
+\]
+Here we used \(r<\delta\) and concavity.
+
+For each triangle introduce \(Z_T\), the change in its minimum divided
+by \(r\). Impose \(Z_T\le A\) for every angle attaining the minimum
+in the proposed triangle, together with \(\sum_T Z_T\ge0\).
+There are \(110\) such active inequalities, counting ties.
+All these constraints are linear in the normalised changes.
+
+After fixing the first direction, its normalised change is zero.
+Directions of incident edges differ in their normalised changes by at
+most one. Any two edges are connected by at most two such steps, so
+the direction bound is two. On the required neighbourhood
+\(|f'|<44\), which similarly gives bounds \(180\) and \(230\) for
+\(|\Delta l_e|\) and \(|\Delta b_T|\). Also \(|Z_T|\le1\).
+
+Applying the same integer certificate test to the \(504\) objectives
+\(\pm A\) gives
+\[
+ |A|<0.25\qquad\text{for every angle}.
+\]
+This contradicts the definition of \(r\). Thus all angles agree with
+the proposed configuration, proving uniqueness up to similarity.
+A collinear maximiser is also excluded, since its perturbations would
+have to lie in the final angle intervals, all bounded away from zero.
+
+\answer{M_9=\frac\pi6+\frac1{42}
+ \arctan\frac{2\sin(\pi/42)\sin(5\pi/7)}
+ {1-2\sin(\pi/42)\cos(5\pi/7)}.}
+
+% The companion Python verifier angle_certificate.py contains the full
+% enumeration, integer checks, sign grouping and interval calculations.
+% In the first LP use scipy.optimize.linprog with method='highs-ds'.
+% Dual weights are minus the inequality marginals. For n <= 8 first
+% try d=10**9 and w=max(0,round(d*lambda))+1 componentwise. For tight
+% cases try d in (3,6,9,12,18,24,36,48,60,72,96,120,180) without +1.
+% The eight-point deletion totals use common denominator 3*10**9.
+% For n=9 use d=10**10 with +1. If the anchor is deleted, P_1 is
+% a hull vertex and its radial ordering is obtained from s_1jk.
+% The cutoff 14.06769 includes the 446 additional sign patterns
+% missed by the earlier 14.07-10**(-6) filter. All 446 are excluded.
+% For equality at n=6,7,8 use rational dual reconstruction. The largest
+% individual multiplier denominators were 30,2574,42 respectively.
+% In the final class, indices of P_0,...,P_6,E,F of the construction
+% in the radial labelling are 8,0,1,2,3,6,7,4,5.
+% Active shortest-side ties were checked over the 42nd cyclotomic field.
+% For the local programme round f' down to a multiple of 1/S, round
+% C_a up and enlarge both sides by 2/S. All 504 bounds are below
+% 0.249046. No floating-point optimality tolerance is used as proof.
+
+\textbf{Ten points.}
+Take a regular nonagon and its centre.
+The outer triples give \(S_9=(28+10+1)/3=13\) in units of \(\pi\).
+There are nine pairs at each of the four cyclic distances from one to
+four. Adding the centre therefore gives the total
+\[
+ 13+9\left(\frac29+\frac5{18}+\frac16+\frac1{18}\right)
+ =\frac{39}{2}.
+\]
+We show that this is sharp. As before we first work in general position.
+
+The key computational saving is to bound \emph{every} nine-point
+orientation pattern once, then reuse the results. Let \(B(s)\) be a
+certified direction bound for a nine-point pattern \(s\), in units of
+\(\pi\). For a ten-point pattern let \(s_i\) denote the pattern left after
+deleting point \(i\). Since a triple survives seven deletions, any
+competitor with total at least \(39/2\) must satisfy
+\[
+ \sum_{i=0}^9 B(s_i)\ge 7\cdot\frac{39}{2}=136.5.
+\]
+Here the direction bound depends on the pattern. Replacing every
+\(B(s_i)\) by the same bound for \(M_9\) would lose this test.
+
+To identify equivalent tables, extend the orientation signs to an
+alternating array \(s_{ijk}\), with zero for a repeated index. For each
+candidate anchor \(i\), compute
+\[
+ r_i(j)=\#\{k:s_{ijk}<0\}\qquad(j\ne i).
+\]
+For a hull vertex these are the distinct ranks in angular order, starting
+at zero. Conversely, if the ranks are distinct, the ray of rank zero
+has all the others on one side, so \(i\) is a hull vertex. Order the other
+points by these ranks and take the lexicographically largest sign list
+over all such anchors and over both reflections. Reflection reverses
+the order and negates oriented signs. When the original anchor is
+deleted, the point of rank zero remains a hull vertex and can serve as
+the new anchor.
+
+The complete enumeration gives the following counts.
+\[
+\begin{array}{l|r}
+ \text{Nine-point lists up to the above equivalence}&158\,830\\
+ \text{Ten-point lists before pruning}&112\,018\,190\\
+ \text{Passing the deletion test}&765\,016\\
+ \text{Remaining up to equivalence}&62\,142\\
+ \text{Reaching the cutoff in the direction bound}&801
+\end{array}
+\]
+For the ten-point lists, start with each nine-point list and append
+the \(28\) signs involving the last point and two non-anchor points.
+For each new sign try both values and enforce the one-change rule on
+every newly completed four-index list. For the deletion and direction
+tests use the integer dual bound above with \(d=10^9\), rounding the
+nonnegative multipliers times \(d\) to the nearest integer and adding one.
+
+One surviving class is the centred nonagon. In this class the direction
+programme itself proves the exact bound \(39/2\). For each of the
+other \(800\) classes use the sine-rule procedure with the same \(S,R\)
+and with
+\[
+ g=\frac{\lfloor19.499999 S\rfloor}{S}.
+\]
+First enclose all \(360\) angles by minimising and maximising them
+under the score cutoff. At each subsequent pass rebuild all the log-sine
+bounds. If the class survives, it suffices to tighten the intervals of
+at most three angles before the next pass. To choose them, rank the
+available secants by the product of their dual multiplier and the
+positive part of \(f(a)-(l_e-b_T)\) at the proposed linear optimum.
+This choice only affects speed. Every new endpoint is verified by the
+integer inequality, and every log-length graph used has diameter at
+most three. The numbers of classes excluded on successive passes are
+\[
+ \begin{array}{c|rrrr}
+ \text{Pass}&1&2&3&4\\ \hline
+ \text{Excluded}&763&32&4&1
+ \end{array}
+\]
+so all competitors outside the centred nonagon class are strictly below
+the target.
+
+For equality in the remaining class, index the centre by \(5\) in radial
+order from the anchor \(0\). Write \(j'=j-\mathbf 1_{j>5}\) for the
+nonagon index of an outer point. In units of \(\pi/18\), the directions
+of the construction for \(i<j\) are
+\[
+ d_{ij}=\begin{cases}
+   9+2(i'+j'),&i,j\ne5,\\
+   4j',&i=5,\\
+   4i'+18,&j=5.
+ \end{cases}
+\]
+Impose the total \(39/2\) as a lower bound. Extremising each of the
+\(45\) directions relative to the first gives equal endpoints congruent
+to \(d_{ij}-d_{01}\) modulo \(36\) in these units. To check these exact
+equalities, include nonnegativity of the minima as explicit inequalities.
+For each minimisation of \(c^{\mathsf T}y\) under \(My\le b\), reconstruct
+rational multipliers \(v\ge0\) of denominators at most \(10^6\), verify
+\(v^{\mathsf T}M=-c^{\mathsf T}\), and use the exact lower bound
+\(-v^{\mathsf T}b\). The same check gives the total bound.
+Thus the directions determine the centred nonagon up to similarity.
+The conclusion also holds for a putative maximiser with collinearities.
+Take a sequence of general-position perturbations and a subsequence
+with fixed labelling and sign list. The limiting directions would have
+to be those of the centred nonagon, which has no collinear triple.
+
+\answer{M_{10}=\frac{39\pi}{2\binom{10}{3}}
+               =\frac{13\pi}{80}=29.25^\circ.}
+% The standalone Python certificate angle_ten.py generates all sign
+% lists and verifies the bounds. It needs no auxiliary data files.
+% Different LP bases may change which secants are useful.
+
+\textbf{Eleven points. A strict local maximum.}
+Here the best construction found has eight hull vertices and three
+interior points. Its mean exceeds \(28.6079451488^\circ\). We prove
+strict local optimality up to similarities and a separate global
+upper bound. The two bounds leave a gap.
+
+Put \(\omega=e^{i\pi/3}\), \(t=e^{i\phi}\) and
+\[
+ X=t^{-3},\qquad Y=\omega^{-1}t^{-2},\qquad Z=\omega^{-1}t^{-1}.
+\]
+Use the following points in the complex plane.
+\[
+\begin{array}{c|cccc}
+ j&0&1&2&3\\ \hline
+ P_j&\omega+X&X+Y&\omega X+Y&\omega X+Z\\[2pt]
+ j&4&5&6&7\\ \hline
+ P_j&\omega^{-1}+\omega X&\omega^{-1}&1&\omega\\[2pt]
+ j&8&9&10&\\ \hline
+ P_j&\omega X&0&X&
+\end{array}
+\]
+Choose the unique root of
+\[
+ |P_1-P_3|^2-|P_1-P_7|^2=0,\qquad
+ 73.5347305486^\circ<\phi<73.5347305487^\circ .
+\]
+The equality of lengths fixes the one remaining angle in a
+construction with many unit distances.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.6]
+ \pgfmathsetmacro{\p}{73.53473055}
+ \coordinate (P9) at (0,0);
+ \coordinate (P6) at (1,0);
+ \coordinate (P5) at (-60:1);
+ \coordinate (P7) at (60:1);
+ \coordinate (P8) at ({60-3*\p}:1);
+ \coordinate (P10) at ({-3*\p}:1);
+ \path (P10) ++(60:1) coordinate (P0);
+ \path (P10) ++({-60-2*\p}:1) coordinate (P1);
+ \path (P8) ++({-60-2*\p}:1) coordinate (P2);
+ \path (P8) ++({-60-\p}:1) coordinate (P3);
+ \path (P8) ++(-60:1) coordinate (P4);
+ \path[book region] (P8)--(P9)--(P10)--cycle;
+ \draw[book boundary] (P0)--(P1)--(P2)--(P3)--(P4)--(P5)--(P6)--(P7)--cycle;
+ \draw[book auxiliary] (P3)--(P1)--(P7);
+ \foreach \i/\a in {0/85,1/125,2/180,3/220,4/275,5/315,6/0,7/38,
+                    8/200,9/315,10/110}{
+   \fill[BookBlue] (P\i) circle (1.8pt);
+   \path (P\i) ++(\a:0.19) node {\(\i\)};
+ }
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{The shaded inner triangle is equilateral.
+The two dashed segments have equal length. The labels are the indices \(j\).}
+\end{center}
+
+\emph{Why a first-order calculation suffices.}
+Pin \(P_9=0\) and \(P_6=1\), removing translations, rotations and
+scaling. This leaves 18 real coordinates. At each triangle call an
+angle active if it attains the minimum. For a triangle \(T\), denote the
+row gradients of its active angles, in vertex order, by
+\(g_{T,0},\ldots,g_{T,m_T-1}\). A gradient is particularly simple.
+For the angle at \(P_k\) between \(P_i,P_j\) put
+\(s=\operatorname{sign}\operatorname{Im}((P_j-P_k)/(P_i-P_k))\).
+Its differential on a displacement \(v\) is
+\[
+ s\operatorname{Im}\left(
+ \frac{v_j-v_k}{P_j-P_k}-\frac{v_i-v_k}{P_i-P_k}\right).
+\]
+This follows by differentiating the difference of the two direction
+arguments. All 165 triangles here are noncollinear.
+
+The following two facts form a local certificate.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+ \item There are weights \(\lambda_{T,j}>0.11\), summing to one on
+ each triangle, with \(\sum_{T,j}\lambda_{T,j}g_{T,j}=0\).
+ \item The matrix of rows \(g_{T,j}-g_{T,0}\) for \(j>0\) contains
+ an invertible \(18\times18\) submatrix \(C\) with
+ \(\|C^{-1}\|_\infty<22\), using the maximum absolute row sum.
+\end{enumerate}
+If \(d=\|v\|_\infty>0\) in real coordinates, at least one triangle
+has active derivatives differing by more than \(d/22\), by the
+second fact. The weighted average on that triangle exceeds the
+least derivative by more than \(0.11d/22=d/200\). On every other
+triangle the weighted average is at least the minimum. Summing
+and using the first fact yields
+\[
+ \sum_T\min_j g_{T,j}v<-d/200.
+\]
+The new minimum on each triangle is bounded above by the least
+of its originally active angles evaluated at the new points.
+Consequently the change in the sum of angles is at most
+\(-d/200+O(d^2)\), proving strict local optimality.
+
+One can take \(0<d\le10^{-6}\). All sides exceed \(0.999\) and
+all angles are at least \(0.001\) radians from \(0\) and \(\pi\).
+The relative complex change \(w\) of any side has modulus below
+\(3d\), so no angle wraps or changes sign. The logarithm series gives
+\[
+ |\arg(1+w)-\operatorname{Im} w|
+ \le\frac{|w|^2}{2(1-|w|)}.
+\]
+There are two arguments per triangle, giving a total error below
+\(1500d^2<d/200\).
+
+\emph{Reproducing the certificate.}
+The following details specify the finite checks, including a rational
+witness for all the free weights. Use 192-bit Arb interval arithmetic.
+The equation for \(\phi\) has opposite signs at the endpoints, and
+its derivative with respect to radians has absolute value greater
+than one throughout the bracket. Differentiate the coordinates using
+\(X'=-3iX,\ Y'=-2iY,\ Z'=-iZ\). Bisect 80 times.
+
+Expand every squared distance as a Laurent polynomial in \(t\) by
+replacing conjugates of \(t,\omega\) by their inverses and reducing
+\(\omega^2=\omega-1\). These identities and the defining equation
+for \(\phi\) give all shortest-side ties. Every inactive side is
+longer than the shortest by more than \(0.02\), checked by intervals.
+Exactly 33 triangles have two active angles and five have three.
+Summing one active angle per triangle using the absolute argument
+of the side ratio gives the following enclosure for this configuration.
+\[
+ 28.6079451488^\circ<\mathbb E[\alpha]<28.6079451489^\circ.
+\]
+
+List triples lexicographically in increasing indices. Use the free real
+parts in increasing index order followed by the free imaginary parts.
+Index the 43 gradient differences from zero in the order just
+specified. The rows for \(C\), in order, are
+\[
+ (9,19,14,5,18,42,24,35,30,0,13,36,31,25,15,3,40,10).
+\]
+For the other rows use the following weights in units of \(10^{-6}\),
+in increasing order of the unused indices.
+\[
+\begin{gathered}
+ 879875,367925,879875,879875,586517,879875,879875,\\
+ 879875,879875,120125,120125,879875,879875,751954,\\
+ 120125,661121,120125,120125,120125,120125,120125,\\
+ 120125,120125,120125,343260
+\end{gathered}
+\]
+Let \(b\) be the sum of all first gradients \(g_{T,0}\) plus the
+weighted sum of the unused rows. Assign the selected rows the entries
+of \(-bC^{-1}\). The first weight of each triangle is one minus the
+sum of its other weights. These definitions enforce the gradient
+identity exactly. Interval inversion verifies
+\(\|C^{-1}\|_\infty<14.15\) and all weights exceed \(0.12012\).
+% The local mode of angle_eleven.py verifies all of these enclosures.
+
+\textbf{A global bound for eleven points.}
+It would be expensive to generate every eleven-point sign list.
+Instead, start with the best ten-point deletion of a hypothetical
+competitor. As before, all sums in this calculation are in units
+of \(\pi\). We give details so that the upper bound can be reproduced
+independently of the numerical search for the construction.
+
+For each ten-point sign list, the sum of the ten nine-point upper
+bounds, divided by seven, is an upper bound on its total. Rerun
+the ten-point enumeration above, this time retaining lists when
+the sum of those bounds is at least \(133.503744\). This leaves
+\(5\,371\,879\) lists in \(482\,147\) classes. Any omitted class has
+total less than \(133.503744/7<19.071965\).
+Solve the direction programme for every retained class and cap
+each bound at \(19.5\) by the ten-point result.
+
+The following enumeration uses the rational thresholds
+\[
+ B=19.071965,\qquad H=19.193333333<\frac{2879}{150}.
+\]
+Use \(B\) for all missing classes and as a floor on the other bounds.
+If an eleven-point configuration has mean at least \(28.79^\circ\),
+its eleven ten-point deletions have average total at least
+\(2879/150\), since each triple survives eight deletions.
+Choose a deletion whose actual total is largest. Its class therefore
+has upper bound \(b\ge H\), and \emph{all} eleven deletion totals
+are at most \(b\).
+
+Extend each such ten-point class by one new point. If the new point
+is interior, use the old anchor and insert it at each of the eight
+internal positions in the radial order. If it is on the hull, take
+one of its hull neighbours as anchor, allowing all old hull anchors
+and both traversal directions, and put it last. That neighbour is
+still a hull vertex after deletion, so these choices exhaust the
+possibilities in general position.
+
+There are 36 undetermined signs, one for each pair among the nine old
+non-anchor labels. Assign them in order of the larger index, breaking
+ties by the smaller. For each triple of old labels and the new label,
+retain only assignments consistent with at most one sign change in
+the four-triple list. To see how to implement this test, let the
+three old labels be \(i<j<k\), with old sign \(s\), and let
+\(a,b',c\) be the new signs for \(ij,ik,jk\), always taken in the
+new radial order. Insert \(s\) into the list \(a,b',c\) after
+\(3-m\) terms, where \(m\) old labels of this triple precede the
+new one. This is just the order obtained by omitting the four
+labels in reverse order. Already when the first two signs are known,
+we can reject a prefix if neither choice of the last sign works.
+
+For each complete list let \(u_i\) be the stored bound for the
+\(i\)-th deletion. Discard the list unless
+\[
+ \sum_{i=1}^{11}\min(b,u_i)\ge11H.
+\]
+The implementation keeps maxima in hash buckets, initially \(B\).
+It stores all old anchor choices and reflections. A collision can
+only increase a lookup bound. For deletion of the anchor, the first
+remaining point becomes the new anchor, as before.
+Regroup survivors by anchor and reflection, then solve the ordinary
+eleven-point direction programme with integer verification of its
+dual bound. The counts for this computation are
+\[
+\begin{array}{l|r}
+ \text{Eligible ten-point classes}&12\,545\\
+ \text{Completed extensions, with repetitions}&58\,045\,105\\
+ \text{Passing the deletion test, with repetitions}&2\,741\,132\\
+ \text{Eleven-point classes tested by linear programming}&418\,947
+\end{array}
+\]
+In this run the direction bound was below \(26.390833\) for all but
+15 classes. For those exceptions apply the same sine-rule
+relaxation as for nine points, now with 55 edge directions, 165
+triangle minima, 495 angles and cutoff
+\[
+ g=\frac{\lfloor 26.390833\,S\rfloor}{S},\qquad S=2^{38}.
+\]
+Enclose all angles at this cutoff before imposing the secants and
+tangents. The graph on edge lengths used to bound the logarithms
+again has diameter at most three. The first pass with the sine rule excludes all remaining classes.
+In particular all bounds are strictly below
+\(165\cdot28.79/180\) in units of \(\pi\).
+The deletion tests also have a strict margin since \(H<2879/150\).
+There are only finitely many lists, so the strict bound holds for the
+supremum. Perturbation covers collinearities as before. Thus
+\answer{28.6079451488^\circ<M_{11}<28.79^\circ.}
+% The global mode of angle_eleven.py implements the enumeration.
+% Attainment is proved separately below. The gap in the score remains.
+
+\textbf{Eleven points. What if some points merge?}
+A bound on the score leaves a compactness issue. After normalising
+the diameter to one, a maximising sequence might converge to fewer
+than eleven distinct points. In fact, we can find the exact best
+limiting score under this restriction.
+
+Write \(T(P)=\sum_{A\subseteq P,\ |A|=3}\alpha(A)/\pi\).
+For \(r\) distinct points with one distinguished point, let \(E\)
+be the sum in these units over triples omitting the distinguished
+point, and \(H\) the sum over triples containing it. Put
+\[
+ W_r(a,b)=aE+bH.
+\]
+The weights will compensate for points we remove.
+
+\keyidea{Fix a group \(C\) of \(j\) points. Keep the other \(11-j\)
+points and choose one representative of \(C\) uniformly. The expected
+value of \(W_{12-j}(1,j)\), with the representative distinguished,
+is exactly the total from triples using at most one point of \(C\).}
+
+Indeed, a triple using exactly one member of \(C\) survives with
+probability \(1/j\) and then receives weight \(j\). Write \(B_j\)
+for an upper bound on this expectation plus the score of all triples
+internal to \(C\). We use the following bounds, with all decimal
+entries interpreted as rationals.
+\[
+\begin{array}{c|rrrrrrrrr}
+ j&2&3&4&5&6&7&8&9&10\\ \hline
+ W_{12-j}(1,j)\ \le&
+ 26&24.600&22.284&18.978&15.084&10.834&6.834&3&0\\
+ B_j&
+ 26&24.934&23.284&20.978&19.084&17.501&16.834&17.068&19.5
+\end{array}
+\]
+The second row follows from the first and the small cases, using
+\(T(P)<14.068\) for nine points. In particular, the symbol \(B_j\)
+does not include triples with exactly two points in \(C\).
+
+\emph{The weighted certificate.}
+We use the orientation enumeration and integer dual test above, now
+requiring the three multipliers of a triple to sum to at least \(d\)
+times its weight. Use \(d=10^7\), rounding the scaled multipliers to
+the nearest nonnegative integers and adding one. A direct calculation
+suffices for \(4\le j\le8\). The last two columns are immediate.
+
+For the two larger programmes delete only undistinguished points.
+On summing the scores of the deletions we obtain
+\[
+ \sum_i W_{r-1}^{(-i)}(a,b)
+       =(r-4)aE+(r-3)bH.
+\]
+A triple avoiding the distinguished point uses three of the \(r-1\)
+possible deletions, and a triple containing it uses two.
+For \(j=3\) this gives
+\(\sum_i W_8^{(-i)}(2,5)=10W_9(1,3)\).
+Compute the eight-point bounds for every mark and every orientation
+class. Use their deletion sum divided by ten, rounded upwards to a
+multiple of \(1/d\), as the first nine-point bound. Apply the direct
+programme wherever this bound is at least \(24.5\). The largest
+remaining bound is less than \(24.600\).
+
+For \(j=2\) the useful identities are
+\[
+ \sum_i W_8^{(-i)}(7,10)=5W_9(7,12),\qquad
+ \sum_i W_9^{(-i)}(7,12)=42W_{10}(1,2).
+\]
+In the first identity the parent has nine points and in the second
+it has ten. Compute bounds on \(W_9(7,12)\) as before, with divisor
+five and direct checks whenever the preliminary bound is at least
+\(42\cdot26/9\). The mark is transported with its label through each
+change of anchor or reflection.
+
+Suppose \(W_{10}(1,2)\ge26\). Choose a deletion of largest actual
+weighted score \(W_9(7,12)\), and call its upper bound \(b\).
+Then \(9b\ge42\cdot26\). Extend every eligible marked class by one
+undistinguished point, using the same insertion procedure as for
+eleven points. Here there are seven internal slots, one end slot at
+each oriented hull anchor, and \(28\) signs to assign. With \(u_i\)
+the bound for each of the nine eligible deletions, keep only
+extensions satisfying
+\[
+ \sum_i\min(b,u_i)\ge42\cdot26.
+\]
+This is valid because each actual deletion score is at most \(b\).
+Reclassify by orientation and mark, and bound \(W_{10}(1,2)\) directly.
+The counts in one run were
+\[
+\begin{array}{l|r}
+ \text{Eligible marked nine-point classes before symmetry of the mark}&3\,272\\
+ \text{Marked extensions counted with repetitions}&7\,289\,308\\
+ \text{Passing the deletion test, with repetitions}&249\,664\\
+ \text{Distinct marked ten-point classes tested}&31\,807\\
+ \text{Integer upper bound at least }26&533
+\end{array}
+\]
+
+Here the ordinary ten-point theorem is particularly useful. Add
+\(2\sum_T z_T\le39\) to the direction programme. With the rational
+dual checks used for ten points, \(508\) of the \(533\) bounds are
+now strictly below \(26\). In another class, the regular nonagon
+with its centre marked, the bound is exactly \(26\). In that class,
+imposing \(E+2H\ge26\) and minimising \(E+H\) gives the certified
+lower bound \(39/2\). Here \(E,H\) in the programme are the corresponding
+sums of the \(z_T\). Thus equality requires equality in the ordinary
+ten-point theorem.
+
+For the remaining \(24\) classes impose the weighted cutoff
+\(g=\lfloor25.999999\,S\rfloor/S\), with \(S=2^{38}\).
+Bound all \(360\) angles and apply the sine-rule test above. The
+log-length graph has diameter at most three in each case. One pass
+excludes all \(24\) classes. The certified bounds are strict in
+every discarded class. Perturbation and passage to a subsequence of
+fixed orientation class therefore cover collinearities and equality
+limits. In the surviving class the relative directions at equality
+are the ten-point directions already computed. They force the
+distinguished point to be the centre, at radial index \(5\). In
+particular, a sequence approaching equality cannot itself have a
+collision after normalising its diameter. Each limiting triangle has
+positive angles, so the sine rule would propagate a vanishing side
+to every other side.
+
+\emph{The sharp collision bound.}
+Normalise the diameter to one, translate one point to the origin,
+and take a convergent subsequence. If \(j\ge2\) labels converge to
+one site, take \(C\) to consist of \emph{all} labels at that site.
+We have \(j\le10\). Every triangle with exactly two points in \(C\)
+has angle tending to zero at its outside vertex. Thus
+\(\limsup T(P)\le B_j\le26\). Equality requires \(j=2\) and equality
+in the marked problem. Conversely, place nine points at the vertices
+of a regular nonagon and two distinct points tending to its centre.
+The outer triples give \(13\), each central point adds \(13/2\),
+and the remaining nine contributions tend to zero. Consequently
+\[
+ \boxed{\text{Best limiting mean with a collision}
+        =\frac{26\pi}{165}=\left(\frac{312}{11}\right)^{\!\circ}.}
+\]
+Up to similarity and labelling, this is the only limiting configuration
+at that score. The eleven-point construction beats it strictly.
+A maximising sequence therefore has a subsequence converging to
+eleven distinct points, where the score is continuous. This proves
+that \(M_{11}\) is attained.
+
+\emph{A quantitative separation bound.}
+The same table even gives an explicit compact region in which to
+search. Suppose \(T(P)\ge26.22394\), as for the construction above.
+Scale the smallest enclosing disc of the whole set to radius one.
+Let \(R_j\) be the smallest radius of a disc containing at least \(j\)
+of the points. We claim \(R_j>b_j\) for \(2\le j\le10\), where
+\(b_{11}=R_{11}=1\) and
+\[
+\begin{array}{c|rrrrrrrrrr}
+ j&2&3&4&5&6&7&8&9&10&11\\ \hline
+ 10^4 b_j&20&105&210&411&655&1088&1771&3128&5749&10000
+\end{array}
+\]
+Work downwards in \(j\). Suppose \(j\) points lie in a disc of
+radius \(b_j\) about \(O\). Order the others by distance from \(O\),
+writing \(s_{j+1}\le\cdots\le s_{11}\) for these distances.
+The first outside point and the disc fit in a disc of radius
+\((s_{j+1}+b_j)/2\), since \(s_{j+1}\ge b_{j+1}>b_j\).
+For each subsequent point use the disc about \(O\). Hence
+\[
+ s_{j+1}\ge2b_{j+1}-b_j,\qquad s_k\ge b_k\quad(k\ge j+2).
+\]
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[scale=1.03]
+ \pgfmathsetmacro{\dist}{3.4}
+ \pgfmathsetmacro{\tang}{acos(1/\dist)}
+ \pgfmathsetmacro{\coneangle}{asin(1/\dist)}
+ \draw[book auxiliary] ({(\dist-1)/2},0) circle ({(\dist+1)/2});
+ \path[book region] (0,0) circle (1);
+ \draw[BookGray,dotted] (-1,0)--(\dist,0);
+ \draw[book boundary] (\tang:1)--(\dist,0)--(-\tang:1);
+ \draw[BookGray] (0,0)--(\tang:1) node[midway,left] {$b_j$};
+ \draw[BookOrange,thick] ({\dist},0) ++({180-\coneangle}:.86)
+   arc[start angle={180-\coneangle},end angle={180+\coneangle},radius=.86];
+ \fill[BookBlue] (0,0) circle (1.6pt) node[below left] {$O$};
+ \fill[BookBlue] (\dist,0) circle (1.6pt) node[right] {$Z$};
+ \node[below] at (1.68,0) {$s_{j+1}$};
+ \node at (1.85,.25) {$2\theta$};
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{The nearest outside point \(Z\) sees
+the shaded disc through angle \(2\theta\), where
+\(\sin\theta=b_j/s_{j+1}\). The dashed disc contains both.}
+\end{minipage}
+\end{center}
+
+At distance \(s_k\) the rays to the \(j\) points lie in an interval
+of length \(2\arcsin(b_j/s_k)\). The sum of their pairwise angular
+distances is at most \(\lfloor j^2/4\rfloor\) times that length.
+Indeed, a gap between consecutive rays with \(h\) rays on one side
+is counted \(h(j-h)\) times. Each smallest angle is bounded by
+the angle at the outside vertex. All the ratios \(b_j/s_k\) are at
+most \(1/2\) by the table, so convexity gives
+\(\arcsin x\le\pi x/3\) on this interval. We conclude that
+\[
+ T(P)\le B_j+\frac{2\lfloor j^2/4\rfloor}{3}
+ \left(\frac{b_j}{2b_{j+1}-b_j}+
+       \sum_{k=j+2}^{11}\frac{b_j}{b_k}\right)<26.22394.
+\]
+The last inequality follows by substitution in each of the nine
+columns. This contradiction completes the induction. The minimum
+distance is \(2R_2\) and the diameter is at most two, giving
+\answer{\min_{p\ne q\in P}|p-q|>\frac{\operatorname{diam}(P)}{500}
+ \quad\text{if }T(P)\ge26.22394.}
+% angle_collision.py generates the weighted tables and certificates
+% without input files. It uses the ordinary ten-point theorem above.
+% The largest of the nine rational upper bounds is below 26.223655.
+% This is a separation guarantee, not a proof of the proposed placement's
+% global optimality.
+
+\textbf{How many hull vertices can an eleven-point maximiser have?}
+Let \(h\) count the vertices of the convex hull and \(b\) count all
+points on its boundary, including those in the interiors of edges.
+We will prove
+\[
+ \boxed{5\le h\le b\le8\quad\text{at every eleven-point maximum}.}
+\]
+Thus even a configuration with just two strictly interior points
+cannot win. We also obtain the sharp result
+\[
+ \max_{b\ge9}T(P)=26,
+\]
+attained only by a regular decagon and its centre. This equals the best limiting score with a collision.
+
+For now work in general position, so that \(h=b\).
+Use the direction programme above. For a possible anchor \(i\),
+rank each \(j\ne i\) by the number of other labels lying strictly
+to the right of the ray \(ij\). The ranks are distinct precisely
+when \(i\) is a hull vertex. Indeed, distinct ranks include zero,
+so there is a supporting line. Conversely all other rays at a hull
+vertex fit in an open semicircle, and their ranks give their order
+there. As before, keep the lexicographically greatest sign list
+over all hull anchors and both orientations.
+
+\emph{Nine or more boundary points.}
+For \(b=11\) the convex bound gives \(T(P)\le S_{11}=24\).
+For \(b=9,10\) put one interior point at \(x=(0,0)\) and a second
+point at \(y=(1,0)\) by a similarity. Use the other interior point
+for \(y\) if there is one, and a hull vertex otherwise.
+Label the remaining nine hull vertices in counterclockwise order
+starting just above the positive horizontal ray from \(x\).
+There are \(m\) vertices above the line and \(9-m\) below,
+where \(1\le m\le8\).
+
+All triples of the nine are now oriented, as are the triples
+containing both \(x,y\). Two vertices on the same side of the line
+appear in counterclockwise order from either distinguished point.
+For a pair \(i,j\) on opposite sides with \(i\) above, write
+\((X_i,Y_i)\) and \((X_j,Y_j)\) for their coordinates. Then
+\[
+ \operatorname{orient}(x,i,j)>0
+ \quad\Longleftrightarrow\quad X_i/Y_i<X_j/Y_j.
+\]
+Here \(\operatorname{orient}\) is the signed double area.
+The ratios decrease along each chain, so the positive signs for
+each upper vertex form a prefix of the lower chain. The prefix
+lengths \(u_i\) are nondecreasing. At \(y\) replace \(X\) by \(X-1\).
+The upper ratios decrease and the lower ones increase under this
+change, so the corresponding nondecreasing lengths \(v_i\) satisfy
+\[
+ 0\le u_i\le v_i\le9-m.
+\]
+For an interior viewpoint, the two hull edges crossing the line
+force the first length to be less than \(9-m\) and the last to be
+positive. For \(b=10\) the vertex \(y\) lies between the last lower
+and first upper vertices in cyclic order, so all \(v_i=9-m\).
+
+Enumerate these integer sequences. Use the integer certificate test
+with \(d=10^7\) and check the exceptional cases using rational
+dual multipliers. The counts and preliminary bounds are
+\[
+\begin{array}{c|r|r|l}
+ b&\text{Lists}&\text{Classes}&\text{Conclusion}\\ \hline
+ 9&15\,782&4\,006&T(P)<26.123\\
+ 10&494&33&T(P)\le26
+\end{array}
+\]
+For \(b=10\) the integer check gives strict inequality in 29 classes.
+In the remaining four the rational check gives the bound \(26\).
+To describe its equality test let \(C\) be the interior point and
+\(A_0,\ldots,A_9\) the hull vertices in cyclic order, with indices
+taken modulo ten. Impose \(\sum_T z_T\ge26\) in each programme.
+In each of the following ten pairs of triangles mark the two angles
+at the indicated endpoints.
+\[
+\begin{array}{c|c}
+ \text{Triangle}&\text{Endpoints}\\ \hline
+ C A_i A_{i+3}&A_i,A_{i+3}\\
+ A_i A_{i+1} A_{i+2}&A_i,A_{i+2}
+\end{array}
+\]
+The maximum sum of the forty slacks \(a_{T,r}-z_T\) at the
+marked angles is zero. Also each \(z_{C A_i A_{i+3}}\) is at least
+\(1/5\), as checked by maximising its negative. For these tests
+include the rows \(-z_T\le0\) explicitly. In each case the verifier
+checks nonnegative rational row multipliers whose combination has
+exactly the objective coefficients and the claimed upper bound.
+
+Thus the first ten triangles are nondegenerate with equal base
+angles. The relations \(|CA_i|=|CA_{i+3}|\) force a common radius
+because \(\gcd(3,10)=1\). The outer vertices are distinct on a circle,
+so the second ten triangles are nondegenerate as well. Their equal
+base angles give equal consecutive chords. The gaps are all equal,
+since one gap larger than \(\pi\) would leave just its complementary
+angle for the other nine gaps together. Conversely the decagon with
+its centre gives
+\[
+ S_{10}+10\left(\frac15+\frac3{10}+\frac15+\frac1{10}\right)
+ =18+8=26.
+\]
+
+\emph{The finer check with nine boundary points.}
+The preliminary bound \(26.123\) already rules out a global maximiser,
+but it misses a distinction between a maximum and a supremum.
+Here the exact result is
+\[
+ \boxed{\sup_{b=9} T(P)=26,\qquad T(P)<26\quad\text{whenever }b=9.}
+\]
+For the lower bound use the regular nonagon and two points tending
+to its centre, as in the collision construction.
+
+Of the \(4\,006\) classes, the integer certificate gives a bound
+strictly below \(26\) in \(3\,798\). Checking the remaining direction
+programmes by rational dual multipliers gives \(64\) bounds equal
+to \(26\) and \(144\) above it. Here are the additional tests.
+
+\begin{itemize}[leftmargin=*,itemsep=4pt]
+\item For the \(144\) larger bounds, set the cutoff to \(26\) in the
+logarithmic sine-rule test. Enclose all \(495\) angles. First use
+five tangents at the midpoints of five equal subdivisions of each
+interval, clipped as before. This excludes \(124\) classes.
+For the others use four tangents instead, rebuilding the programme
+after each refinement of the intervals. It suffices to tighten
+twelve angles at a time. The verifier gives priority to angles
+where a secant permits a large discrepancy and its dual multiplier
+is large. The choice affects speed only. At most nine further
+rounds per class suffice.
+
+There is one adjustment to the bounds on the logarithms. Delete
+isolated vertices from the graph on edge lengths used in the
+sine-rule test. The remaining graph has diameter at most four,
+and no isolated edge variable has a secant, both checked in each
+programme. Normalise one nonisolated edge to length one. Then
+\(|l_e|\le24\) for nonisolated edges and \(|b_T|\le30\) for every
+triangle used. An isolated edge occurs only on the upper side of
+the inequalities \(l_e-b_T\le ma+c\). We can assign it \(l_e=-40\).
+Indeed all the tangent lines are above \(-7\) throughout \([0,1]\).
+Their least possible endpoint value is
+\(f(0.001)-0.001f'(0.001)>-7\), by concavity and reflection.
+The same bounds work for a limiting placement of distinct points.
+A triple with a secant has an angle strictly between zero and
+\(\pi\), so it is nondegenerate. Triples without a secant need no
+circumradius variable.
+
+\item In \(63\) of the \(64\) equality cases we get a contradiction
+using only four labels \(A,U,V,R\). Impose \(\sum_T z_T\ge26\).
+Find angle constraints whose slacks are forced to vanish by
+maximising the sum of the candidate slacks, deleting rows with
+positive slack, and repeating. Verify the final upper bound of zero
+using rational multipliers. Look for two pairs of forced equalities
+giving equal base angles in \(AUR\) and \(AVR\), with apex \(A\).
+Check that the minima of both triangles have strictly positive
+lower bounds. Then
+\[
+ |AU|=|AR|=|AV|.
+\]
+But maximising one of the two signed differences of the angles at
+\(U,V\) in \(AUV\) gives a strictly negative upper bound. This is
+impossible even if \(AUV\) is collinear, since in that case \(A\)
+must be the midpoint and both angles are zero.
+
+\item In the single remaining class the two interior points are
+both to the left of each chord joining a boundary point to any
+of the next four in counterclockwise order. We now prove strict
+inequality geometrically in this case.
+\end{itemize}
+% angle_nine_boundary.py uses angle_hulls.py. The interval endpoints
+% and exclusions use integer dual certificates. The four-label tests
+% use exact rational dual certificates.
+
+\textbf{Why two points near the centre cannot attain the bound.}
+We give the argument for odd polygons since it also describes
+a family of placements for arbitrary sizes.
+Let \(m=2r+1\ge9\) boundary points \(A_0,\ldots,A_{m-1}\) be
+listed counterclockwise, with subscripts modulo \(m\). Call a strictly
+interior point \(X\) central here if it lies to the left of, or on,
+every directed chord \(A_i A_{i+k}\) for \(1\le k\le r\).
+This condition allows equality to handle limits of sign lists.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[scale=2]
+ \pgfmathsetmacro{\coreR}{cos(80)/cos(20)}
+ \draw[book boundary] (10:1)
+   \foreach \i in {1,...,8}{--({10+40*\i}:1)} --cycle;
+ \foreach \i in {0,...,8}{
+   \draw[book auxiliary,thin] ({10+40*\i}:1)--({170+40*\i}:1);
+   \fill[BookBlue] ({10+40*\i}:1) circle (.9pt);
+   \node at ({10+40*\i}:1.17) {$A_{\i}$};
+ }
+ \path[book region] (110:\coreR)
+   \foreach \i in {1,...,8}{--({110+40*\i}:\coreR)} --cycle;
+ \begin{scope}[xshift=3.1cm]
+  \path[book region] (110:{5*\coreR})
+    \foreach \i in {1,...,8}{--({110+40*\i}:{5*\coreR})} --cycle;
+  \draw[BookGray,dotted] (-1,0)--(1,0);
+  \draw[book boundary] (-.45,0)--(.45,0);
+  \fill[BookBlue] (-.45,0) circle (1.2pt) node[above] {$X$};
+  \fill[BookBlue] (.45,0) circle (1.2pt) node[above] {$Y$};
+  \node at (0,-1.13) {Central region, $5\times$};
+ \end{scope}
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{In a regular nonagon the chords spanning
+four edges bound the shaded region. The enlarged view shows two
+possible interior points.}
+\end{minipage}
+\end{center}
+
+Put \(p=\lfloor m/6\rfloor\). Suppose the remaining \(s\) points
+are central, where
+\[
+ s\ge2,\qquad 2(s-1)\le r-2p.
+\]
+Write \(J_s=\binom{s}{3}M_s/\pi\) for \(s\ge3\) and \(J_2=0\).
+We claim that the supremum of \(T\) under these restrictions is
+\[
+ S_m+sC_m+J_s,\qquad
+ C_m=p(p+1)+\frac{(r-p)^2}{2},
+\]
+and it is never attained. In particular \(s=2\) is allowed for
+every odd \(m\ge9\). For \(m=9\) we get \(S_9+2C_9=13+13=26\).
+
+\keyidea{Separating two central points creates new triangles through
+both of them. The same movement can unbalance the base angles in
+triangles through just one of them. We compare these two effects
+using the angles subtended by the central pair at the boundary.}
+
+Let \(H_X\) denote the sum in units of \(\pi\) over triangles
+containing \(X\) and two boundary points. Fix a step \(k\le r\).
+The angles \(\angle A_i X A_{i+k}\) sum to \(2k\pi\), since the rays
+from \(X\) turn once around it and each consecutive gap is counted
+\(k\) times. Centrality ensures that each arc counted has angle at
+most \(\pi\). For \(k\le p\) bound each minimum by that angle.
+For \(k>p\) bound it by the smaller of the two base angles
+\(\beta_X,\gamma_X\) at \(A_i,A_{i+k}\), respectively. Their minimum
+is their average minus half their absolute difference. Thus
+\[
+ H_X\le\sum_{k=1}^p2k+\sum_{k=p+1}^r\frac{m-2k}{2}=C_m,
+ \qquad
+ D_X:=C_m-H_X\ge
+ \frac1{2\pi}\sum_{ij\in E}|\beta_X-\gamma_X|,
+\]
+where \(E\) consists of the unordered pairs of cyclic distance
+\(p+1,\ldots,r\). Each pair is taken in its forward orientation
+when defining its base angles.
+
+For two central points \(X,Y\), let \(d_i\) be the signed rotation
+from \(A_iX\) to \(A_iY\), taken in \((-\pi,\pi)\). For each
+\(ij\in E\) the base angles change by \(d_i,-d_j\), because the two
+points are on the same side of the oriented chord. Hence
+\[
+ D_X+D_Y\ge\frac1{2\pi}\sum_{ij\in E}|d_i+d_j|.
+\]
+The total from the triangles \(A_iXY\) is at most
+\(\sum_i|d_i|/\pi\). We will show that
+\[
+ D_X+D_Y>\frac{s-1}{\pi}\sum_i|d_i|.                 \tag{\(\dagger\)}
+\]
+
+\emph{Counting opposite signs.}
+For \(t>0\) put \(e_i=\operatorname{sgn}(d_i)\mathbf 1_{\{|d_i|>t\}}\).
+Integrating \(|e_i+e_j|\) over \(t\) gives \(|d_i+d_j|\), for either
+choice of signs. If \(u\) entries are nonzero and \(q\) edges in
+\(E\) join opposite signs, then
+\[
+ \sum_{ij\in E}|e_i+e_j|=2(r-p)u-2q.
+\]
+For \(0<u\le2r\), we have \(2q\le u^2/2\le ru\).
+Equality throughout would require exactly one zero and two equally
+sized sign classes with every opposite pair joined. The nonzero
+vertices then form a path along the polygon, with some two consecutive
+signs opposite. This pair is missing from \(E\), so the inequality
+is strict.
+
+For \(u=m\) the positive and negative signs are two consecutive
+blocks, since the line \(XY\) crosses the boundary twice. For each
+step \(1\le k\le p\) at least two opposite pairs are missing from
+\(E\), one in each direction across the blocks. Thus
+\(q\le r(r+1)-2p\). For \(m\ge13\) we have \(r\le4p\), giving
+\(2q\le rm\). Equality would require block sizes \(r,r+1\).
+But then already step two removes four pairs, and \(p\ge2\), so
+\(2q<rm\). For \(m=11\) the bound gives
+\(2(r-p)m-2q\ge32>2m\), and only \(s=2\) is allowed.
+This proves \(\dagger\) for \(m\ge11\) by integration, since some \(d_i\ne0\).
+
+\emph{The borderline nonagon.}
+For \(m=9\) the count gives \(2q\le36=rm\) when all nine signs
+are present. If \(\dagger\) were not strict, all nine
+\(|d_i|\) would be equal and positive, since otherwise a whole interval
+of thresholds has \(0<u<9\). The sign blocks must have sizes four
+and five. For any opposite pair in \(E\), the term \(|d_i+d_j|\)
+vanishes. Equality forces both pairs of base angles to be equal.
+
+For a fixed \(X\), the graph of these opposite pairs is the complete
+bipartite graph with parts of sizes four and five, minus the two
+consecutive pairs at the block boundaries. Remove also the chords
+passing through \(X\). These form a matching, since a line through an
+interior point meets the boundary in just two points. The two missing consecutive pairs are disjoint, so the remaining
+graph has minimum degree at least two and at least fourteen edges.
+It is connected. Indeed, two components would each need at least
+two vertices in each part, allowing at most \(2\cdot2+2\cdot3=10\)
+edges in all. On every remaining edge equal base angles imply
+\(|XA_i|=|XA_j|\). All nine boundary points are therefore on a
+circle about \(X\). The same holds about \(Y\), impossible for
+distinct centres. This proves \(\dagger\) also for the nonagon.
+
+Summing \(\dagger\) over all interior pairs counts each \(D_X\) exactly
+\(s-1\) times. The total deficit thus strictly exceeds the sum over
+triangles with two interior points. Adding the convex bound and
+the internal bound proves \(T(P)<S_m+sC_m+J_s\).
+Conversely, take a regular \(m\)-gon and put a shrinking copy of
+an arbitrarily good \(s\)-point set at its centre. For odd \(m\)
+the centre lies strictly to the left of every specified chord, so
+a small enough copy satisfies the restrictions. Each \(H_X\) tends
+to \(C_m\) by the isosceles triangle formula, proving sharpness.
+% Independent Python check of the threshold inequality on all ternary
+% sign vectors for m=9,11,13. At m=9 the 18 nonzero equality vectors
+% are exactly the rotations and sign reversals of four consecutive pluses
+% followed by five minuses.
+
+\emph{Three or four hull vertices.}
+We can reduce the number of signs to consider by deleting
+\emph{only interior points}. Fix \(h\in\{3,4\}\) and keep all the
+hull vertices. For a retained set of \(r\) points, \(8\le r\le11\),
+give each triple with \(j\) interior labels weight
+\[
+ w_{r,j}=\frac{\binom{11-h}{j}}{\binom{r-h}{j}}.
+\]
+Write \(V_r\) for the weighted sum in units of \(\pi\). Then
+\(V_{11}=T(P)\), and deleting a uniform interior point preserves the
+sum in expectation. Indeed the probability of retaining the triple
+is \((r-h-j)/(r-h)\), which exactly cancels the increase in its weight.
+The weights are rational, so in the integer certificate test we
+multiply them by a common denominator and divide the resulting
+bound by the same denominator.
+
+Set \(g=26.22394\), strictly below the construction's score. Generate
+the full eight- and nine-point lists by the one-change rule. Filter
+by hull size and reduce by symmetry. Compute direct bounds on
+\(V_8\) and use the average of the deletion bounds at nine points.
+Only when this average reaches \(g\) do we take its minimum with a
+direct bound on \(V_9\). Round bounds upwards to multiples of
+\(10^{-7}\). The counts in this check are
+\[
+\begin{array}{c|rr|rr}
+ h&\text{Classes at }8&\text{Classes at }9&
+ \text{Average}\ge g&\text{After direct test}\ge g\\ \hline
+ 3&1\,178&55\,239&556&0\\
+ 4&1\,468&70\,482&23\,798&2\,181
+\end{array}
+\]
+In the first row the largest final bound is \(26.2223263\).
+Taking two successive random deletions therefore excludes \(h=3\).
+
+For \(h=4\) continue to ten and then eleven points. At either step
+choose a deletion of largest actual weighted score and let \(B\)
+be the stored bound for it. If the parent has score at least \(g\),
+then \(B\ge g\). Extend each such class by inserting an interior
+point in every internal slot of its radial order. This preserves
+the anchor, so there are seven slots at the first step and eight at
+the second. Assign the new signs with the one-change rule and keep
+only insertions for which the new point is interior.
+
+For ten points keep a list only if the average of the six deletion
+bounds, each capped at \(B\), is at least \(g\). Reduce by symmetry
+and compute direct bounds for the surviving classes. At eleven points
+use the following two upper bounds on each ten-point deletion score.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item Use the average of the six nine-point bounds after one further
+interior deletion.
+\item Use the stored ten-point bound, or \(g\) if the class is absent.
+Indeed, every ten-point configuration scoring at least \(g\) would
+have passed the preceding test via a deletion of largest actual score.
+\end{itemize}
+Cap both bounds at \(B\). Retain the list only if the average over
+the seven deletions of the smaller bounds reaches \(g\). Using just
+\(B\) for the original deletion in this last test is also safe.
+The enumeration gives
+\[
+\begin{array}{l|rr}
+ \text{Size after insertion}&10&11\\ \hline
+ \text{Starting classes}&2\,181&273\\
+ \text{Completed lists}&1\,369\,465&369\,035\\
+ \text{New point interior}&1\,103\,521&295\,249\\
+ \text{Passing deletion tests}&196\,817&83\\
+ \text{Distinct classes tested directly}&61\,733&36
+\end{array}
+\]
+The last 36 direct bounds are all below \(25.5\). This excludes
+\(h=4\) at the cutoff \(g\).
+
+\emph{Passing to boundary cases.}
+For the lower bound on \(h\), move every nonvertex boundary point
+slightly towards an interior point and perturb into general position.
+The same hull vertices remain. For the upper bound on \(b\), bend
+each straight side slightly outwards, moving its intermediate points
+onto a strictly convex arc. For example use outward displacement
+\(\varepsilon t(1-t)\) at affine parameter \(t\in[0,1]\) on the side.
+For sufficiently small \(\varepsilon\) all old corners remain strict
+and all boundary points become vertices. A further sufficiently small
+perturbation gives general position. The angle sum is continuous at
+distinct points, and all the exclusions have a strict margin below
+the construction. A collinear set scores zero.
+
+For \(b=9,10\), take a subsequence with fixed sign list after the
+outward perturbations. At \(b=9\) the sine-rule and four-label tests
+apply to distinct limiting points, and the remaining class has the
+weak chord inequalities covered by the nonagon argument. At
+\(b=10\) the marked-angle equalities and
+lower bounds persist in the limit by continuity. The circle and
+equal-chord argument therefore proves the asserted uniqueness even
+when general position was not assumed.
+% angle_hulls.py reproduces the counts and checks all multipliers.
+% Exact comparisons decide the pruning tests. Floating point suggests
+% multipliers only, so counts of redundant cases may vary by solver.
+
+\textbf{A geometric restriction for arbitrary \(n\).}
+The many equal sides in the small examples have a general explanation.
+Call a noncollinear triangle \emph{tied} if its two shortest sides are
+equal, including the equilateral case.
+
+\keyidea{If a maximum is attained, some maximiser contains at least
+\(n-2\) tied triangles whose labelled shapes determine the entire configuration
+up to translation, rotation and scaling.}
+
+We prove this for any sum of smallest angles with strictly positive
+weights on all triples. Identify the plane with \(\mathbb C\), and
+write the sites as \(z_1,\ldots,z_n\). For each tied triangle with
+\(|z_j-z_i|=|z_k-z_i|\), put
+\[
+ \lambda=\frac{z_k-z_i}{z_j-z_i},\qquad
+ v_k-v_i=\lambda(v_j-v_i).
+\]
+Use one complex linear equation per triangle, choosing any apex in
+an equilateral triangle. The condition means that the triangle changes
+only by a direct similarity under the motion \(z_s(t)=z_s+t v_s\)
+for complex \(t\), provided the sites stay distinct.
+The all-ones vector and \(z\) are independent solutions.
+
+Choose a maximiser for which the rank of this system is
+largest. If the rank is less than \(n-2\), take a solution \(v\) outside
+the span of those two vectors. Some triangle changes shape. Otherwise
+the ratios \((v_j-v_i)/(z_j-z_i)\) would agree on all pairs, by comparing
+pairs in a common triangle.
+
+For a changing triangle its shape ratio
+\[
+ \frac{z_k(t)-z_i(t)}{z_j(t)-z_i(t)}
+\]
+is a nonconstant fractional linear function. It takes infinitely many
+real values at finite parameters, so we may make this triangle
+collinear while avoiding all collisions, which occur at only finitely
+many parameters. Join zero to such a parameter by a path avoiding them.
+
+At any collision-free parameter giving the maximum, one of two things
+happens. Either a changing triangle is tied, or the score is constant
+on a neighbourhood. For the second assertion, suppose there is no such
+tie. The score of each noncollinear changing triangle is locally
+harmonic, since its unique smallest angle is locally a signed argument
+of a nonvanishing holomorphic ratio. The fixed shapes contribute constants.
+Every remaining triangle is collinear at the parameter in question.
+Its score vanishes there and is nonnegative nearby. The harmonic part
+therefore has a local maximum and must be constant by the maximum
+principle for harmonic functions. A changing collinear triangle would then give a strict gain
+at nearby parameters where it is noncollinear. Thus none is present
+and the whole score is locally constant.
+
+A tied changing triangle at a maximum would increase the rank. All
+old equations still hold with their original coefficients, whereas
+the new equation fails on \(v\), since its shape ratio is nonconstant.
+This contradicts maximal rank. Consequently the parameters giving
+the maximum form both an open and a closed subset of the path, and
+include its start. At its endpoint we have a changing collinear
+triangle, a contradiction. The rank is therefore \(n-2\).
+Select that many independent rows. Their common kernel consists
+exactly of translations and complex multiples of \(z\), as claimed.
+
+\emph{If points coalesce.}
+Take a sequence approaching the supremum, normalise its diameter to
+one, and take a convergent subsequence after translation. Group the
+labels by their limiting locations. For each nonsingleton group,
+repeat the procedure inside the group, rescaling its own diameter.
+This terminates in a finite rooted tree, since each split has at least
+two children.
+
+At a node whose children have sizes \(m_1,\ldots,m_r\) and distinct
+centres \(z_1,\ldots,z_r\), the contribution to the limiting
+\emph{sum} of angles is
+\[
+ \sum_{i<j<k} m_i m_j m_k\,a(z_i,z_j,z_k),
+\]
+where \(a\) denotes the smallest angle. A triple first split among
+three children contributes at that node, and a triple first split
+among two contributes zero. Conversely, every such tree is realised
+in the limit by shrinking the configuration one level down by a factor
+\(\varepsilon\) relative to its parent, then letting \(\varepsilon\to0\).
+Thus every node must maximise its own positively weighted sum.
+Otherwise changing it alone would improve the original supremum.
+
+No split into two children can occur at a node of size at least three.
+Indeed, realise the two child configurations to within an arbitrarily
+small error in their internal sums. Give the larger child diameter one
+with endpoints \((0,0),(0,1)\). Put a point of the other child at
+\((4,0)\), keeping that child's diameter at most one. Both internal
+sums are preserved and one crossing triple alone gains
+\(\arctan(1/4)>0\) over the limiting split. All other crossing triples
+are nonnegative. This contradicts optimality.
+
+The rank result applies independently to each node with at least three
+children. In particular, a maximising sequence can always be built
+using only finitely many choices of tree and tied triples, with at most
+\(n-2\) real shape parameters in total. Indeed, each chosen
+\(\lambda\) lies on the unit circle, and if there are \(I\) internal
+nodes, the total number of parameters is
+\(\sum (r-2)=n-1-I\). This reduction holds whether or not the given \(n\) admits a maximiser.
+
+\textbf{The asymptotic correction.}
+For a set \(P\) of \(n\) points let \(F(P)\) be the expected smallest
+angle of three independent uniform draws with replacement, scoring zero
+for repeated points. Put
+\[
+ A_n=\sup_{|P|=n} F(P)=\frac{(n-1)(n-2)}{n^2}M_n.
+\]
+A uniform \(n\)-subset of any larger set has the same mean triple score
+in expectation as the original set. Consequently \(M_n\) decreases to
+some limit \(L\), and \(A_n\to L\) as well. Replace every point by a
+shrinking copy of an \(r\)-point set. Draws hitting three different
+copies recover the original contribution in the limit. All three
+draws hit the same copy with probability \(1/n^2\). Keeping both
+contributions and taking suprema gives
+\[
+ A_{nr}\ge A_n+\frac{A_r}{n^2}.
+\]
+Letting \(r\to\infty\) gives \(A_n\le(1-1/n^2)L\), or equivalently
+\(L\le M_n\le (n+1)L/(n-2)\).
+
+\keyidea{When halving a large point set, pair nearby points and keep
+one random member of each pair. The only loss in the mean with
+replacement comes from triples using both members of a pair.
+Measure proximity by the probability that a random line separates them.}
+
+Choose a uniform point \(Z\) of \(P\) and a uniform line direction,
+independently. The line through \(Z\) divides \(P\) into two classes,
+with \(Z\) assigned to one side by a fixed convention. Let
+\(\rho(X,Y)\) be the probability of separating \(X,Y\). Conditional on
+\(Z\notin\{X,Y\}\), the separation probability for that \(Z\) is
+\(\angle XZY/\pi\). Thus the expected score of \(X,Y,Z\), averaged over
+\(Z\), is at most \(\pi\rho(X,Y)\).
+
+\emph{A packing lemma.} Among any \(s\ge2\) points there are two with
+\(\rho(X,Y)\le9/\sqrt s\). Here the distribution of the random line
+may be kept fixed throughout.
+
+To prove this, let \(\delta\) be the least pairwise separation probability
+among these \(s\) points. Take \(m\) independent lines and record each
+point's \(m\) side choices as a binary word. Give each occupied word
+weight equal to its multiplicity. Join occupied words differing in a
+single bit, and give an edge the smaller of its endpoint weights.
+
+This graph is planar and bipartite. Indeed, slightly shift each line to
+implement its tie convention without changing any side choices. Two
+cells differing in just one bit share a boundary segment, so the graph
+is a subgraph of the planar dual of the line arrangement. The parity of
+the word gives a bipartition. Hence its total edge weight is at most
+\(2s\). To see this, apply the bound of twice the vertex count to the
+subgraph induced by weights at least \(h\), then sum over integers \(h\ge1\).
+
+On the other hand, condition on the first \(m-1\) lines. They form at
+most \(1+m(m-1)/2\) cells. If a cell containing \(r\) points is split
+into parts of sizes \(a,b\) by the last line, then
+\[
+ \mathbb E[\min(a,b)]\ge\frac{\mathbb E[ab]}r
+ \ge\frac{\delta}{r}\binom r2=\frac{\delta(r-1)}2.
+\]
+The second inequality counts separated pairs. Each of the \(m\) bits
+contributes equally in expectation. Therefore
+\[
+ 2s\ge\frac{m\delta}{2}\left(s-1-\frac{m(m-1)}2\right).
+\]
+For \(s\ge4\), take \(m=\lfloor\sqrt s\rfloor\). Since \(m(m-1)\le s-2\),
+the parenthesis is at least \(s/2\). This gives \(\delta\le8/m\le9/\sqrt s\) for \(s\ge81\).
+For smaller \(s\) the result follows from \(\delta\le1\).
+
+Now begin with \(2n\) points and greedily remove a closest pair until
+none remain, always using the original distribution of lines. The
+resulting pairs \((X_i,Y_i)\) satisfy
+\[
+ \sum_{i=1}^n\rho(X_i,Y_i)
+ \le9\sum_{j=1}^n\frac1{\sqrt{2j}}<9\sqrt{2n}.
+\]
+Keep one independent uniform representative of each pair. Triples
+using three different pairs have the same contribution in expectation
+before and after this operation. For a specified pair and two specified
+draw positions, the probability of drawing its two different members
+is \(2/(2n)^2\). Summing over three choices of positions gives
+\[
+ A_{2n}\le A_n+\frac{6\pi}{(2n)^2}\,9\sqrt{2n}
+       =A_n+\frac{27\pi}{\sqrt2\,n^{3/2}}.
+\]
+Summing this inequality over successive doublings proves
+\[
+ 0\le L-A_n
+ \le\frac{27\pi}{\sqrt2(1-2^{-3/2})n^{3/2}}
+ <\frac{30\pi}{n^{3/2}}.
+\]
+Finally, expanding \(n^2/((n-1)(n-2))\) gives
+\answer{M_n=L+\frac{3L}{n}+O(n^{-3/2}).}
+
+\textbf{What a limiting configuration must look like.}
+There is an attained optimisation problem for \(L\), even though weak
+limits of point sets may have atoms. For a probability measure \(\mu\)
+on the plane, let \(p_x=\mu(\{x\})\) and let \(F(\mu)\) be the mean score
+of three independent draws, with repetitions scoring zero. Write
+\(a(x,y,z)\) for this score in radians. Then
+\[
+ \boxed{L=\max_{\mu}\frac{F(\mu)}{1-\sum_x p_x^3}},
+\]
+where the maximum ranges over probability measures on the closed unit
+disc other than point masses. Only countably many terms in the sum
+can be nonzero.
+
+First, \(F(\mu)\le L\) for every probability measure on the plane.
+Sample \(m\) independent points. Any repeated locations can be separated
+by tiny perturbations, preserving the contributions of triples with
+distinct locations in the limit. All other scores are nonnegative.
+Taking expectations gives \(F(\mu)\le M_m\), and we let \(m\to\infty\).
+
+Now replace each of finitely many atoms by a shrinking copy of an
+\(m\)-point distribution with score arbitrarily close to \(A_m\).
+Three draws from the same replaced atom contribute its cubed mass
+times this score. Contributions from distinct original locations
+converge by bounded convergence. Keeping these contributions, then
+letting \(m\to\infty\) and including all atoms, proves
+\[
+ F(\mu)+L\sum_x p_x^3\le L.
+\]
+
+For attainment, choose \(n\)-point sets of mean at least \(M_n-n^{-2}\).
+Normalise their diameters to one and translate one point to the origin.
+By compactness, a subsequence of their empirical measures converges
+weakly to some \(\mu\) on the closed unit disc.
+
+The limit cannot be a point mass. Indeed, the mean score of triples
+through any particular point is at least
+\[
+ \frac{n(M_n-n^{-2})-(n-3)M_{n-1}}3=L+o(1)
+\]
+by deleting that point and using the asymptotic formula. If almost
+all the mass converged to one location, one endpoint of a diameter
+would remain at least \(1/2\) away from it. The mean through that
+endpoint would tend to zero.
+
+Take disjoint open discs about finitely many atoms with boundaries of
+zero \(\mu\)-mass. The contribution from three draws in any one disc
+is at most \(L\) times the cube of its empirical mass. On the complement
+of these events, use the score function modified to equal \(\pi/3\)
+when all three locations coincide. This is bounded and upper
+semicontinuous, since the smallest angle tends to zero when exactly
+two locations merge.
+
+The product measures converge weakly as well. Applying the upper
+semicontinuity inequality on the closed complement, then shrinking
+the discs, gives
+\[
+ L\le F(\mu)+L\sum_{x\text{ selected}}p_x^3
+           +\frac\pi3\sum_{x\text{ unselected}}p_x^3.
+\]
+Including successively more atoms proves the reverse inequality and
+attainment.
+
+There is also a useful equilibrium condition. Define
+\[
+ U(x)=\iint a(x,y,z)\,d\mu(y)\,d\mu(z).
+\]
+Differentiate the inequality for \(F(\mu)+L\sum_xp_x^3\) at a maximising
+measure in the direction \(\delta_x-\mu\), where \(\delta_x\) denotes
+unit mass at \(x\). This gives
+\[
+ U(x)+Lp_x^2\le L.
+\]
+Integrating shows equality \(\mu\)-almost everywhere. The function
+\(U\) is continuous by bounded convergence. Consequently each atom is
+isolated in the support. Otherwise distinct nearby points satisfying
+equality would have masses tending to zero, forcing \(U(x)=L\) at the
+atom. Equality thus holds everywhere on the support.
+
+Finally, any atom has mass at most
+\[
+ p_x\le\frac{4\pi/21-L}{4\pi/21+L}<0.209.
+\]
+To see this, condition the other two draws to avoid \(x\). If their rays
+from \(x\) make angle \(\pi t\), their score is at most
+\(\pi g(t)\), where \(g(t)=\min(t,(1-t)/2)\) on \([0,1]\).
+Round all ray directions down to a grid of six equally spaced
+directions with a common uniform random offset. The expected value of
+\(g\) is preserved by linear interpolation, since its even period-two
+extension is linear between consecutive grid values in units of \(\pi\).
+
+Opposite grid directions contribute zero to each other, so we may
+move all the mass of either to the other, choosing whichever move
+increases or preserves the mean. The remaining support lies in three
+alternating or three consecutive directions. Alternating directions
+give a mean of at most \(1/9\) for \(g\). For consecutive directions
+with total mass \(y\) on the two extremes, the mean is at most
+\[
+ \frac{2y(1-y)}3+\frac{y^2}{12}\le\frac4{21}.
+\]
+Thus \(L(1-p_x^2)=U(x)\le(1-p_x)^2\,4\pi/21\), as claimed.
+Neither radial symmetry nor a density was assumed.
+
+\textbf{A sharper bound using two angular grids.}
+The six-direction bound treats the points seen from one site in
+isolation. If the score at that site is very high, the remaining
+points form poor triangles among themselves. We quantify this trade-off.
+
+Only in this argument use \(h=\pi/3\) as the unit of angle and write
+\(\ell=L/h\). We use the two numerical bounds proved independently
+below, in particular \(\ell<0.387\). Assign score \(\ell\) to three
+identical draws, zero to exactly two identical draws, and the usual
+smallest angle divided by \(h\) otherwise. The resulting mean under
+any probability law is at most \(\ell\), by the measure inequality.
+The following estimate also holds if three identical draws score zero.
+
+Fix a point \(x\) and take independent \(Y_1,Y_2,Y_3\) with a common
+law assigning zero mass to \(x\). Write \(G\) for their mean score
+and \(H\) for the mean score of \(x,Y_1,Y_2\). We shall prove
+\[
+ \boxed{G+600H\le 600\cdot\frac47+0.2215.}                 \tag{*}
+\]
+The coefficient \(600\) gives a useful bound when \(H\) is close
+to its maximum \(4/7\).
+
+\keyidea{Use one random grid to decide which two rays to compare.
+Use an independent grid to measure their separation. The two grids
+together divide the circle into only twelve cells.}
+
+Let \(\delta_{ij}\in[0,3]\) denote the angle between the rays to
+\(Y_i,Y_j\) from \(x\). Write \(s_{ij}\) for the score with \(x\)
+and set
+\[
+ g_0(t)=\min\{t,(3-t)/2\},\qquad
+ e_{ij}=g_0(\delta_{ij})-s_{ij}\ge0.
+\]
+For noncollinear \(x,Y_i,Y_j\), each of the two base angles at
+\(Y_i,Y_j\) lies within
+\[
+ e_{ij}+\frac32(1-\delta_{ij})_+
+\]
+of \((3-\delta_{ij})/2\), since their sum is \(3-\delta_{ij}\)
+and both are at least \(s_{ij}\). Here \(w_+=\max(w,0)\).
+
+Divide the angular circle of length six into six consecutive unit
+bins with a uniform random offset in \([0,1)\). Independently do
+this a second time. Let \(A_i,B_i\) be the two bin indices of \(Y_i\),
+taken modulo six, and let \(d\) denote cyclic distance on these indices.
+For fixed rays, \(d(B_i,B_j)\) rounds \(\delta_{ij}\) to its two
+neighbouring integers with linear interpolation probabilities.
+Indeed, the number of grid boundaries on the shorter arc does just
+this, and never exceeds three. Consequently
+\[
+ \mathbb E[d(B_i,B_j)]=\delta_{ij},\qquad
+ \Prob(B_i=B_j)=(1-\delta_{ij})_+,\qquad
+ \mathbb E[g_0(d(B_i,B_j))]=g_0(\delta_{ij}).
+\]
+
+For a triple of bin labels \(A\) and a second triple \(B\), define
+a charge \(c(A,B)\) by the following rules. In each rule \(i,j,k\)
+are the three distinct draw indices.
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item If all three first labels agree, use \(0.387\). This bounds
+the conditional \emph{mean} score, since conditioning all three draws
+to lie in a specified bin leaves them independent with the same law.
+\item If \(A_i=A_j\ne A_k\) and \(d(A_i,A_k)\ne3\), use
+\[
+ \frac{d(B_i,B_j)}2+
+ \frac32\bigl(\mathbf 1_{\{B_i=B_k\}}+\mathbf 1_{\{B_j=B_k\}}\bigr).
+\]
+\item If the first labels are distinct and consecutive with \(A_k\)
+in the middle, use
+\[
+ \frac{d(B_i,B_k)+d(B_j,B_k)}4+
+ \frac34\bigl(\mathbf 1_{\{B_i=B_k\}}+\mathbf 1_{\{B_j=B_k\}}\bigr).
+\]
+\item In every other case use \(1\).
+\end{itemize}
+
+To verify the second rule, the two rays in one bin are on the same
+side of the line \(xY_k\). The angle at \(Y_k\) is the absolute
+difference of the two corresponding base angles. The difference
+of their midpoints is at most \(\delta_{ij}/2\) by the triangle
+inequality for angular distance. By the base-angle bound and the
+rounding identities, the angle is at most the expected charge over
+the second offset plus \(e_{ik}+e_{jk}\). The triangles used in
+this comparison are noncollinear because their first labels are
+distinct and nonopposite, up to null boundary events.
+
+For the third rule do the same comparison at each of the two extreme
+rays and average. The extreme rays are separated by at least one unit,
+so the positive-part term for their pair vanishes. This gives exactly
+the displayed charge after taking expectation, with total error at
+most \(\sum_{i<j}e_{ij}\). Thus
+\[
+ G\le\mathbb E[c(A,B)]+3\mathbb E[e_{12}].
+\]
+
+\emph{A finite cubic inequality.}
+For any two distinct offsets the common refinement has twelve cells.
+After cyclically relabelling the bins, the two labels of cell \(i\)
+are
+\[
+ a_i=\lfloor i/2\rfloor,\qquad b_i=\lfloor(i-1)/2\rfloor\bmod 6,
+ \qquad 0\le i<12.
+\]
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[x=.79cm,y=.61cm]
+ \node[left] at (0,2.3) {Cell \(i\)};
+ \node[left] at (0,1.4) {\(a_i\)};
+ \node[left] at (0,.4) {\(b_i\)};
+ \foreach \j in {0,...,11}{
+  \node at (\j+.5,2.3) {\(\j\)};
+  \draw[BookGray,dotted] (\j,0)--(\j,1.8);
+ }
+ \foreach \j in {0,...,5}{
+   \draw[book boundary] (2*\j,1) rectangle (2*\j+2,1.8);
+   \node at (2*\j+1,1.4) {\(\j\)};
+ }
+ \foreach \j in {0,...,4}{
+   \draw[book auxiliary] (2*\j+1,0) rectangle (2*\j+3,.8);
+   \node at (2*\j+2,.4) {\(\j\)};
+ }
+ \draw[book auxiliary] (0,0)--(1,0)--(1,.8)--(0,.8);
+ \draw[book auxiliary] (12,0)--(11,0)--(11,.8)--(12,.8);
+ \node at (.5,.4) {\(5\)};
+ \node at (11.5,.4) {\(5\)};
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{The circle is cut open at cell zero.
+The dashed bin labelled \(5\) wraps around. Equal widths illustrate
+a half-unit offset difference.}
+\end{minipage}
+\end{center}
+Let \(z_i\) be the probability of cell \(i\). Define a symmetric
+matrix and a symmetric array by
+\[
+ D_{ij}=\frac{g_0(d(a_i,a_j))+g_0(d(b_i,b_j))}{2},\qquad
+ B_{ijk}=\frac{c(a',b')+c(b',a')}{2},
+\]
+where \(a'=(a_i,a_j,a_k)\) and \(b'=(b_i,b_j,b_k)\).
+In cyclic order \(4D\) has first row
+\((0,2,4,3,2,1,0,1,2,3,4,2)\) and each subsequent row is shifted
+by one cell. Set
+\[
+ P_{ijk}=B_{ijk}+200(D_{ij}+D_{jk}+D_{ki}-12/7),
+ \qquad P(z)=\sum_{i,j,k=0}^{11}P_{ijk}z_i z_j z_k .
+\]
+We claim \(P(z)\le0.2215\) on the probability simplex. Averaging
+this claim over both offsets proves \((*)\), since the mean of
+\(z^{\mathsf T}Dz\) is \(H+\mathbb E[e_{12}]\), the two grids are
+exchangeable, and \(600\ge3\).
+
+Here are the details of the finite check. At a maximum let \(I\)
+be the positive support of \(z\). Moving mass between two indices
+in \(I\) gives
+\(\sum_{j,k}P_{ijk}z_jz_k=P(z)\) for every \(i\in I\).
+Also \(B_{ijk}\le2\) by the four rules, checked on the \(12^3\)
+index triples. The six-direction bound gives \(z^{\mathsf T}Dz\le4/7\).
+It follows that
+\[
+ P(z)\le2+400\bigl((Dz)_i-4/7\bigr)\qquad(i\in I).
+\]
+For each of the \(3903\) nonempty subsets not contained in five
+consecutive cells, there is a nonzero vector \(w\ge0\) supported
+in \(I\) with
+\[
+ 224(Dw)_j\le127\sum_i w_i\qquad(j\in I).
+\]
+For reproducibility, loop through the \(4095\) nonempty subsets,
+skipping those in five consecutive cells. Test all rotations and
+reflections of the following nine rows, given as strings of single
+digits except for the final row.
+\[
+\begin{array}{ccc}
+ \mathtt{201000000100}&\mathtt{302200000010}&\mathtt{100000000000}\\
+ \mathtt{303010000010}&\mathtt{100100000000}&\mathtt{110100000010}\\
+ \mathtt{221200000010}&\mathtt{101000000000}&
+ (12,12,9,7,0,0,0,0,0,0,7,9)
+\end{array}
+\]
+Averaging the bound for \(P(z)\) with these weights now gives
+\(P(z)\le2-400/224<0.2215\).
+
+By rotation it remains to check cells \(0,\ldots,4\). On this face
+\(P\) is concave. Indeed, for each \(k=0,\ldots,4\) all four leading
+principal minors of the matrix
+\[
+ (P_{i4k}+P_{j4k}-P_{ijk}-P_{44k})_{0\le i,j<4}
+\]
+are positive by rational arithmetic. These are the negatives of
+the slices of the cubic form on the basis \(e_i-e_4\) of the
+tangent space, where \(e_i\) are coordinate vectors. The negative
+Hessian there is six times their convex combination with weights
+\(z_k\). Take
+\[
+ v=10^{-6}(275536,20308,408312,20308,275536),\qquad
+ t_i=\sum_{j,k=0}^4 P_{ijk}v_jv_k.
+\]
+The tangent plane at \(v\) gives
+\[
+ P(z)\le3\max_i t_i-2P(v)
+ =\frac{302711238131963439}{1367187500000000000}<0.2215.
+\]
+This proves the cubic inequality.
+% angle_two_grids.py verifies the arrays, support test, all 20 minors,
+% tangent value and final numerical comparison using exact fractions.
+
+\emph{Application to an atom.}
+At an atom \(x\) of mass \(p\), take the exterior law conditioned
+to avoid \(x\), and put \(v=p/(1-p)\). Equilibrium at \(x\) gives
+\((1-p)^2H+p^2\ell=\ell\). Splitting the total according to the
+number of draws equal to \(x\) gives
+\[
+ H=\ell(1+2v),\qquad G=\ell(1-3v^2).
+\]
+By the earlier bound \(p<0.209\). On this interval
+\(f(v)=1-3v^2+600(1+2v)\) is increasing. At \(p=0.20838\) one has
+\[
+ \frac{22.45598}{60}f\left(\frac{0.20838}{1-0.20838}\right)
+ -600\cdot\frac47-0.2215>0.000435 .
+\]
+Thus \((*)\) and the lower bound on \(L\) give the stricter conclusion
+\[
+ \boxed{p<0.20838.}
+\]
+
+\textbf{How much mass can a small disc contain?}
+Return to radians. The trade-off just proved bounds the mass of a
+small disc even before taking a limit. Normalise the diameter of
+the support to one and put
+\[
+ C=\frac{4\pi}{21},\qquad m=0.20838,\qquad
+ \tau=\frac{C}{\sin C},\qquad \rho=0.465,\qquad
+ \gamma=\frac{\rho(1-m)}{m+\rho(1-m)}>0.638.
+\]
+Let \(\nu\) be either a maximiser of the measure ratio above or the
+uniform measure of a sufficiently large \(n\)-point set of mean at least \(M_n-n^{-2}\).
+For every closed disc \(D(x,r)\) with \(0<r\le1\), we have
+\[
+ \boxed{\nu(D(x,r))\le 0.20838+O(r^\gamma).}
+\]
+The constant is uniform in the centre, the radius and the configuration.
+
+\emph{A lower bound at every site.}
+In the measure case, use the score \(a\) with the value \(L\) assigned
+when all three arguments coincide. In the finite case use the original
+score with zero for repetitions. In either case the expected score of
+three independent draws from any conditional law is at most \(L\),
+by the measure inequality above. The conditional expected score with
+one draw fixed at any support point is at least \(L-\varepsilon\),
+where \(\varepsilon=0\) for the measure case by equilibrium.
+
+For the finite case write \(S_0\) for the total in radians and \(h_i\)
+for the contribution through point \(i\). Move that point arbitrarily
+close to a uniformly chosen other point. In the limit the expected
+new contribution through it is \(3(S_0-h_i)/(n-1)\), since each
+triple avoiding \(i\) is counted three times. The total can increase
+by at most \(\binom n3 n^{-2}\). Consequently
+\[
+ (n+2)h_i\ge3S_0-(n-1)\binom n3 n^{-2}.
+\]
+The conditional score is \(2h_i/n^2\), which is at least
+\(L-O(1/n)\) by \(M_n\ge L\). This proves the assertion with
+\(\varepsilon=O(1/n)\) uniformly in \(i\).
+
+\emph{Angles seen from outside a disc.}
+Set \(p(r)=\nu(D(x,r))\). For a fixed point at distance \(s>r\)
+from \(x\), two independent draws inside the disc give expected score
+at most
+\[
+ \min\{C,\arcsin(r/s)\}\le\tau r/s.
+\]
+Indeed, the six-direction argument gives \(C\), while the two rays
+lie in an interval of width \(2\arcsin(r/s)\). The expected absolute
+difference of independent draws from a common law on an interval is
+at most half its width. Integrate the probability \(2u(1-u)\le1/2\)
+of lying on opposite sides of a cut with mass \(u\) to the left.
+The last inequality follows from convexity of \(\arcsin\) on
+\([0,\sin C]\) and the constant bound thereafter.
+
+For \(r\le1/16\), one endpoint of a diameter is at distance at least
+\(1/2\) from \(x\). At this endpoint the expected score is at most
+\[
+ p(r)^2\arcsin(1/8)+(1-p(r)^2)\pi/3.
+\]
+Comparing with \(L-\varepsilon\) gives \(p(r)\le0.85\) for all
+sufficiently large \(n\), and also for the measure case.
+
+\emph{Comparing successive scales.}
+Fix \(0<r\le1/16\) and write \(p=p(r)\), \(q=1-p\).
+Suppose first that \(p>m\). Use \(A\) for the total expected score
+of three independent draws, \(V\) for their expected score conditional
+on the first being inside the disc, and \(E\) for the mean given all
+three are inside. Let \(G,H\) be the mean scores for three outside
+and for one inside and two outside, respectively. All are in radians.
+Let \(I\) be \(q\) times the mean score for two inside and one outside.
+Then
+\[
+ A=p^3E+3p^2 I+3pq^2H+q^3G,\qquad
+ V=p^2E+2pI+q^2H.
+\]
+With \(v=p/q\), eliminate \(H\) to obtain
+\[
+ q^3(G+600H)=A+(600q-3p)V+(2p^3-600qp^2)E
+                         -p(1200q-3p)I .
+\]
+Since \(p\le0.85\), the coefficients of \(V\) and \(E\) are positive
+and negative, respectively. Use \(A,V\ge L-\varepsilon\) and
+\(E\le L\). With the polynomial \(f\) above this gives
+\[
+ G+600H\ge Lf(v)-\frac{p(1200-3v)}{q^2}I-O(\varepsilon).
+\]
+The error is uniform since \(q\ge0.15\). On the other hand the
+inequality \((*)\), averaged over the inside point and converted
+back to radians, gives
+\[
+ G+600H\le h(600\cdot4/7+0.2215)<Lf(v_0),\qquad
+ v_0=\frac{m}{1-m},\quad h=\frac{\pi}{3}.
+\]
+The strict numerical margin absorbs the error for all sufficiently
+large \(n\). As \(v-v_0=(p-m)/(q(1-m))\), it follows that
+\[
+ I\ge\frac{Lq(p-m)}{p(1-m)}
+         \left(1-\frac{3v_0}{1200-3v}\right)
+   \ge \tau\rho\frac{q}{p}(p-m).
+\]
+The last comparison uses \(3v\le17\) and
+\(L(1-3v_0/1183)/(\tau(1-m))>0.465\), from the stated lower bound
+on \(L\) and \(\sin C\ge C-C^3/6+C^5/120-C^7/5040\).
+
+Set
+\[
+ u(r)=\max\{p(r)-m,0\},\qquad
+ J(r)=r\int_r^\infty\frac{u(s)}{s^2}\,ds.
+\]
+We have \(u\le J\le1-m\). When \(u(r)>0\), the exterior angle
+estimate and integration by parts give
+\[
+ I\le\tau\int_{(r,\infty)}\frac{r}{s}\,dp(s)
+    =\tau(J(r)-u(r)),
+\]
+where \(dp\) is the distance distribution. The open lower endpoint
+accounts for possible mass on the boundary of the disc. Thus
+\(\rho(1-p)u(r)\le p(J(r)-u(r))\), which also holds if \(u(r)=0\).
+As \(p\le m+J\) and \(rJ'=J-u\) almost everywhere, it follows that
+\[
+ rJ'\ge J\frac{\rho(1-m-J)}{m+J+\rho(1-m-J)}.
+\]
+
+For clarity, fix \(r_0=1/32\). The bound \(p(2r_0)\le0.85\) gives
+\(J(r_0)\le1-m-0.075\) by splitting the integral at \(2r_0\).
+The function \(J\) is positive and locally absolutely continuous
+on \(r>0\). Integrating the differential inequality from \(r\)
+to \(r_0\) for \(r<r_0\) gives
+\[
+ \log\frac{r_0}{r}\le
+ \left(1+\frac{m}{\rho(1-m)}\right)\log\frac{J(r_0)}{J(r)}
+ +\frac{1}{\rho(1-m)}
+   \log\frac{1-m-J(r)}{1-m-J(r_0)} .
+\]
+The final term is uniformly bounded. Thus \(J(r)=O(r^\gamma)\).
+Since \(p(r)\le m+J(r)\), this proves the claimed estimate.
+
+\textbf{A second-order test for an extremal measure.}
+The equilibrium also puts a restriction on every pair in the support.
+Set
+\[
+ K(x,y)=\int a(x,y,z)\,d\mu(z),\qquad
+ B(x,y)=L-K(x,y)-Lp_x\mathbf 1_{\{x=y\}}.
+\]
+For any finite choice of support points the matrix of values of \(B\)
+is positive semidefinite. In particular, for distinct support points,
+\[
+ \left|K(x,y)-L\right|\le L\sqrt{(1-p_x)(1-p_y)}.
+\]
+
+To prove this, let \(f\) be a bounded real function with
+\(\int f\,d\mu=0\). Replace \(d\mu\) by \((1+tf)\,d\mu\) for small
+\(t\) of either sign. The coefficient of \(t^2\) in
+\(F+L\sum p_x^3\) is
+\[
+ 3\iint K(x,y)f(x)f(y)\,d\mu(x)d\mu(y)
+ +3L\sum_x p_x^3 f(x)^2,
+\]
+which is nonpositive by maximality. This is precisely nonnegativity
+of the quadratic form of \(B\) on mean-zero functions. As
+\(\int B(x,y)\,d\mu(y)=0\) on the support, subtracting a constant
+does not change this form, so the same conclusion holds for every
+bounded \(f\).
+
+On the support \(K\) is continuous by bounded convergence. At a
+diagonal point \((x,x)\) with \(p_x=0\) only \(z=x\) could cause
+a discontinuity in the integrand, and at an atom \(x\) isolation
+makes the assertion immediate. The diagonal correction is also
+continuous there since distinct atoms approaching a point have
+masses tending to zero. Approximate each unit mass on a finite set
+of support points by \(\mu\) conditioned on a shrinking ball about
+that point. Applying the integral inequality to linear combinations
+of their densities and taking limits gives the matrix assertion.
+The two-point case yields the displayed bound.
+
+\textbf{How many points must lie in the interior?}
+The convex bound also constrains arbitrary asymptotically optimal sets.
+If their mean tends to \(L\), the proportion in \emph{any} subset in
+convex position has upper limit at most \(\rho\), where
+\[
+ \frac{\pi}{9}\rho^3=(3\rho-2)L,\qquad
+ \frac23<\rho<0.84718.
+\]
+In particular, more than \(15.28\%\) of the points must eventually
+lie strictly inside the convex hull. We include all boundary points
+in applying the bound. The convex estimate extends to such points by
+continuity, for example by replacing the points on each straight edge
+by an arbitrarily shallow outward convex arc with the same endpoints.
+
+To prove this, pass to a subsequence along which the chosen proportion
+converges to \(r\). Let \(T_j\) be the limiting contribution to the
+mean with replacement from triples having exactly \(j\) of their draws
+in the subset, taking a further subsequence for the four limits.
+Then \(\sum T_j=L\) and \(T_3\le(\pi/9)r^3\) by the convex bound.
+This already rules out \(r=1\). We can assume \(0<r<1\).
+
+Give the subset total probability \(t\), distributing mass uniformly
+within each of the two classes. Since every probability law scores at
+most \(L\), the limiting score
+\[
+  \sum_{j=0}^3 T_j(t/r)^j\bigl((1-t)/(1-r)\bigr)^{3-j}
+\]
+has a maximum at \(t=r\). Differentiating gives \(\sum jT_j=3rL\).
+It follows that
+\[
+ (3r-2)L=T_3-T_1-2T_0\le T_3\le(\pi/9)r^3.
+\]
+The difference \((\pi/9)r^3-(3r-2)L\) decreases strictly on \([0,1]\)
+since \(L>\pi/9\). It is negative at \(0.84718\) by the lower bound
+below, proving the claim. This argument needs only convergence of the
+mean, with no rate assumption.
+
+\textbf{Ties and collinearity in an extremal measure.}
+The distinction between an atom and a point of a diffuse distribution
+also has a geometric consequence. For a maximiser \(\mu\) of the ratio
+above, the following conditions hold.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item If \(x\) is an atom, two independent draws from the rest of
+\(\mu\) must form a tied triangle with \(x\) with positive probability.
+\item If \(\mu\) has no atoms, every line has zero \(\mu\)-mass.
+\end{itemize}
+
+For the first claim, replace the mass \(p_x\) at \(x\) by the law of
+\(x+\varepsilon e^{i\theta}V\), scaled to mass \(p_x\), where \(V\)
+has law \(\mu\). Average the resulting objective
+\(F+L\sum p^3\) over a common uniform rotation \(\theta\).
+The copy is disjoint from the rest of the support for small
+\(\varepsilon\), since the atom is isolated. The contribution entirely
+within the copy is exactly \(p_x^3 L\), including the new atomic terms.
+
+Suppose the tie probability were zero. For triples with just one draw
+from the copy, each initially noncollinear triangle almost surely has
+a unique smallest angle. Its first-order change averages to zero over
+rotations. Initially collinear triples can only gain. The displaced
+point stays a fixed distance from all outside points, so both moving
+side directions change by at most \(C\varepsilon\), with \(C\)
+independent of the outside points. The circular-distance rule and
+bounded convergence thus bound the expected loss by \(o(\varepsilon)\).
+
+For two draws from the copy and one outside point \(y\), the smallest
+angle is at \(y\) for sufficiently small \(\varepsilon\), apart from
+repetitions which score zero. Its rotational mean divided by
+\(\varepsilon\) tends to
+\[
+ \frac{2}{\pi}\frac{|V_1-V_2|}{|y-x|},
+\]
+since to first order only the component of the displacement perpendicular
+to \(y-x\) matters. Here \(V_1,V_2\) are independent copies of \(V\).
+The same uniform bound justifies averaging this limit. Its expectation
+is positive since \(\mu\) is not a point mass. The resulting linear
+gain contradicts optimality.
+
+For the second claim, observe that an atomless probability measure has
+at most countably many circles of positive mass. Distinct circles
+intersect only in sets of measure zero. Thus a random centre almost
+surely has no circle of positive mass about it, so the distances of
+two further independent draws from that centre are almost surely
+different. Ties have probability zero.
+
+If a line has positive mass, rotate and translate it to the horizontal
+axis. Apply the two shears
+\((s,t)\mapsto(s,t\pm\varepsilon s^2)\) and average their scores.
+All side directions change by \(O(\varepsilon)\) uniformly on the bounded
+support because \(|s^2-u^2|\le C|s-u|\) there. At every noncollinear
+triple with unique minimum the first-order changes cancel, so the
+average loss from these triples is \(o(\varepsilon)\). Collinear triples
+can only gain. For three points on the given line with abscissae
+\(a<b<c\), the three new slopes are
+\(\pm\varepsilon(a+b),\ \pm\varepsilon(a+c),\ \pm\varepsilon(b+c)\)
+with a common sign. Their smallest angle divided by \(\varepsilon\)
+tends to \(\min(b-a,c-b)>0\). This event has positive probability,
+again giving a contradiction.
+
+\textbf{Can a finite collection of circles attain the limit?}
+A useful lower-bound construction distributes mass uniformly in angle
+on concentric circles. We show that any finite mixture of such laws
+on circles of positive radius can be improved, even if the weights and
+radii have been optimised.
+
+More generally, suppose a compactly supported rotationally invariant
+law \(\mu\) has radius \(R\) satisfying
+\(\mathbb E[R^{-1/2}]<\infty\). If \(F(\mu)=L\), then the distribution
+of \(R\) has no atoms. The moment assumption excludes mass at the
+centre. It is automatic for a law supported in a closed annulus of
+positive inner radius.
+
+\keyidea{Move one point on a circle through a small random displacement.
+Nearby triples on that circle can straighten and then bend the other
+way. This increases the average absolute angle. The only possible
+losses come from triples whose two shortest sides are nearly equal.}
+
+Suppose the unit circle carries positive mass, rescaling if needed.
+Fix \(x=1\) on that circle in the complex plane. For independent
+\(Y,Z\) of law \(\mu\), write \(U(x)=\mathbb E[a(x,Y,Z)]\) as above.
+Optimality would give \(U(x)=L\) and \(U(x')\le L\) for all \(x'\).
+We shall show
+\[
+ \mathbb E_\theta[U(x+\varepsilon e^{i\theta})]>U(x)
+\]
+for small \(\varepsilon>0\), with \(\theta\) independent and uniform.
+
+\emph{Where losses are possible.}
+For fixed \(y,z\), let \(D\) be the largest side length at \(x\), and
+let \(b\) be the difference between the second shortest and shortest
+side lengths. When \(D>16\varepsilon\) and \(b>2\varepsilon\), the same
+side stays shortest throughout the displacement disc. The two sides
+incident to the opposite angle have lengths at least \(D/2\) initially.
+One can therefore follow their signed angle harmonically throughout
+the disc, by taking continuous arguments of nonvanishing affine
+functions. The angle starts in \([-\pi/3,\pi/3]\) and cannot wrap
+around \(\pi\), since the directions change by at most
+\(\arcsin(2\varepsilon/D)\) each. Taking its absolute value and using
+the mean value property shows that the average score cannot decrease.
+
+For \(D>16\varepsilon\) and \(b\le2\varepsilon\), all sides have length
+at least \(D/2-2\varepsilon\). The circular-distance formula thus
+bounds the loss by \(C\varepsilon/D\), where \(C\) denotes a constant
+independent of \(\varepsilon\), allowed to change from line to line.
+
+\emph{Estimating near ties.}
+Condition on the two radii. If the arguments of \(Y,Z\) are \(u,v\), any two of
+\(u,v,u-v\) modulo \(2\pi\) are independent uniform angles. Thus any
+two side lengths are conditionally independent and atomless. A side
+of endpoint radii \(p,q>0\) has length \(B\) satisfying
+\[
+ B^2=p^2+q^2-2pq\cos V,
+\]
+with \(V\) uniform. The probability that \(\cos V\) lies in any
+interval of length \(s\) is at most \(C\sqrt s\), by integrating its
+density \(1/(\pi\sqrt{1-t^2})\). Away from the two endpoints this
+improves to \(O(s)\).
+
+For each pair of sides, one is incident to \(x\) and has other
+endpoint radius \(q\). Conditional on the radii and the other side's
+length, the probability that the two lengths differ by at most
+\(2\varepsilon\) is bounded by \(C\sqrt{\varepsilon/q}\), since the
+support is bounded. For fixed radii it is \(O(\varepsilon)\) for
+almost every other length, since the endpoints have probability zero.
+Dominated convergence and the moment hypothesis give
+\(\Prob(b\le2\varepsilon)=o(\sqrt\varepsilon)\). This suffices to bound
+the expected loss on \(D\ge1/4\) by \(o(\varepsilon^{3/2})\).
+
+For the remaining scales put \(d=2^{-j}\), \(j\ge2\), and consider
+\(d/2<D\le d\) with \(D>16\varepsilon\). Both random radii are then
+in \([3/4,5/4]\). Given such radii the probability that one side is
+at most \(d\) is \(O(d)\), since its squared length restricts the
+cosine to an interval of length \(O(d^2)\). For a specified value of
+that length at most \(d\), the probability that another side is
+within \(2\varepsilon\) of it is \(O(\sqrt{d\varepsilon})\), now using
+a squared-length interval of width \(O(d\varepsilon)\).
+Summing over the three pairs, the expected loss on this scale is at most
+\[
+ C(\varepsilon/d)d\sqrt{d\varepsilon}
+ = C\varepsilon^{3/2}\sqrt d .
+\]
+For each fixed \(d\) it is \(o(\varepsilon^{3/2})\) by the preceding
+near-tie estimate. Since \(\sum_{j\ge2}2^{-j/2}<\infty\), the sum
+is \(o(\varepsilon^{3/2})\) as well. Finally \(D\le16\varepsilon\)
+has probability \(O(\varepsilon^2)\) by the two independent angles
+at the origin. This proves a bound of \(o(\varepsilon^{3/2})\) on the expected loss.
+
+\emph{A gain of larger order.}
+Put \(h=\sqrt{\varepsilon}/10\) and take \(Y=e^{iu}\), \(Z=e^{iv}\)
+on the unit circle with
+\[
+ h<u<1.1h,\qquad 3h<v<3.1h.
+\]
+The probability of this event is a positive constant times \(h^2\).
+For small \(h\), the side \(xY\) stays shortest under every displacement,
+since the three initial lengths divided by \(h\) lie, up to \(o(1)\),
+in \([1,1.1]\), \([1.9,2.1]\) and \([3,3.1]\). The initial smallest
+angle at \(Z\) is \(u/2\). The direction of \(Zx\) changes by
+\[
+ \Delta=\arg\left(1+\frac{\varepsilon e^{i\theta}}{x-Z}\right),
+ \qquad
+ \mathbb E_\theta[|\Delta|]
+ =\frac{2\varepsilon}{\pi|x-Z|}+O(h^2)
+\]
+by expanding the logarithm. The new mean angle is at least
+\(\mathbb E_\theta[|\Delta|]-u/2\). Since \(|x-Z|\le3.1h\) and
+\(\varepsilon=100h^2\), the gain is at least \(h\) for small \(h\).
+These triples alone give a positive constant times \(\varepsilon^{3/2}\),
+exceeding the total possible loss. This contradicts optimality.
+
+The argument does not assume that a global optimiser is rotationally
+invariant. It rules out a particular family of candidates, including
+all finite mixtures of uniform circles without central mass.
+
+\emph{A quantitative restriction.}
+If a rotationally invariant maximiser satisfies the stronger hypothesis
+\(\mathbb E[R^{-1}]<\infty\), the same argument gives, for every positive
+radius \(r\) in its support,
+\[
+ \Prob(|R-r|\le s)=O_r\bigl(s^{1/4}\log(2/s)\bigr)
+ \qquad(s\downarrow0).
+\]
+The implied constant can be taken uniform on any compact interval of
+positive \(r\). In particular, on any such interval of positive mass the distribution of
+radii cannot even be carried by a set of Hausdorff dimension below \(1/4\).
+
+Here are the details. Scale \(r\) to one again. For fixed endpoint
+radii \(p,q\) the side length has density
+\[
+ f(b)=\frac{2b}{\pi\sqrt{(b^2-u^2)(v^2-b^2)}},
+ \qquad u=|p-q|<b<v=p+q .
+\]
+This follows by changing variables from the cosine above. Partition
+the possible lengths into consecutive bins of width \(\varepsilon\).
+If \(p_i\) are their probabilities, then
+\[
+ \sum_i p_i^2\le
+ C\frac{\varepsilon}{\min(p,q)}\log(2/\varepsilon).
+\]
+Indeed \(f(b)\le 2/(\pi\sqrt{(b-u)(v-b)})\).
+On the half nearer \(u\) this is at most
+\(C/\sqrt{\min(p,q)(b-u)}\). The integral over the \(j\)-th bin
+from \(u\) is at most \(C\sqrt{\varepsilon/(j\min(p,q))}\)
+for \(j\ge1\), also for a partial first bin. Sum the squares and
+use the reflected estimate on the other half.
+
+Lengths within \(2\varepsilon\) are in bins differing by at most three.
+By conditional independence and Cauchy--Schwarz, the conditional
+probability of a near tie is bounded by a constant times the largest
+of the three squared-bin sums. Its expectation is
+\(O(\varepsilon\log(2/\varepsilon))\) by the inverse moment assumption.
+For \(D\ge1/4\) this gives an expected loss
+\(O(\varepsilon^2\log(2/\varepsilon))\).
+On \(d/2<D\le d\le1/4\), use only lengths \(b\le d\).
+As \(p,q\ge3/4\) here, the density bound improves to
+\(C\sqrt{d/(b-u)}\). The corresponding squared-bin sums are at most
+\(Cd\varepsilon\log(2/\varepsilon)\). Multiplying by
+\(C\varepsilon/d\) and summing over \(O(\log(2/\varepsilon))\)
+scales gives total expected loss \(O(\varepsilon^2\log^2(2/\varepsilon))\).
+
+For the gain, use the same angular intervals for \(Y,Z\) as before,
+allowing each radius to differ from one by at most
+\(\varepsilon/10^4=h^2/100\). Each initial side vector then changes
+by at most \(h^2/50\), so the shortest side is unchanged and the
+initial angle at \(Z\) is at most \(h\) for small \(h\). The lower
+bound of \(h\) on the gain still holds since \(|x-Z|\le 3.2h\).
+The event has probability a constant times
+\(h^2\Prob(|R-1|\le\varepsilon/10^4)^2\). Optimality requires
+\[
+ c\varepsilon^{3/2}\Prob(|R-1|\le\varepsilon/10^4)^2
+ \le C\varepsilon^2\log^2(2/\varepsilon)
+\]
+for some \(c>0\), giving the assertion. Scaling on a compact
+interval away from zero keeps both the support bound and the
+inverse moment bounded. For each \(\gamma<1/4\) with \(\gamma>0\),
+every interval of length \(s\) there meeting the support thus carries
+at most \(C_\gamma s^\gamma\) mass. Summing over interval covers
+proves the dimension assertion on intervals carrying positive mass.
+
+\textbf{Circles with different centres.}
+The displacement argument also gives a conclusion without rotational
+symmetry. Suppose a compactly supported probability law has a bounded
+density with respect to the sum of planar area and arc length on
+finitely many distinct circles. If it assigns positive mass to any
+of these circles, then \(F(\mu)<L\).
+
+Choose a Lebesgue point \(x\) of the arc density on such a circle
+at which the density is positive. Exclude all circle centres and
+all intersections of distinct circles. These exclusions remove only
+finitely many points, and the Lebesgue differentiation theorem gives
+the required choice. Translate and rescale so the selected circle
+is the unit circle and \(x=1\). The gain estimate above still works.
+Each of the two shrinking arcs has mass bounded below by a positive
+constant times \(h\), by differentiation at \(x\). For example, the
+integral of the absolute deviation from the value at \(x\) on
+\([-4h,4h]\) is \(o(h)\). Thus the gain is at least
+\(c\varepsilon^{3/2}\).
+
+For the loss estimate, use the following bound for the distance from
+a fixed point \(w\) to a draw \(V\) from \(\mu\). For \(w\) in a
+bounded set and \(w\ne c_j\) for all the circle centres \(c_j\),
+\[
+ \Prob\bigl(\big||V-w|-a\big|\le2\varepsilon\bigr)
+ \le C\sqrt{\varepsilon}
+ \left(1+\sum_j|w-c_j|^{-1/2}\right).
+\]
+The area part contributes \(O(\varepsilon)\) by the area of an annulus.
+On a circle of radius \(r_j\), apply the cosine estimate with
+\(p=|w-c_j|\) and \(q=r_j\). For fixed \(w\) the left side is
+\(O(\varepsilon)\) unless \(a\) is a nearest or farthest distance
+to one of the circles.
+
+For the comparison of \(|x-Y|\) and \(|x-Z|\), condition on \(Z\)
+and take \(w=x\). The exceptional distances occur with probability
+zero, since \(x\) is no circle centre. For the comparison of \(|x-Y|\)
+and \(|Y-Z|\), condition on \(Y\) and take \(w=Y\). The random
+factor \(|Y-c_j|^{-1/2}\) is integrable against bounded area and arc
+densities. Also, if \(a=|x-Y|\) is an exceptional distance, then
+\[
+ \bigl(|x-Y|^2-|Y-c_j|^2-r_j^2\bigr)^2
+       -4r_j^2|Y-c_j|^2=0.
+\]
+This quadratic has area zero and meets each circle in finitely many
+points. Indeed, its quadratic part is
+\(4((Y\cdot(x-c_j))^2-r_j^2|Y|^2)\), which has unequal eigenvalues
+since \(x\ne c_j\). Its restriction to any circle therefore has a
+nonzero second harmonic. Interchange \(Y,Z\) for the last comparison.
+Dominated convergence now gives the same \(o(\sqrt\varepsilon)\)
+bound for a near tie as before.
+
+On sufficiently small scales \(d/2<D\le d\), the only circle near
+\(x\) is the selected one. The probability that \(Y\) lies within
+\(d\) of \(x\) is \(O(d)\). Conditional on such a \(Y\), the probability
+that \(|Y-Z|\) both lies in \([0,d]\) and differs from \(|x-Y|\)
+by at most \(2\varepsilon\) is
+\(O(\sqrt{d\varepsilon})\) by the squared-length estimate. The same
+bound holds with \(|x-Z|\) in place of \(|Y-Z|\). The area part only
+adds \(O(d\varepsilon)\). Interchanging \(Y,Z\) covers all three
+comparisons. The earlier summation over scales therefore applies,
+giving loss \(o(\varepsilon^{3/2})\) and the same contradiction.
+
+\textbf{A finite construction and an exact series.}
+We can now specify \(L\) by a positive series whose terms contain no
+unknown optima. The same construction gives, for every \(n\), an explicit
+placement within \(2/n^3\) radians of \(M_n\). The trick is to approximate
+\emph{directions} first. Rounding coordinates directly could destroy
+a tiny triangle.
+
+Fix \(m\ge3\) and an integer \(q\ge1\). Set \(p_1=0\) and form the list of
+\(J=8q\binom m2\) linear equations
+\[
+ v\cdot(p_i-p_j)=1,\qquad
+ 1\le i<j\le m,\quad v\in\mathbb Z^2,\quad \|v\|_\infty=q.
+\]
+For each choice \(I\) of \(2m-2\) equations, solve for the remaining
+coordinates. Keep every unique solution \(P_I\) with distinct points.
+
+\emph{Why this list suffices.}
+Take any placement, translate \(p_1\) to the origin and rotate to avoid
+zero dot products. Record the signs of all the dot products on the
+left. These signs determine each directed edge up to an angular interval
+of length at most \(1/q\). Indeed, in one octant the normals have directions
+\(\arctan(j/q)\) for \(0\le j\le q\). Consecutive directions differ by
+at most \(1/q\). Reflection and rotation give the other octants, and
+the boundaries for the edge directions are perpendicular to these normals.
+
+For every positive sign impose \(v\cdot(p_i-p_j)\ge1\). The opposite
+normal takes care of each negative sign. Dilation shows feasibility.
+The axial normals for the pairs involving \(p_1\) confine the feasible
+polyhedron to a single orthant. Hence it has a vertex, since minimising
+the sum of the absolute coordinates is linear there and gives a nonempty
+compact face. At a vertex, \(2m-2\) independent tight equations give
+one of the listed solutions, necessarily with all signs preserved.
+
+Each angle changes by at most \(2/q\). Thus for \(m=n\), \(q=n^3\),
+taking the highest-scoring listed placement gives the promised accuracy.
+The list has at most \((4n^5)^{2n-2}\) entries, all with rational coordinates.
+
+For the series take \(q=m^3\) and put
+\[
+ D_m=\binom{J}{2m-2},\qquad
+ H_m=\left(\frac1{D_m}\sum_I F(P_I)^{m^5}\right)^{1/m^5},
+\]
+where discarded choices contribute zero. Each term uses just linear
+equations and the cosine rule. The largest score is at least
+\(A_m-2/m^3\), so
+\[
+ (A_m-2/m^3)D_m^{-1/m^5}\le H_m\le A_m.
+\]
+By \(1-e^{-x}\le x\), \(A_m\le\pi/3\) and
+\(\log D_m\le2m\log(4m^5)\), we get
+\[
+ 0\le A_m-H_m\le E_m,\qquad
+ E_m=\frac2{m^3}+\frac{2\pi\log(4m^5)}{3m^4}.
+\]
+Put \(m_k=8\cdot3^k\), \(h_0=A_8=15\pi/128\) and
+\(h_k=H_{m_k}\) for \(k\ge1\). Telescoping and the estimate for \(L-A_m\) give
+\answer{L=\frac{15\pi}{128}+\sum_{k=0}^{\infty}(h_{k+1}-h_k),
+ \qquad 0\le L-h_k\le\frac{30\pi}{m_k^{3/2}}+E_{m_k}.}
+In fact, every summand is positive. Apply the shrinking-copy inequality
+with \(r=3\) and \(A_3=2\pi/27\) to get
+\[
+ A_{3m}\ge A_m+\frac{2\pi}{27m^2}.
+\]
+For \(m\ge8\), \(E_{3m}<2\pi/(27m^2)\) by
+\(\log(4x^5)\le x\) for \(x\ge24\). Thus \(h_{k+1}>h_k\).
+The number of terms in each finite sum grows rapidly, so we obtain
+numerical bounds separately.
+
+\textbf{Exact optimisation at fixed \(n\).}
+For each possible tree with \(n\) leaves, choose \(r-2\) tied triangles
+and apices at every node of arity \(r\ge3\). For each row parameter
+\(\lambda\) require \(|\lambda|=1\), \(\operatorname{Re}\lambda\le1/2\)
+and \(\operatorname{Im}\lambda\ne0\). These conditions make the two
+equal sides shortest and exclude flat triangles. Fix two child centres
+at \(0,1\) in each node and solve the linear equations for the rest,
+discarding rank failures and coincidences. Nodes with two children
+need no parameters. By the rank argument, some tree in this finite
+list attains the supremum as a sum of node scores. An ordinary maximiser exists exactly when a tree with a single split
+can attain this value.
+
+For a tree, assign each original triple the angle of its three
+children at the first split that separates it, or zero if only two
+children are involved. The following polynomial encoding of the mean
+works for those angles. We describe it directly on the original
+points, where it also decides attainment.
+Put \(N=\binom n3\) and introduce positive distances \(d_{ij}\) by the polynomial equations
+\(d_{ij}^2=\|p_i-p_j\|^2\). For each triple \(T\), let \(c_T\) be the
+largest of the three cosines computed by the cosine rule. Thus
+\(c_T=\cos\alpha_T\), including \(c_T=1\) in the collinear case.
+Introduce a complex variable \(z_T\) subject to
+\[
+ |z_T|=1,\quad \operatorname{Im}z_T\ge0,\quad
+ \operatorname{Re}z_T\ge\cos\frac{\pi}{3N},\quad
+ \operatorname{Re}(z_T^N)=c_T.
+\]
+The sector restriction forces \(z_T=\exp(i\alpha_T/N)\). Hence
+\(y=\operatorname{Re}\prod_T z_T\) is the cosine of the mean angle.
+
+These conditions are polynomial in real coordinates with algebraic
+coefficients. To encode the largest cosine, require \(c_T\) to equal one candidate
+and to be at least all three. Real quantifier elimination by cylindrical
+algebraic decomposition therefore computes the attainable \(y\)'s as a
+finite union of intervals and points with algebraic endpoints. For its
+left endpoint \(c_n\), we have \(M_n=\arccos c_n\) by monotonicity.
+If \(c_n\) is included, lifting at \(c_n\) gives an optimal placement.
+Otherwise the algorithm reports nonattainment and lifting at attainable
+values decreasing to \(c_n\) gives a sequence approaching the supremum.
+
+\textbf{A finite list of algebraic placements for every \(n\).}
+We give a more explicit alternative to quantifier elimination.
+It produces at most \(n^{O(n)}\) candidates, counting limiting trees
+as well as ordinary placements. Its operations are polynomial arithmetic,
+linear algebra and real root isolation for univariate polynomials.
+The bound counts candidates. Forming the polynomials can be much
+more expensive.
+
+\keyidea{On a region where we know which angle to use in each triangle,
+the score has rational partial derivatives. Two small parameters let
+us use these derivatives even at a singular system of equalities.
+A polynomial identity then keeps the list finite when both parameters
+go to zero.}
+
+\emph{Recovering a point from one polynomial.}
+Let \(w=(w_1,\ldots,w_d)\) be indeterminates. From a nonzero rational
+polynomial \(H(w,T)\) of degree at most \(m\) in \(T\), we can list
+all real vectors \(x\) satisfying
+\[
+ H(w,w\cdot x)=0\qquad\text{identically in }w.
+\]
+Indeed, if \(H\) is independent of \(T\) the list is empty. Otherwise
+take its square-free part \(J\) in \(T\) over the rational function
+field \(\mathbb Q(w)\), using the polynomial greatest common divisor
+with its derivative. Every linear factor \(T-w\cdot x\) persists after
+this operation over \(\R(w)\). Choose a rational \(w^0\) where the
+denominators, leading coefficient and discriminant of \(J\) are nonzero.
+Enumeration finds such a choice since only finitely many nonzero
+polynomials must be avoided.
+For each real root \(t\) of \(J(w^0,T)\), form
+\[
+ x_i=-\frac{\partial_{w_i}J(w^0,t)}{\partial_T J(w^0,t)}
+ \qquad(1\le i\le d).
+\]
+Differentiating \(J(w,w\cdot x)=0\) proves this rule. Retain only
+vectors satisfying the original identity. There are at most \(m\)
+of them, and the coordinates of each belong to a single real number
+field of degree at most \(m\).
+
+\emph{Producing the polynomial.}
+Suppose \(G_1(x),\ldots,G_d(x)\) are rational functions of \(x\)
+whose numerators and common denominator have degrees at most \(D\ge1\).
+Their coefficients may also depend rationally on parameters.
+Set
+\[
+ m=1+(d+1)(D+d)^d.
+\]
+Consider the monomials of total degree at most \(m\) in the \(d+1\)
+quantities \(G_1,\ldots,G_d,w\cdot x\). Multiply them by the common
+denominator to power \(m\). They become polynomials in \(x\) of degree
+at most \((D+1)m\). There are more monomials than the dimension
+of this polynomial space, since
+\[
+ \binom{m+d+1}{d+1}>\frac{m^{d+1}}{(d+1)!},
+ \qquad
+ \binom{(D+1)m+d}{d}\le\frac{((D+d)m)^d}{d!}.
+\]
+Here \(d\ge2\) and \((D+1)m+d\le(D+d)m\). Linear dependence over the
+field of rational functions of \(w\) and the parameters, followed by
+clearing denominators, gives a nonzero polynomial \(H\) such that
+\[
+ H(G(x),w,w\cdot x)=0.
+\]
+The parameters, suppressed here, are additional arguments of \(H\).
+The identity holds wherever the displayed rational functions are
+defined, by the polynomial identity obtained after clearing denominators.
+The degree in the last argument is at most \(m\).
+
+\emph{A search at one node.}
+Suppose the node has \(r\ge3\) children. Try each choice of a pair
+of children and pin their centres at \(0,1\) in the complex plane.
+The remaining coordinates form a real vector \(x\) of dimension
+\(d=2r-4\). Require \(-2<x_i<2\), a box sufficient when the pinned
+pair realises a diameter. Also require all squared pair distances
+to be positive. Specify the signs, allowing zero, of the oriented
+areas and of the three pairwise differences of squared side lengths
+in every triangle. These data identify the collinear triples and a
+choice of smallest angle in every other triple.
+
+Write the strict constraints, including the box and distinctness,
+as \(b_j(x)>0\), changing signs when appropriate. Write the remaining
+equalities as \(q_j(x)=0\). Put
+\[
+ \Omega=\{x:b_j(x)>0\text{ for all }j\},\qquad
+ B=\prod_j b_j,\qquad Q=\sum_j q_j^2.
+\]
+If \(B\) vanishes identically discard the choice. On \(\Omega\)
+define \(f\) by using the chosen angles with their integer weights,
+assigning zero throughout to triples prescribed as collinear.
+Even where \(Q\ne0\) this is a bounded smooth function. The nonzero
+terms have fixed orientations. The angle differential used in the
+eleven-point calculation gives rational partial derivatives with
+denominators dividing the product of squared distances.
+
+We need the following guarantee. If \(f\) attains a maximum on
+\(\Omega\cap\{Q=0\}\), our list contains a maximiser there. For
+\(\varepsilon,\delta>0\) and a rational vector \(c\), consider
+\[
+ f(x)-Q(x)/\varepsilon+\delta\bigl(\log B(x)+c\cdot x\bigr).
+\]
+It attains a maximum in \(\Omega\) whenever \(\Omega\) is nonempty,
+since the box is bounded and \(\log B\) tends to minus infinity at
+the boundary. At such a maximum
+\[
+ G(x)=c,\qquad
+ G=-\frac{\nabla f}{\delta}
+       +\frac{\nabla Q}{\varepsilon\delta}-\frac{\nabla B}{B}.
+\]
+The degree bound \(D\) for this common-denominator system is \(O(r^3)\).
+There are \(O(r^3)\) factors of bounded degree, and \(B\) already
+contains every squared distance.
+
+Apply the preceding linear dependence construction to \(G\). In the
+resulting \(H(\varepsilon,\delta,c,w,T)\), take the coefficient of the
+lowest power of \(\varepsilon\) that occurs, then the coefficient of
+the lowest power of \(\delta\) in that coefficient. Call the result
+\(H_0(c,w,T)\). Choose a rational \(c\) for which it remains nonzero
+as a polynomial in \(w,T\). Use the recovery rule on \(H_0(c,w,T)\).
+Filter the resulting points by the prescribed equalities and signs.
+This is the entire computation. The auxiliary maximisations are used
+only to justify it.
+
+For that justification let \(x^*\) be a maximiser on the prescribed
+set and write \(b(x)=\log B(x)+c\cdot x\). First fix \(\delta>0\).
+As \(\varepsilon\downarrow0\), comparison with \(x^*\) shows that
+\(Q(x)=O_\delta(\varepsilon)\) at the auxiliary maxima, since \(f,b\)
+are bounded above. It also bounds \(b(x)\) below for fixed \(\delta\),
+so limit points stay in \(\Omega\). Take a subsequential limit
+\(x_\delta\). It satisfies \(Q=0\) and
+\[
+ f(x_\delta)+\delta b(x_\delta)\ge f(x^*)+\delta b(x^*).
+\]
+Hence \(b(x_\delta)\ge b(x^*)\) and \(f(x_\delta)\to f(x^*)\) as
+\(\delta\downarrow0\). A further subsequential limit \(y\) stays in
+\(\Omega\) and is a genuine maximiser. At every auxiliary maximum
+\(H(\varepsilon,\delta,c,w,w\cdot x)=0\) identically in \(w\).
+Divide out the lowest power before taking each of the two limits.
+This proves \(H_0(c,w,w\cdot y)=0\), exactly the identity used to
+recover \(y\). No independence of the equality gradients is needed.
+
+\emph{Keeping the list small.}
+To test feasibility of a partial sign assignment, use the same
+procedure with \(f=0\). Every feasible point then maximises \(f\), so
+the filtered list is empty exactly in the infeasible case. Thus we
+can assign signs one at a time and prune infeasible prefixes.
+
+Here is an elementary count of the feasible prefixes at a given depth.
+Let \(p_1,\ldots,p_k\) be the polynomials whose signs have been
+specified. There are only finitely many possible sign patterns.
+Choose a witness for each feasible one in the box. For a sufficiently
+small rational \(\eta>0\), all nonzero values at these witnesses
+exceed \(\eta\) in absolute value. Consequently the strict signs of
+\(p_j-\eta,p_j+\eta\) at the witnesses distinguish all patterns,
+including zero signs. This choice of \(\eta\) is for counting only.
+
+Put \(P=\prod_i(4-x_i^2)\prod_j(p_j^2-\eta^2)\). In each of the
+resulting nonempty strict sign regions in the box, the function
+\(\log|P|+c\cdot x\) attains a maximum in the region, since it tends
+to minus infinity on its boundary. All these maxima solve the
+\emph{same} rational system \(-\nabla P/P=c\). The linear dependence
+construction, followed by a single rational choice of \(c\) keeping
+the polynomial nonzero, bounds their number by
+\(1+(d+1)(D+d)^d=r^{O(r)}\) with \(D=O(r^3)\).
+Distinct regions specified by different strict signs have distinct
+witness maxima. This proves the stated bound at each depth.
+There are \(O(r^3)\) depths, and each completed sign pattern contributes
+at most \(r^{O(r)}\) candidates.
+
+\emph{Returning to the original question.}
+There are at most \(2n-1\) nodes in a tree with \(n\) leaves and at
+least two children per internal node. Even labelling every node and
+specifying every parent gives only \(n^{O(n)}\) possibilities.
+The sum of the arities is at most \(2n-2\), so multiplying the list
+sizes over a tree and summing over trees still gives \(n^{O(n)}\).
+Two-child nodes may simply be pinned at \(0,1\).
+
+Every retained tree is realisable in the limit. Conversely, at each
+node of a tree giving the supremum, its actual centres maximise the
+weighted score, so the procedure recovers a choice of centres with
+the same score. We can therefore compare the finitely many tree
+scores exactly using the algebraic cosine encoding above. If a
+single-split tree wins, output its coordinates. If none wins, the
+supremum is unattained and a winning tree gives a sequence of
+placements by successive shrinking. In particular, this decides
+the placement question separately for any given integer \(n\).
+Writing \(\mathcal C_n\) for this explicitly generated finite list and
+\(y(T)\) for the algebraic cosine of the mean of candidate \(T\), we have
+\answer{M_n=\arccos\!\left(\min_{T\in\mathcal C_n}y(T)\right),
+ \qquad |\mathcal C_n|\le n^{O(n)}.}
+
+In fact \(\cos M_n\) has algebraic degree at most \(n^{O(n)}\).
+To see this, take a winning tree. The field \(K\) generated by all
+its real coordinates has degree at most the product of the node
+degree bounds, hence at most \(n^{O(n)}\). For each nondegenerate
+angle \(\alpha\) used in the sum, take its two incident vectors
+\(u,v\) and form
+\[
+ z_\alpha=u\cdot v+i|\det(u,v)|.
+\]
+Use \(1\) for a zero contribution. Their product over the \(N\)
+original triples is \(A+iB\), with \(A,B\in K\). Consequently
+\[
+ \cos(N M_n)=\frac{A}{\sqrt{A^2+B^2}}.
+\]
+The identity \(\cos(Nt)=T_N(\cos t)\), with \(T_N\) the degree-\(N\)
+Chebyshev polynomial, gives degree at most \(2N[K:\mathbb Q]\).
+The sector construction above still selects the correct root.
+
+\textbf{A numerical lower bound.}
+Use 105 concentric regular \(768\)-gons, each with a vertex on the
+positive horizontal axis. Choose a ring with probability \(w_i/100001\),
+then choose a uniform vertex on it. The following rows give the radii
+and weights in matching order.
+{\small
+\[
+\begin{array}{c|rrrrrrrrrrr}
+ r_i&10000&9983&9962&9939&9912&9883&9850&9813&9773&9731&9690\\
+ w_i&4370&3704&2821&2401&2043&1656&1590&1584&1584&1453&1294\\ \hline
+ r_i&9649&9607&9563&9515&9462&9403&9341&9279&9216&9151&9085\\
+ w_i&1230&1185&1132&1219&1273&1314&1283&1201&1171&1165&1143\\ \hline
+ r_i&9017&8948&8876&8802&8726&8646&8559&8467&8372&8280&8193\\
+ w_i&1135&1105&1114&1109&1125&1150&1210&1234&1197&1100&1042\\ \hline
+ r_i&8109&8027&7946&7867&7789&7714&7637&7558&7472&7382&7290\\
+ w_i&973&947&910&884&836&817&834&867&909&927&931\\ \hline
+ r_i&7196&7102&7006&6910&6813&6718&6624&6530&6437&6344&6249\\
+ w_i&922&918&919&908&893&864&848&842&817&824&825\\ \hline
+ r_i&6154&6059&5962&5864&5763&5661&5557&5452&5347&5242&5135\\
+ w_i&813&814&818&832&837&844&854&849&846&848&877\\ \hline
+ r_i&5025&4913&4796&4677&4557&4435&4310&4184&4057&3932&3809\\
+ w_i&876&830&810&793&778&776&768&755&734&702&672\\ \hline
+ r_i&3689&3569&3448&3325&3201&3075&2949&2822&2696&2569&2442\\
+ w_i&644&633&625&614&607&593&580&561&543&525&506\\ \hline
+ r_i&2312&2179&2043&1905&1767&1629&1493&1358&1221&1082&939\\
+ w_i&494&483&469&449&428&403&378&359&345&332&320\\ \hline
+ r_i&795&648&500&349&196&42\\
+ w_i&303&290&276&265&292&206
+\end{array}
+\]
+}
+The independent-draw inequality \(F(\mu)\le L\) ensures that this finite
+distribution gives a valid lower bound.
+
+For a finite calculation with controlled rounding, put \(R=3\cdot 2^{31}\)
+and \(\zeta=e^{2\pi\mathrm i/768}\). Recall the circular-distance rule
+for side directions. For \(i\le j\), let
+\(D_{ij}(u)\) be the nearest integer to
+\(R\arg(r_j\zeta^u-r_i)/\pi\), reduced modulo \(R\), with zero assigned
+to the zero vector. By rotating the first point to \(r_i\), the three
+rounded directions for ring indices \(i\le j\le k\) become
+\[
+ D_{ij}(u),\qquad D_{ik}(v),\qquad D_{jk}(v-u)+2Ru/768
+ \pmod R.
+\]
+The difference \(v-u\) is taken modulo \(768\). Let \(e_{ijk}(u,v)\) be their least pairwise circular distance modulo
+\(R\). Repeated points give zero since the other two directions agree.
+Each angle estimate \(\pi e_{ijk}(u,v)/R\) has error at most \(\pi/R\).
+
+Let \(b_{ijk}\) count the distinct permutations of the three ring
+indices. Summing the rounded scores gives
+\[
+ \begin{aligned} S&=\sum_{i\le j\le k}b_{ijk}w_iw_jw_k
+      \sum_{u,v=0}^{767}e_{ijk}(u,v)
+ \\&=474\,073\,956\,670\,631\,906\,570\,247\,699\,722.\end{aligned}
+\]
+Thus, with \(W=100001^3\cdot768^2\), we have
+\[
+ L\ge\frac{\pi}{R}\left(\frac{S}{W}-1\right)>22.45598^\circ.
+\]
+% Python verification used 144-bit Arb balls for the direction table.
+% The real-axis cases u=0,384 give zero modulo R. Every remaining
+% ball for the scaled argument lay strictly within 1/2 of its integer.
+% The inner sums used signed 64-bit integers, the outer sum Python ints.
+
+\textbf{A uniform upper bound.}
+We seek a pointwise inequality for one triangle whose extra terms have
+nonnegative limiting averages. At a vertex with angle \(A\) and adjacent
+lengths \(r,s\), write \(v=\log(r/s)\). Use the kernels
+\[
+ K_{k,j,d}(A,v)=\cos(kA)\cos(jv/4)e^{-dv^2/32}.
+\]
+Here \(k\ge1\) and \(j,d\ge0\) are integers. The average of the sum of
+any such kernel over the three vertices of a uniform triple is at least
+\(-3/(n-2)\). Indeed, fix a site \(P\), and write \((r_Q,\phi_Q)\) for
+the polar coordinates of every other site about \(P\). For real \(z\),
+\[
+ 0\le\left|\sum_{Q\ne P}e^{i(k\phi_Q+z\log r_Q)}\right|^2.
+\]
+Remove the \(n-1\) diagonal terms and average over ordered distinct
+pairs. This gives a lower bound of \(-1/(n-2)\).
+Now take \(z\) to be a normal variable with mean \(j/4\) and variance
+\(d/16\), multiplied by an independent uniform sign. For zero variance
+use the constant \(j/4\) before assigning the sign. Averaging the cosine
+of the phase difference gives exactly \(K_{k,j,d}\). Finally average
+over \(P\) and multiply by three.
+
+Use \(K=\sum w_{k,j,d}K_{k,j,d}/10^6\) with the \(498\) positive
+integer coefficients in the source comments and the accompanying
+Python verifier. Their sum divided by \(10^6\) is \(22.896559\).
+They were found by minimising a common upper bound for the corrected
+scores of sampled triangles, then adding constraints for triangles
+violating the proposed bound. Only the rounded coefficients and the
+following uniform check are used in the proof.
+
+% Kernel coefficient table. Each group of four integers gives k,j,d,w.
+% 1,20,1,717159  1,54,1,58866  1,96,4,23003  1,128,4,3687  1,132,4,14257
+% 1,167,1,6522  1,172,1,9980  1,242,1,4603  2,18,1,47130  2,19,1,52100
+% 2,22,4,354144  2,26,4,167485  2,27,1,44475  2,30,4,160541  2,32,4,58408
+% 2,35,1,13602  2,36,1,6509  2,51,1,2433  2,53,1,7982  2,56,4,95609
+% 2,57,1,7625  2,60,4,88435  2,63,1,7052  2,65,1,9119  2,92,1,6324
+% 2,94,1,5367  2,96,4,54343  2,100,4,34299  2,102,1,678  2,104,1,8680
+% 2,113,1,9825  2,116,1,7543  2,118,1,2762  2,120,1,515  2,128,4,6623
+% 2,129,1,3749  2,131,1,1617  2,132,1,13759  2,135,1,9183  2,165,4,2770
+% 2,168,4,13395  2,171,1,9055  2,172,1,1107  2,174,1,8413  2,202,1,3447
+% 2,204,1,2831  2,206,1,5946  2,209,1,2244  2,236,1,2846  2,240,1,5539
+% 2,244,1,5335  2,248,1,2423  2,249,4,1085  2,280,64,13820  2,280,1024,15946
+% 2,316,64,14558  2,348,64,10950  2,384,64,8990  2,420,64,4808  2,424,64,2638
+% 2,424,1024,18802  2,460,64,3709  2,496,1024,18732  2,568,64,1709  2,568,1024,19664
+% 3,0,0,6849885  3,11,1,32275  3,14,4,896599  3,62,1,4302  3,97,1,24197
+% 3,100,1,12141  3,246,4,2827  4,0,0,51544  4,0,1,135556  4,2,4,4623752
+% 4,6,4,1804849  4,10,4,532466  4,12,4,236286  4,14,1,20651  4,15,1,40399
+% 5,0,0,156108  5,8,4,1317341  6,3,1,16432  6,8,1,6247  6,9,1,18578
+% 6,49,1,22606  6,51,1,22664  6,53,1,25917  6,55,1,2602  6,88,4,8003
+% 6,89,1,6703  6,91,1,11979  6,93,1,6098  6,164,1,1666  6,237,1,1595
+% 6,240,1,2521  6,274,1,988  6,277,1,826  7,40,4,15987  7,44,4,47003
+% 8,25,1,15556  8,28,4,137567  8,30,4,32134  8,32,4,102832  8,36,4,65246
+% 8,38,1,11409  8,40,4,96093  8,42,1,16578  8,44,4,39612  8,90,1,10995
+% 8,92,1,4683  8,93,1,7832  8,161,1,2919  8,163,1,4772  8,165,1,4515
+% 8,167,1,1528  8,168,4,3411  8,200,4,3036  9,18,4,23648  9,22,4,222091
+% 9,26,4,62040  9,32,4,118497  9,36,4,128248  9,164,1,4447  10,0,1,34635
+% 10,2,1,36766  10,28,1,11977  10,32,4,92267  10,36,1,16783  11,0,0,56197
+% 11,80,1,22400  12,0,1,34505  12,2,1,31251  12,71,1,6382  12,76,4,27329
+% 12,78,1,7469  12,80,1,8517  12,112,1,4598  12,114,1,5525  12,116,1,2900
+% 12,148,1,141  12,150,1,860  12,152,4,3114  13,68,4,33439  14,45,1,12206
+% 14,47,1,1390  14,48,4,34551  14,52,1,6351  14,54,1,6831  14,56,1,15612
+% 14,58,1,4431  14,59,1,10089  14,60,4,28190  14,64,4,34544  14,67,1,3888
+% 14,156,1,731  14,158,1,1266  14,160,1,875  15,32,1,16686  15,44,1,7867
+% 15,48,4,22514  15,53,1,32667  15,56,4,32782  16,0,4,38887  16,3,1,18026
+% 16,30,1,4309  16,32,1,9163  16,34,1,9572  16,40,4,22594  16,42,1,11706
+% 16,44,1,22147  16,46,1,20509  16,48,1,8491  16,48,4,26453  17,0,4,37279
+% 17,4,1,30580  17,35,1,3868  17,104,4,13235  18,0,4,37800  18,3,1,22501
+% 18,4,4,70990  18,101,4,8703  18,103,1,151  18,219,1,1325  19,0,0,51031
+% 19,7,1,23365  19,80,1,15773  19,181,1,2994  19,220,1,6351  20,0,4,58468
+% 20,3,1,14535  20,68,4,15770  20,70,1,6030  20,72,1,3960  20,80,4,21543
+% 20,82,1,3400  20,84,1,8030  20,86,1,4688  20,88,1,2970  20,219,1,2335
+% 21,0,4,42386  21,5,1,8629  21,36,1,13130  21,64,4,17642  21,67,1,5688
+% 21,76,4,5225  21,80,4,10048  21,296,1,1904  22,1,1,12396  22,2,1,12281
+% 22,36,1,2640  22,39,1,5401  22,39,4,2628  22,42,1,6750  22,55,1,91
+% 22,59,1,297  22,59,4,17102  22,61,1,4748  22,63,1,4551  22,64,4,11845
+% 22,295,4,1336  23,211,1,1492  24,108,1,1293  24,168,1,1910  24,171,1,2428
+% 24,207,1,1869  24,209,1,1880  24,211,1,2355  24,243,1,1916  24,246,1,3722
+% 24,249,1,1537  25,91,1,11712  25,96,4,3752  25,104,4,10078  25,109,1,2633
+% 25,250,1,2922  25,286,1,1528  26,74,1,3457  26,77,1,8533  26,80,4,16969
+% 26,91,1,8645  26,93,1,4357  26,95,1,2648  26,96,4,12545  26,100,4,5854
+% 26,150,1,1541  26,152,1,1294  26,154,1,1589  26,256,1,916  26,288,1,1153
+% 26,291,1,1133  27,76,4,22612  27,80,4,15088  27,92,4,19008  27,96,4,15898
+% 27,151,1,1396  28,67,1,2699  28,70,1,5926  28,73,1,4897  28,76,1,2333
+% 28,80,4,7840  28,84,4,14647  28,86,1,981  29,4,1,2199  29,237,1,2602
+% 30,0,0,2199  30,3,1,4633  30,235,1,2513  30,238,1,1885  31,0,4,8708
+% 31,117,1,2366  31,185,1,2500  31,233,1,219  32,0,4,7304  32,3,1,2473
+% 32,93,1,897  32,95,1,1768  32,104,4,9123  32,118,1,2226  32,120,1,1895
+% 32,123,1,2024  32,176,4,3053  32,178,1,490  32,180,1,2262  33,0,4,3754
+% 33,20,1,3966  33,104,4,12936  33,108,1,9693  33,168,4,5368  33,171,1,4690
+% 34,21,1,2595  34,23,4,2279  34,163,1,2957  34,168,4,749  35,152,4,7223
+% 35,222,1,1436  36,144,4,5306  36,148,1,1971  36,151,1,3310  37,128,4,4281
+% 37,136,4,7284  37,152,4,4204  38,108,1,505  38,110,1,172  38,120,4,7295
+% 38,124,1,2560  38,128,4,11348  38,131,1,2327  38,133,1,2517  38,136,4,7364
+% 38,140,1,2763  38,144,4,2251  38,250,1,888  39,104,4,2168  39,112,4,5525
+% 39,120,4,14060  39,125,1,6646  39,128,4,5500  39,136,4,7220  40,80,4,6157
+% 40,83,1,689  40,97,1,845  40,100,1,1567  40,102,1,1966  40,104,4,431
+% 40,184,4,1747  41,76,1,3472  41,101,1,909  41,173,1,2957  41,180,1,451
+% 43,152,4,6861  43,160,4,1020  43,168,4,2169  43,225,1,2322  44,136,4,7993
+% 44,138,1,700  44,140,1,1023  44,144,4,6199  44,152,4,9736  44,160,4,457
+% 45,109,1,2526  45,129,1,330  45,136,4,7964  45,141,1,2395  45,152,4,7220
+% 45,211,1,2359  45,218,1,924  46,19,1,688  46,22,1,1055  46,25,1,539
+% 46,40,1,638  46,43,1,1203  46,107,4,1502  46,196,1,451  46,203,1,2601
+% 46,205,1,2014  47,200,1,3789  47,253,1,2218  48,247,1,444  49,168,4,7230
+% 49,184,4,3128  49,251,1,1500  50,160,1,5355  50,163,1,6228  50,178,1,2582
+% 50,179,1,1287  50,182,1,2096  50,244,1,867  51,41,1,2745  51,45,1,714
+% 51,152,4,6502  51,168,4,8578  51,227,1,1962  52,47,1,3166  52,50,1,3324
+% 52,64,1,1265  52,72,4,3243  52,117,1,1357  52,152,4,1207  52,216,4,464
+% 52,228,1,2164  53,0,1,878  53,62,1,1573  53,209,1,3781  53,218,4,904
+% 53,225,1,3254  54,210,1,1091  54,266,4,2865  54,271,1,498  55,184,4,4861
+% 55,190,1,3556  55,200,4,1672  55,208,1,1151  55,256,1,1421  56,168,4,2103
+% 56,172,1,1888  56,176,1,1189  56,184,4,7093  56,200,4,4139  57,142,1,724
+% 57,152,4,2902  57,168,4,2321  57,174,1,1737  57,184,4,363  57,255,1,2222
+% 58,136,4,1421  58,238,1,1026  58,241,1,302  60,216,4,1371  60,296,1,1032
+% 61,199,1,3825  61,207,1,1945  61,214,1,2909  61,219,1,451  62,172,1,1770
+% 62,175,1,1457  62,186,1,1445  62,190,1,1135  62,194,1,2344  62,198,1,2664
+% 62,207,1,3286  62,276,1,321  63,62,1,54  63,158,1,800  63,168,1,3015
+% 63,177,1,569  63,189,1,3512  63,198,1,2537  64,66,1,2504  64,69,1,2721
+% 64,88,1,244  65,75,4,4059  66,59,1,796  66,62,1,842  66,77,4,2845
+% 66,136,4,767  66,229,1,1075  66,241,1,507  67,1,4,1553  67,55,1,435
+% 67,96,4,1118  67,209,1,2733  67,222,1,582  67,225,1,3006  68,0,1,339
+% 68,3,4,1469  68,192,1,1238  68,212,128,12070  68,226,4,891  69,7,1,1461
+% 69,12,1,1397  69,150,1,395  69,190,4,1139  69,208,256,5005  70,12,1,1995
+% 70,272,4,1427  71,268,1,515  72,250,4,918  72,255,4,19  73,236,1,693
+% 74,232,128,6477  76,62,4,1545  77,57,4,540  77,62,1,1215  77,278,1,1403
+% 77,284,1,898  78,68,1,1359  78,97,1,691  78,266,1,387  78,269,4,2919
+% 78,271,1,718  79,3,4,1058  79,4,1,268  79,71,4,882  79,83,1,735
+% 79,253,1,476  79,263,4,1538  80,0,4,1070  80,248,128,7765  80,264,1,604
+% 80,268,1,859  86,256,256,6017  86,268,128,3449  92,276,256,8377  92,288,128,2562
+% 98,296,256,11785  104,312,256,12708  110,328,256,12880  116,348,256,11932  122,352,1024,1462
+% 122,368,256,9973  128,368,1024,2016  128,384,256,8785  134,400,256,9332  140,420,256,7619
+% 146,440,256,5307  152,456,256,2737  153,460,2048,332
+
+Let \(c\) be a largest angle and scale its incident sides to lengths
+\(1,q\), where \(q=e^{-t}\le1\). Use the principal logarithm to set
+\[
+ u+ia=\log(1-qe^{-ic}),\qquad b=\pi-c-a.
+\]
+Then \(a\) faces the shortest side \(q\) and the third side is \(e^u\).
+Every triangle is covered by \(t\ge0,\ \pi/3\le c\le\pi\), including
+collinear triples at \(c=\pi\). It suffices to certify
+\[
+ G(t,c)=\frac{180a}{\pi}+K(a,u)+K(b,t+u)+K(c,t)<23.17.
+\]
+
+\emph{The tail.}
+For \(t\ge12\) the logarithm series gives
+\(|u+ia|\le q/(1-q)<1/160000\).
+In the last two kernels the damping factor for \(d>0\) is at most
+\(89^{-d}\). All terms with \(d=0\) have \(j=0\).
+For odd \(k\) use
+\(|\cos(kb)+\cos(kc)|\le ka\), and for even \(k\) use the bound two.
+The weight for \(d=1\) is \(2.644189\), and all larger values of \(d\)
+are at least four. Summing the weights gives
+\[
+ G\le22.896559+2(0.053743)+\frac{60+22.917951}{160000}
+       +\frac{2(2.644189)}{89}+\frac{2(15.729595)}{89^4}<23.10.
+\]
+
+\emph{A derivative bound.}
+For either variable \(x=t,c\), the first four derivatives of \(u+ia\)
+have moduli at most
+\[
+ q/e^u,\quad q/e^{2u},\quad q(1+q)/e^{3u},\quad
+ q(1+4q+q^2)/e^{4u},
+\]
+by differentiating the logarithm. Since
+\(e^{2u}\ge1-q+q^2\ge\max(q,3/4)\), the corresponding derivative
+vectors for both \((a,u)\) and \((b,t+u)\) have norms at most
+\(2/\sqrt3,1,3,8\), respectively. For the second pair the first
+derivative has norm \(e^{-u}\), by differentiating the linear terms
+as well.
+
+For a fixed real \(z\), put \(s=(k^2+z^2)^{1/2}\). By Cauchy--Schwarz
+the phase \(kA+zv\) has the same derivative bounds multiplied by \(s\).
+Differentiating its cosine four times therefore gives an absolute
+bound
+\[
+ 2s^4+8s^3+19s^2+8s\le 3s^4+43s^2.
+\]
+Here \(8s^3\le s^4+16s^2\) and \(s\ge1\). For the third pair \((c,t)\)
+the phase is linear, so \(s^4\) suffices. Finite fourth moments justify
+differentiation under the expectation. With \(h=j/4,\ \eta=d/16\),
+the required moments are
+\[
+ m_2=k^2+h^2+\eta,\qquad m_4=m_2^2+4\eta h^2+2\eta^2.
+\]
+Including the uncorrected angle and summing the table gives
+\[
+ |G_{xxxx}|\le480+\sum\frac{w_{k,j,d}}{10^6}(7m_4+86m_2)
+ < M,\qquad M=650\,000\,000.
+\]
+
+\emph{Interpolation.}
+On a rectangle of side lengths \(h_t,h_c\), interpolate by a cubic in
+each variable using the four equally spaced nodes on each side,
+including the endpoints. In one variable on a length \(h\), the
+remainder is at most \(Mh^4/1944\). Indeed,
+\(\max_{0\le x\le3}|x(x-1)(x-2)(x-3)|=1\), and the node spacing is
+\(h/3\). The sum of the absolute Lagrange basis values is at most two.
+On \([0,1]\) only the basis polynomial at node \(2\) can be negative
+and its magnitude is at most \(3/8\). On \([1,2]\) the sum is
+\(1+(x-1)(2-x)\), and the remaining interval follows by reflection.
+
+The computed node values have error below \(0.00022\), as detailed
+below. Thus, writing \(P\) for the interpolant of these values, applying
+the one-variable bounds in succession gives
+\[
+ |G-P|\le0.00088+\frac{M}{1944}(h_c^4+2h_t^4).
+\]
+For the \(4\times4\) matrix \(V\) of node values, the Bernstein
+coefficients of \(P\) are the entries of \(BVB^{\mathsf T}/36\), where
+\[
+ B=\begin{pmatrix}
+ 6&0&0&0\\
+ -5&18&-9&2\\
+ 2&-9&18&-5\\
+ 0&0&0&6
+ \end{pmatrix}.
+\]
+This follows by evaluating the cubic Bernstein basis
+\(\binom3i x^i(1-x)^{3-i}\) at \(0,1/3,2/3,1\) and inverting.
+Its functions are nonnegative and sum to one, so the largest coefficient
+bounds \(P\) from above.
+
+\emph{Node arithmetic.}
+Take \(H=2^{31}\). At each node use \(144\)-bit ball arithmetic to
+enclose the initial quantities, with \(r=e^u\),
+\[
+ \frac{180a}{\pi},\qquad
+ \cos a=\frac{1-q\cos c}{r},\qquad
+ \cos b=\frac{q-\cos c}{r},\qquad \cos c,
+ \qquad\cos(v/4),\qquad e^{-dv^2/32}.
+\]
+For each quantity check that an integer multiple of \(1/H\) differs
+from it by less than \(1/H\). Use the Chebyshev recurrence
+\(C_{\ell+1}=2C_1C_\ell-C_{\ell-1}\), rounding the doubled product
+down to this grid, to evaluate the cosines of multiple angles.
+
+For \(\ell\le570\) the resulting error is at most \(2\ell^2/H\).
+Indeed, using the exact first cosine as recurrence coefficient,
+each step introduces an additive error at most \(4/H\) as long as
+the computed cosines have magnitude below \(1.001\).
+An error propagated \(j\) steps is amplified by at most \(j+1\),
+by \(|\sin((j+1)x)/\sin x|\le j+1\) and continuity. Thus the error
+is at most
+\[
+ \frac{\ell+4\sum_{j=1}^{\ell-1}j}{H}\le\frac{2\ell^2}{H},
+\]
+which also verifies the magnitude bound by induction.
+For a kernel multiply the two computed cosines first, then the damping
+factor, rounding down after each product. The error per kernel is at most
+\((2k^2+2j^2+50)/H\). Indeed, the product of the two cosine errors
+is at most \(4k^2j^2/H^2<31/H\) since \(k\le160\) and \(j\le570\).
+The two roundings and the error in the damping factor together
+contribute less than \(5/H\).
+Rounding the resulting \(G\) down to a multiple of \(10^{-7}\) gives
+total error at most
+\[
+ 10^{-7}+\frac2H+\frac{3}{10^6 H}
+ \sum w_{k,j,d}(2k^2+2j^2+50)<0.00022.
+\]
+
+\emph{Finite check.}
+Start with the six rectangles
+\([2i,2i+2]\times[\pi/3,\pi]\), \(0\le i<6\).
+Subdivide three times, then test each rectangle using its largest
+Bernstein coefficient plus the interpolation error bound, replacing
+\(h_c\) by \(22h_t/21\) and rounding the error upwards in units of
+\(1/(36\cdot10^7)\). Accept if the result is strictly below \(23.17\).
+Otherwise halve both sides and test the four children.
+The counts of accepted rectangles were
+\[
+ \begin{array}{c|rrrrr}
+ \text{Depth}&6&7&8&9&10\\ \hline
+ \text{Count}&1\,075&73\,207&74\,118&36\,279&4
+ \end{array}
+\]
+with none left over. The largest certified upper bound was
+\(8\,341\,199\,773/360\,000\,000<23.17\).
+Averaging this bound over the triangles now gives
+\[
+ \frac{180M_n}{\pi}\le \sup G+\frac{3(22.896559)}{n-2}.
+\]
+Together with the concentric polygons, this gives the bounds
+\answer{22.45598^\circ<L<23.17^\circ.}
+% The companion angle_bounds.py verifies the lower bound.
+% angle_upper_2317.py verifies this upper bound at 1,725,150 nodes.
+% The count includes shared boundary nodes evaluated in different jobs.
+% The positive series and the finite algorithm above are exact, but
+% they do not give a closed-form limit or a general extremal placement.
+
+\textbf{Related problems}\par
+\href{https://mathoverflow.net/questions/297137/sets-of-points-avoiding-small-angles}
+{Sets of points avoiding small angles} asks about the worst triple.
+\par
+\href{https://arxiv.org/abs/1805.02072}{Almost similar configurations}
+asks how many triples can be nearly equilateral.
+\end{solution}
+% END PROBLEM
