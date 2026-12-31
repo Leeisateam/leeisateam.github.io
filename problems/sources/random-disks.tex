@@ -19,34 +19,16 @@ for arbitrary \(n\) and \(d\).
 
 \textbf{(c)} Find \(\Prob(X=k)\) for each integer \(0\le k\le\binom n2\),
 giving the distribution of \(X\) for arbitrary \(n\) and \(d\).
-
-\subsection*{Related problems}
-\begin{itemize}
-\item A \href{https://math.stackexchange.com/questions/5033002}{question about two planes in a ball}
-asks for the probability that the disks in (a) meet. It considers
-the three-point model, but the posted calculation assumes uniform
-distances from the centre to the planes.
-\item A \href{https://math.stackexchange.com/questions/4599610}{solution for the mean area of one disk}
-derives the distribution of the distance from the centre to its plane.
-The proof of \href{https://arxiv.org/html/2007.07783#Thmtheorem6}{Theorem~6} in
-\href{https://doi.org/10.1080/10586458.2021.1980459}{\emph{The Beauty of Random Polytopes Inscribed in the 2-Sphere}}
-also relates faces of a convex hull to spherical caps.
-\item \href{https://mathbench.ai/en/items/MB15-OWN-P087}{MathBench, MB15-OWN-P087}
-asks for a large-\(n\) limit involving part (c) with \({d=3}\) and \({k=0}\).
-The line where two planes meet hits the ball exactly when it hits the sphere.
-\item \href{https://mathoverflow.net/questions/284124}{The distribution of the number of chord intersections}
-on MathOverflow asks part (c) for \(d=2\).
-\end{itemize}
 \end{statement}
 \hint{For (a), add \(m\) independent uniform surface points to the
 three that define the first disk. When do the original three form a
 face of the convex hull?}
 \begin{solution}
 % solution-part-disclosures
+\subsection*{(a) Two disks in three dimensions}
 Write \(N=\binom n2\) and \(X=\sum_{i<j} I_{ij}\), where \(I_{ij}\)
 is \(1\) if \(D_i\) and \(D_j\) meet and \(0\) otherwise.
 
-\subsection*{(a) Two disks in three dimensions}
 \subsubsection*{The radius of one disk}
 Choose one of the two unit normals \(U\) to the first plane by a fair
 coin toss and write the plane as \(U\cdot x=T\). By rotational symmetry,
@@ -335,5 +317,23 @@ Thus, summing over all such paths \(P\) of length \(2n\),
  \sum_P\prod_{\substack{\text{down-steps of }P\\\text{from height }h}}
  (1+z+\cdots+z^{h-1}).}
 \]
+
+\subsection*{Related problems}
+\begin{itemize}
+\item A \href{https://math.stackexchange.com/questions/5033002}{question about two planes in a ball}
+asks for the probability that the disks in (a) meet. It considers
+the three-point model, but the posted calculation assumes uniform
+distances from the centre to the planes.
+\item A \href{https://math.stackexchange.com/questions/4599610}{solution for the mean area of one disk}
+derives the distribution of the distance from the centre to its plane.
+The proof of \href{https://arxiv.org/html/2007.07783#Thmtheorem6}{Theorem~6} in
+\href{https://doi.org/10.1080/10586458.2021.1980459}{\emph{The Beauty of Random Polytopes Inscribed in the 2-Sphere}}
+also relates faces of a convex hull to spherical caps.
+\item \href{https://mathbench.ai/en/items/MB15-OWN-P087}{MathBench, MB15-OWN-P087}
+asks for a large-\(n\) limit involving part (c) with \({d=3}\) and \({k=0}\).
+The line where two planes meet hits the ball exactly when it hits the sphere.
+\item \href{https://mathoverflow.net/questions/284124}{The distribution of the number of chord intersections}
+on MathOverflow asks part (c) for \(d=2\).
+\end{itemize}
 \end{solution}
 % END PROBLEM

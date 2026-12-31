@@ -62,6 +62,7 @@ Conclusion.
     def test_opt_in_groups_lettered_parts_without_nested_disclosures(self):
         html = self.publish(r"""
 % solution-part-disclosures
+Shared notation.
 \subsection*{(a)(i) First subpart}
 First argument.
 \subsubsection*{Supporting argument}
@@ -74,11 +75,31 @@ Conclusion.
         self.assertEqual(html.count("<details"), 2)
         self.assertEqual(html.count(">Show solution (a)<"), 1)
         self.assertEqual(html.count(">Show solution (b)<"), 1)
+        self.assertIn("Shared notation.", html.split("<details", 1)[0])
         self.assertNotIn('class="proof-part', html)
         part_a = html.split(">Show solution (a)<", 1)[1].split("</details>", 1)[0]
         self.assertIn("Supporting details.", part_a)
         self.assertIn("Second argument.", part_a)
         self.assertNotIn("Conclusion.", part_a)
+
+    def test_related_problems_follow_collapsed_answers_without_empty_overview(self):
+        html = self.publish(r"""
+% solution-part-disclosures
+\subsection*{(a) First part}
+Define the indicators.
+\subsection*{(b) Second part}
+Compute the mean.
+\subsection*{Related problems}
+Further reading.
+""")
+        self.assertNotIn('aria-label="Solution overview"', html)
+        self.assertEqual(html.count("<details"), 2)
+        first = html.split(">Show solution (a)<", 1)[1].split("</details>", 1)[0]
+        self.assertIn("Define the indicators.", first)
+        after_answers = html.rsplit("</details>", 1)[1]
+        self.assertIn('aria-labelledby="related-problems"', after_answers)
+        self.assertIn('id="related-problems"', after_answers)
+        self.assertIn("Further reading.", after_answers)
 
 
 if __name__ == "__main__":

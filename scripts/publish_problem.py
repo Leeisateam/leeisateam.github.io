@@ -256,11 +256,26 @@ def collapsible_parts(blocks):
     def raw(html):
         return {"t": "RawBlock", "c": ["html", html]}
 
-    result = [raw('<section class="problem-disclosure" aria-label="Solution overview">'),
-              raw('<div class="problem-disclosure-body"><h2>Solution</h2>')]
+    headings = [i for i, block in enumerate(blocks)
+                if block["t"] == "Header" and block["c"][0] == 2]
+    if not headings:
+        raise ValueError("Part disclosures require at least one lettered subsection heading.")
+
+    result = []
+    first_heading, last_heading = headings[0], headings[-1]
+    if first_heading:
+        result.append(raw('<section class="problem-disclosure" aria-label="Solution overview">'))
+        result.append(raw('<div class="problem-disclosure-body"><h2>Solution</h2>'))
+        result.extend(blocks[:first_heading])
+        result.append(raw('</div></section>'))
+
+    # A final "Related problems" heading starts a visible section after the answers.
+    parts_end = len(blocks)
+    if len(headings) > 1 and blocks[last_heading]["c"][1][0] == "related-problems":
+        parts_end = last_heading
     current = None
     seen = set()
-    for block in blocks:
+    for block in blocks[first_heading:parts_end]:
         if block["t"] == "Header" and block["c"][0] == 2:
             inlines = block["c"][2]
             first = inlines[0].get("c", "") if inlines and inlines[0]["t"] == "Str" else ""
@@ -271,7 +286,8 @@ def collapsible_parts(blocks):
             if part != current:
                 if part in seen:
                     raise ValueError(f"Solution headings for part ({part}) must be consecutive.")
-                result.append(raw('</div></details>' if current else '</div></section>'))
+                if current:
+                    result.append(raw('</div></details>'))
                 result.append(raw(f'<details class="problem-disclosure"><summary>'
                                   f'<span class="disclosure-closed">Show solution ({part})</span>'
                                   f'<span class="disclosure-open">Hide solution ({part})</span>'
@@ -279,9 +295,12 @@ def collapsible_parts(blocks):
                 seen.add(part)
                 current = part
         result.append(block)
-    if current is None:
-        raise ValueError("Part disclosures require at least one lettered subsection heading.")
     result.append(raw('</div></details>'))
+    if parts_end < len(blocks):
+        result.append(raw('<section class="problem-disclosure" aria-labelledby="related-problems">'))
+        result.append(raw('<div class="problem-disclosure-body">'))
+        result.extend(blocks[parts_end:])
+        result.append(raw('</div></section>'))
     return result
 
 
