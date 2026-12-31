@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354 354" width="354" height="354" role="img" aria-labelledby="title desc">
+  <title id="title">Crossing Lanes on a 9 by 9 board</title>
+  <desc id="desc">The bottom-left square is empty. Eight blue circles point up along the bottom. Eight red squares point right along the left edge. The lanes are numbered from the empty corner.</desc>
+  <defs>
+    <pattern id="tiles" width="72" height="72" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="34" height="34" rx="5" fill="#343860"/>
+      <rect x="37" y="37" width="34" height="34" rx="5" fill="#343860"/>
+      <rect x="1" y="37" width="34" height="34" rx="5" fill="#272b4c"/>
+      <rect x="37" y="1" width="34" height="34" rx="5" fill="#272b4c"/>
+    </pattern>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#26beff"/>
+      <stop offset="1" stop-color="#225fea"/>
+    </linearGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#ff795e"/>
+      <stop offset="1" stop-color="#e82650"/>
+    </linearGradient>
+    <path id="arrow" fill="#fff" d="M0 -8 8 0H3V7H-3V0H-8Z"/>
+    <g id="up">
+      <circle r="13" fill="url(#blue)" stroke="#75dcff"/>
+      <use href="#arrow"/>
+    </g>
+    <g id="right">
+      <rect x="-13" y="-13" width="26" height="26" rx="6" fill="url(#red)" stroke="#ffac8b"/>
+      <use href="#arrow" transform="rotate(90)"/>
+    </g>
+  </defs>
+  <rect width="354" height="354" fill="#0d1720"/>
+  <g transform="translate(25 5)">
+    <rect width="324" height="324" fill="url(#tiles)"/>
+    <rect x="1" y="289" width="34" height="34" rx="5" fill="#192639"/>
+    <use href="#right" x="18" y="18"/>
+    <use href="#right" x="18" y="54"/>
+    <use href="#right" x="18" y="90"/>
+    <use href="#right" x="18" y="126"/>
+    <use href="#right" x="18" y="162"/>
+    <use href="#right" x="18" y="198"/>
+    <use href="#right" x="18" y="234"/>
+    <use href="#right" x="18" y="270"/>
+    <use href="#up" x="54" y="306"/>
+    <use href="#up" x="90" y="306"/>
+    <use href="#up" x="126" y="306"/>
+    <use href="#up" x="162" y="306"/>
+    <use href="#up" x="198" y="306"/>
+    <use href="#up" x="234" y="306"/>
+    <use href="#up" x="270" y="306"/>
+    <use href="#up" x="306" y="306"/>
+    <g text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600">
+      <text x="-13" y="275" fill="#ffa897">1</text>
+      <text x="-13" y="239" fill="#ffa897">2</text>
+      <text x="-13" y="203" fill="#ffa897">3</text>
+      <text x="-13" y="167" fill="#ffa897">4</text>
+      <text x="-13" y="131" fill="#ffa897">5</text>
+      <text x="-13" y="95" fill="#ffa897">6</text>
+      <text x="-13" y="59" fill="#ffa897">7</text>
+      <text x="-13" y="23" fill="#ffa897">8</text>
+      <text x="54" y="343" fill="#86d6ff">1</text>
+      <text x="90" y="343" fill="#86d6ff">2</text>
+      <text x="126" y="343" fill="#86d6ff">3</text>
+      <text x="162" y="343" fill="#86d6ff">4</text>
+      <text x="198" y="343" fill="#86d6ff">5</text>
+      <text x="234" y="343" fill="#86d6ff">6</text>
+      <text x="270" y="343" fill="#86d6ff">7</text>
+      <text x="306" y="343" fill="#86d6ff">8</text>
+    </g>
+  </g>
+</svg>

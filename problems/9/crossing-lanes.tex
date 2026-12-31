@@ -1,0 +1,207 @@
+% Regenerate from the repository root with
+% python scripts/publish_problem.py problems/9/crossing-lanes.tex 9
+% The two original SVG diagrams live alongside this source in tex-assets/.
+% BEGIN PROBLEM
+\problem{4000}{Crossing Lanes}{Game Theory,Minimax,Dynamic Programming}
+\begin{statement}
+% description: Eight blue pieces move up and eight red pieces move right on a 9 × 9 board. Who can force the last move?
+On a \(9\times 9\) board, Blue places eight pieces along the bottom edge
+and Red places eight along the left edge. The bottom left corner is empty.
+
+\begin{figure}
+\includegraphics[alt={The blue circles start in columns 1 through 8, numbered from left to right. The red squares start in rows 1 through 8, numbered from bottom to top.}]{tex-assets/image-1.svg}
+\caption{Each piece stays in its own lane. Count lanes from the empty corner.}
+\end{figure}
+
+Blue moves first, then the players alternate. On each turn, move one of
+your pieces one square forward. Blue moves up and Red moves right.
+The destination must be empty. A piece that reaches the far edge stays
+there and can still block an opponent. Passing is forbidden. The first
+player with no legal move loses.
+
+\textbf{Who can force a win?} Justify your answer against every possible
+defence. You may use a computer.
+
+You can \href{../../games/crossing-lanes/}{play Crossing Lanes} by choosing
+\(9\times 9\) in the New game menu.
+\end{statement}
+\begin{solution}
+\answer{\text{Red wins as the second player.}}
+
+It is tempting to reflect every blue move in the main diagonal.
+Blue can spoil this plan on the very first turn. Taking the empty
+corner as \((0,0)\), let Blue move to \((1,1)\). Red's reflected
+move would land on the same square!
+
+The trick is to look one square farther up Blue's lane.
+
+\subsection*{Two ways to block Blue}
+
+Write one lane number per move, starting with Blue. For instance, \(5,1\)
+means Blue advances in column 5 and Red replies in row 1.
+
+\textbf{Blue opens in any of lanes 2 through 8.}
+Red plays 1. Staying at \((1,1)\) costs Red seven further moves and
+denies Blue's first piece all eight of its moves. Can Red afford to hold
+that block until the end? We will check this by forbidding Red to move
+the blocking piece again.
+
+\textbf{Blue opens in lane 1.}
+Red plays 2, occupying \((1,2)\). Blue's first piece is blocked for now.
+Here are winning replies to every possible second move by Blue. Each
+listed reply works with suitable follow-up play. There may be others.
+
+\begin{tabular}{cc}
+\textbf{Blue plays} & \textbf{Red can play} \\
+\hline
+2 & 2 \\
+3 & 4 \\
+4 & 2 \\
+5 & 6 \\
+6 & 5 \\
+7 & 8 \\
+8 & 5, 6 or 8 \\
+\end{tabular}
+
+The reply to 2 is particularly instructive. Red plays 2 again. This frees
+Blue's first piece but blocks the second one. If Blue takes the invitation
+and advances the first piece, Red plays 3. Now \((1,3)\) and \((2,2)\)
+block \emph{both} pieces.
+
+\begin{figure}
+\includegraphics[alt={After moves 1, 2, Blue lane 1 is blocked. After 1, 2, 2, 2 the block has switched to lane 2. After 1, 2, 2, 2, 1, 3 both lanes are blocked.}]{tex-assets/image-2.svg}
+\caption{The bottom left of the board after two, four and six moves.
+Each gold bar marks a blocked blue piece.}
+\end{figure}
+
+\subsection*{How to prove a win without solving every position}
+
+The opening moves alone do not prove the result. We need one strategy
+for Red that survives \emph{every} choice Blue might make.
+
+Record the distances travelled by Blue's pieces as \(a_1,\ldots,a_8\)
+and by Red's pieces as \(b_1,\ldots,b_8\). The pieces in column \(i\)
+and row \(j\) occupy \((i,a_i)\) and \((b_j,j)\). They collide exactly
+when \(a_i=j\) and \(b_j=i\). Thus Blue can increment \(a_i\) precisely when
+\[
+  a_i<8 \quad\text{and}\quad b_{a_i+1}\ne i.
+\]
+Exchange the roles of \(a\) and \(b\) for Red. The sum of all sixteen
+distances increases by one on every move, so we can work backwards.
+
+Here is the obstacle. After 32 moves each, the number of possible
+distance vectors for \emph{one} player, before testing collisions, is
+\[
+  [x^{32}](1+x+\cdots+x^8)^8=2{,}306{,}025.
+\]
+Pairing every Blue vector with every Red vector would cost about
+619 GiB at just one bit per pair, for this layer alone.
+
+Instead, choose any set \(S\) of positions to store, including whose
+turn it is. Mark positions in decreasing order of total distance.
+A mark means that we have proved a Red win. All positions outside
+\(S\) count as unmarked.
+
+\begin{itemize}
+\item \textbf{Blue to move.} Mark the position if \emph{every} legal move
+leads to a marked position.
+\item \textbf{Red to move.} Mark the position if \emph{some} legal move
+leads to a marked position.
+\end{itemize}
+
+With no legal moves the first condition is true and the second is false,
+exactly as required. For the induction step, Red can choose a marked
+successor on Red's turn. On Blue's turn, whatever Blue does leads to a
+marked successor. In each case Red wins by induction.
+
+This is why we may discard so much of the table. Leaving out a winning
+Red reply can cost us a proof. Leaving out even one legal Blue reply
+prevents us from marking its parent. Neither omission can manufacture
+a false win.
+
+\subsection*{Checking all eight openings}
+
+Let \(t\) count Red's moves. On Blue's turn both players have advanced
+\(t\) times. On Red's turn Blue has advanced \(t+1\) times. We build
+one layer from the next, reusing the memory once we have read it.
+
+\begin{itemize}
+\item For openings \(2,\ldots,8\), keep \(a_1=0\) and \(b_1=1\).
+From \(t=25\) onwards, also require Red to have moved in rows 2 and 8.
+We can stop at \(t=56\), since only seven Blue pieces can advance.
+All seven positions just after Red's first move are marked.
+\item For \(1,2\), start with \(a_1\ge 1\) and \(b_2\ge 1\).
+Group Blue vectors by the progress of the first two pieces. Group Red
+vectors according to whether the initial block is still in place and how
+far the pieces in rows 1 and 3 have moved. Retain selected pairs of
+groups, favouring positions where Red can wait before advancing those
+two pieces. The position after \(1,2\) is marked as well.
+\end{itemize}
+
+The eight marks cover every first move by Blue. To reconstruct Red's
+strategy from here, take any legal move to a marked position whenever
+it is Red's turn. The induction guarantees that such a move always exists
+after Blue plays. Reading these marks one round deeper gives the reply
+table above.
+
+\subsection*{Reproducing the calculation}
+
+The verifier packs one bit per position. A 1 means that the player to
+move loses in the restricted search. At a stored legal position a Red
+win is therefore marked by a 1 on Blue's turn and a 0 on Red's turn.
+
+Each legal move to a stored position contributes the bit at its
+destination. An illegal move contributes 0. An omitted \emph{legal}
+move contributes 1 for Blue and 0 for Red. Set the current bit to 1
+exactly when all eight contributions are 0. This implements the two
+marking rules using just bitwise operations.
+
+The \href{verify.py}{Python verifier} includes the exact group choices,
+cutoffs and packed bit operations. Its largest packed table occupies less
+than 7 GiB. To reproduce the calculation, save the file as
+\texttt{verify.py} and run these commands on 64-bit Linux with Python 3,
+GCC, OpenMP and about 10 GiB of available memory.
+
+\begin{verbatim}
+python -m pip install numpy cffi setuptools
+\end{verbatim}
+\begin{verbatim}
+python verify.py
+\end{verbatim}
+
+The verifier first compares the bit operations with NumPy and checks
+small boards by direct minimax. The full run ends with
+\texttt{VERIFIED: Red wins against all eight openings.}
+To look up the response in the diagram, run
+\verb|python verify.py --reply 12221|. It returns lane 3.
+A search that finds no marked reply is inconclusive.
+
+\subsection*{How long can Blue hold out?}
+
+Suppose Red tries to win as quickly as possible and Blue tries to delay
+defeat. Let \(L\) count both players' moves. There is a lower bound that
+needs no computation.
+
+Blue can start by playing lanes \(1,2,\ldots,8\) in that order.
+On Blue's \(i\)-th turn the target is \((i,1)\). Red has made only
+\(i-1\) moves, so Red cannot have reached it. Every blue piece therefore
+gets at least one move.
+
+When Blue finally has no move, each unfinished blue piece has a red
+piece immediately above it. Two unfinished pieces at the same height
+would need two red pieces in the same row. Thus among Blue's eight
+positive heights, only 8 can repeat. In increasing order the \(i\)-th
+height is at least \(i\). Blue has made at least \(1+2+\cdots+8=36\)
+moves, and Red has made just as many.
+
+Conversely, both sides cannot make 64 moves each, since both would have
+to occupy \((8,8)\). Red wins on an even move, so
+\answer{72\le L\le126}
+
+This proof leaves the exact value of \(L\) undetermined. The smaller
+odd boards of sides 3, 5 and 7 take 6, 26 and 62 moves respectively.
+The pattern \(2(n^2-3n+3)\) would give 114 here. The win on the
+\(9\times9\) board also agrees with the conjecture that Blue wins on
+even boards and Red on odd boards. A proof for all sizes is still needed.
+\end{solution}
+% END PROBLEM
