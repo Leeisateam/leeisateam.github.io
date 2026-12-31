@@ -4,51 +4,205 @@
 % BEGIN PROBLEM
 \problem{4000}{Crossing Lanes}{Game Theory,Minimax,Dynamic Programming}
 \begin{statement}
-% description: Eight blue pieces move up and eight red pieces move right on a 9 × 9 board. Who can force the last move?
-On a \(9\times 9\) board, Blue places eight pieces along the bottom edge
-and Red places eight along the left edge. The bottom left corner is empty.
+% description: On an n × n board, Blue moves up and Red moves right. Who can force the last move for each board size n ≥ 2?
+Let \(n\ge 2\) be an integer. Blue and Red each have \(n-1\) pieces
+on an \(n\times n\) board. The bottom left corner is empty. Blue has
+one piece on each remaining square of the bottom row, and Red has one
+on each remaining square of the leftmost column.
+
+Blue moves first, then the players alternate. On each turn, move one
+of your pieces one square forward. Blue moves up and Red moves right.
+The destination must be empty and on the board. A piece that reaches
+the far edge stays there and can still block an opponent. Passing is
+forbidden. The first player with no legal move loses.
+
+\textbf{Who wins with perfect play, as a function of \(n\)?}
+Justify your answer against every possible defence. You may use a computer.
 
 \begin{figure}
-\includegraphics[alt={The blue circles start in columns 1 through 8, numbered from left to right. The red squares start in rows 1 through 8, numbered from bottom to top.}]{tex-assets/image-1.svg}
-\caption{Each piece stays in its own lane. Count lanes from the empty corner.}
+\includegraphics[alt={Example with n = 9. The blue circles start in columns 1 through 8, numbered from left to right. The red squares start in rows 1 through 8, numbered from bottom to top.}]{tex-assets/image-1.svg}
+\caption{Starting position for \(n=9\). Number the lanes from 1, starting
+next to the empty corner.}
 \end{figure}
 
-Blue moves first, then the players alternate. On each turn, move one of
-your pieces one square forward. Blue moves up and Red moves right.
-The destination must be empty. A piece that reaches the far edge stays
-there and can still block an opponent. Passing is forbidden. The first
-player with no legal move loses.
-
-\textbf{Who can force a win?} Justify your answer against every possible
-defence. You may use a computer.
-
-You can \href{../../games/crossing-lanes/}{play Crossing Lanes} by choosing
-\(9\times 9\) in the New game menu.
+You can \href{../../games/crossing-lanes/}{play Crossing Lanes} online
+for \(3\le n\le9\).
 \end{statement}
+\hint{Which red piece could block the next move of a given blue piece?
+Try recording just the distance each piece has travelled. What happens
+to this description if you reflect the board and swap the colours?}
 \begin{solution}
-\answer{\text{Red wins as the second player.}}
+On the \(2\times 2\) board both pieces want the same square. Blue takes
+it and wins immediately. On the \(3\times3\) board, every legal game
+ends in a Red win.
 
-It is tempting to reflect every blue move in the main diagonal.
-Blue can spoil this plan on the very first turn. Taking the empty
-corner as \((0,0)\), let Blue move to \((1,1)\). Red's reflected
-move would land on the same square!
+The table lists all of Blue's winning opening lanes. The last column
+counts both players' moves when the winner tries to finish as quickly
+as possible and the loser tries to delay defeat. For \(n=9\), the
+last column gives lower and upper bounds.
 
-The trick is to look one square farther up Blue's lane.
+\begin{tabular}{cccc}
+\(n\) & \textbf{Winner} & \textbf{Lanes} & \textbf{Moves} \\
+\hline
+2 & Blue & 1 & 1 \\
+3 & Red & None & 6 \\
+4 & Blue & 1, 2 & 11 \\
+5 & Red & None & 26 \\
+6 & Blue & 1, 2, 4, 5 & 35 \\
+7 & Red & None & 62 \\
+8 & Blue & 1, 2, 4--7 & 69 \\
+9 & Red & None & 72--126 \\
+\end{tabular}
 
-\subsection*{Two ways to block Blue}
+\textbf{Conjecture.} Blue wins for even \(n\) and Red wins for odd \(n\).
+The calculations establish the pattern through \(n=9\). We can give
+an exact test for every \(n\), but a proof of the even--odd rule for
+all board sizes is still missing.
+
+\subsection*{Finding a winning move for any board size}
+
+Let \(m=n-1\) and take the empty corner as \((0,0)\). Write \(a_i\)
+for the distance travelled by Blue's piece in column \(i\) and \(b_j\)
+for the distance travelled by Red's piece in row \(j\). These pieces
+occupy \((i,a_i)\) and \((b_j,j)\). Discard any pair of vectors with
+\(a_i=j\) and \(b_j=i\) for some \(i,j\), since two pieces would
+occupy the same square.
+
+Only the red piece in row \(a_i+1\) can block Blue's next step in
+column \(i\). So the set \(I\) of legal lanes consists of the indices
+\(1\le i\le m\) for which
+\[
+  a_i<m \quad\text{and}\quad b_{a_i+1}\ne i.
+\]
+
+Reflecting the board across the diagonal through \((0,0)\) exchanges
+the roles of the players. We can therefore put the mover's distances
+first on every turn. Let \(W(a,b)\) mean that the mover can force a
+win. A step in lane \(i\) adds 1 to coordinate \(i\), giving \(a+e_i\).
+The opponent then faces \((b,a+e_i)\), so
+\[
+  W(a,b)=\bigvee_{i\in I}\neg W(b,a+e_i).
+\]
+In words, the mover wins if some legal move leaves the opponent a
+losing position. With no legal move the expression is false.
+
+Every move increases the sum of the distances by one. This sum is at
+most \(2m^2\), so we can work backwards from the largest sums. There
+are at most \(n^{2m}\) pairs of vectors and at most \(m\) moves to try
+per pair. To find the winner we need only keep the positions for two
+consecutive totals at a time.
+
+\textbf{How to play.} Blue wins if \(W(\mathbf 0,\mathbf 0)\) is true.
+Otherwise Red wins. The winner always moves to a position where \(W\)
+is false. Every reply then leads to a position where \(W\) is true,
+so the winner can keep doing this until the opponent is stuck.
+
+\subsection*{A counting formula for the winner}
+
+Can we state the answer without a recurrence?
+Draw a vertex for each reachable position, including whose turn it is,
+and an arrow for each legal move. Let \(C_n\) count the sets of vertices
+that contain the start and in which every other vertex has an incoming
+arrow from some vertex in the set. For example, \(C_2=2\), since we can
+include or omit the final position. Direct enumeration gives \(C_3=407\).
+
+\answer{\text{Blue wins}\iff C_n\text{ is even}}
+
+To see why, call a vertex winning or losing for the player to move.
+Fix an ordering of the vertices to break ties. In any qualifying set
+containing a winning vertex, choose one \(v\) of greatest total
+distance. Let \(w\) be its first losing successor in the fixed order,
+whether or not \(w\) is in the set.
+
+If \(w\) is absent, add it. It has an incoming arrow from \(v\).
+If \(w\) is present, remove it. Every successor of \(w\) is winning
+and has greater total distance than \(v\), so none is in the set.
+Removing \(w\) therefore causes no other vertex to lose an incoming arrow.
+
+Toggling a losing vertex leaves the choices of \(v\) and \(w\) unchanged,
+so this operation pairs off the sets that contain a winning vertex.
+If Blue wins, the start itself is winning and every set is paired.
+If Red wins, every first move leads to a winning vertex. Every set with
+more than one vertex contains such a first move, as we see by following
+arrows backwards to the start. The set consisting of the start alone
+is then the unique unpaired set.
+
+This turns the conjecture into a counting question. Is
+\(C_n\equiv n\pmod 2\) for every \(n\ge2\)?
+
+\subsection*{Holding the first crossing}
+
+On the \(4\times4\) board Blue can take \((1,1)\) and leave that piece
+there. Red's first piece cannot move. The two remaining pieces on
+each side now have one free step apiece before they reach the
+\(2\times2\) square of crossings. Red moves first in this smaller game.
+
+Call this type of game \(G(k,p)\). Each player has \(k\) pieces.
+Each piece has \(p\) unobstructed steps before it enters a
+\(k\times k\) square of crossings, where it stops at the far edge.
+The original game is \(G(m,0)\). The smaller game above is \(G(2,1)\).
+
+\textbf{With two lanes, the second player always wins.}
+This holds for every \(p\ge0\), whatever moves the players choose.
+Suppose the second player gets stuck. The starter has made exactly one
+more move. Each stuck piece has travelled at least \(p\) steps, and no
+piece can travel more than \(p+2\). The two stuck pieces cannot both
+have finished, since the starter cannot make \(2(p+2)+1\) moves.
+
+\begin{itemize}
+\item If neither has finished, they need blockers in different lanes.
+One must be waiting at the first crossing and one at the second.
+Their distances are \(p,p+1\), while their blockers have travelled
+\(p+1,p+2\). That gives the starter two extra moves.
+\item If one has finished and the other is at \(p+1\), the starter must
+have finished both pieces. They would occupy both squares in the
+second player's last lane of crossings. Yet the piece in that lane
+has already advanced onto one of those squares.
+\item If one has finished and the other is at \(p\), the starter's
+distances are \(p+1,p+2\) in some order. The starter's first piece
+blocks the unfinished piece at its first crossing. The starter's
+second piece must occupy the other lane's second crossing, which is
+already occupied by the finished piece.
+\end{itemize}
+
+This proves Red wins on the \(3\times3\) board, which is \(G(2,0)\).
+It also proves Blue's strategy on the \(4\times4\) board. Red has to
+start \(G(2,1)\), so Blue can play any legal move in the two remaining
+lanes and win.
+
+\textbf{How to stay one step ahead.}
+For \(k\ge2\), if the second player can win \(G(k-1,p+1)\), the first
+player can win \(G(k,p)\). Open in lane 1. Whenever the opponent advances
+in lane 1, immediately advance your first piece too. You stay one step
+ahead. After \(p\) such replies you reach the first crossing. It must
+be empty because their first piece is still one step short. Leave
+your piece there to block theirs.
+
+Neither first piece ever gets in the way of the other lanes. Ignore
+the opening and each matched pair of moves in lane 1. What remains
+is \(G(k-1,p+1)\), with the opponent moving first, since each remaining
+piece has one more free step before its first crossing. Use the winning
+second-player strategy there. The opponent can interrupt it at most
+\(p\) times, and you always have a reply to each interruption.
+In particular, the two-lane result proves that the first player
+wins \(G(3,p)\) for every \(p\ge0\).
+
+\subsection*{Why Red wins on the \(9\times9\) board}
+
+Red cannot simply reflect each blue move. If Blue takes \((1,1)\),
+Red's reflected move would land on the same square! Red can instead
+block Blue one square farther up.
 
 Write one lane number per move, starting with Blue. For instance, \(5,1\)
 means Blue advances in column 5 and Red replies in row 1.
 
 \textbf{Blue opens in any of lanes 2 through 8.}
-Red plays 1. Staying at \((1,1)\) costs Red seven further moves and
-denies Blue's first piece all eight of its moves. Can Red afford to hold
-that block until the end? We will check this by forbidding Red to move
-the blocking piece again.
+Red plays 1 and stays at \((1,1)\). This costs Red seven further
+moves but denies Blue's first piece all eight of its moves.
 
 \textbf{Blue opens in lane 1.}
 Red plays 2, occupying \((1,2)\). Blue's first piece is blocked for now.
-Here are winning replies to every possible second move by Blue. Each
+The table gives winning replies to every possible second move by Blue. Each
 listed reply works with suitable follow-up play. There may be others.
 
 \begin{tabular}{cc}
@@ -74,28 +228,16 @@ block \emph{both} pieces.
 Each gold bar marks a blocked blue piece.}
 \end{figure}
 
-\subsection*{How to prove a win without solving every position}
+\subsubsection*{Checking the rest of the game}
 
-The opening moves alone do not prove the result. We need one strategy
-for Red that survives \emph{every} choice Blue might make.
-
-Record the distances travelled by Blue's pieces as \(a_1,\ldots,a_8\)
-and by Red's pieces as \(b_1,\ldots,b_8\). The pieces in column \(i\)
-and row \(j\) occupy \((i,a_i)\) and \((b_j,j)\). They collide exactly
-when \(a_i=j\) and \(b_j=i\). Thus Blue can increment \(a_i\) precisely when
-\[
-  a_i<8 \quad\text{and}\quad b_{a_i+1}\ne i.
-\]
-Exchange the roles of \(a\) and \(b\) for Red. The sum of all sixteen
-distances increases by one on every move, so we can work backwards.
-
-Here is the obstacle. After 32 moves each, the number of possible
-distance vectors for \emph{one} player, before testing collisions, is
+To prove that these replies win, we must account for every continuation
+Blue can choose. The full table is huge. After 32 moves each, the
+number of distance vectors for one player, before testing collisions, is
 \[
   [x^{32}](1+x+\cdots+x^8)^8=2{,}306{,}025.
 \]
-Pairing every Blue vector with every Red vector would cost about
-619 GiB at just one bit per pair, for this layer alone.
+Storing one bit for every pair of vectors would cost about 619 GiB
+for this layer alone.
 
 Instead, choose any set \(S\) of positions to store, including whose
 turn it is. Mark positions in decreasing order of total distance.
@@ -109,21 +251,13 @@ leads to a marked position.
 leads to a marked position.
 \end{itemize}
 
-With no legal moves the first condition is true and the second is false,
-exactly as required. For the induction step, Red can choose a marked
-successor on Red's turn. On Blue's turn, whatever Blue does leads to a
-marked successor. In each case Red wins by induction.
+With no legal moves, the first condition is true and the second is false.
+Inductively, Red can stay on marked positions and Blue cannot escape them.
+Omitting a legal Blue reply prevents us from marking its parent. Omitting
+a Red reply can only make it harder to prove a win.
 
-This is why we may discard so much of the table. Leaving out a winning
-Red reply can cost us a proof. Leaving out even one legal Blue reply
-prevents us from marking its parent. Neither omission can manufacture
-a false win.
-
-\subsection*{Checking all eight openings}
-
-Let \(t\) count Red's moves. On Blue's turn both players have advanced
-\(t\) times. On Red's turn Blue has advanced \(t+1\) times. We build
-one layer from the next, reusing the memory once we have read it.
+Here is how the verifier selects positions, with \(t\) the number of
+moves Red has made.
 
 \begin{itemize}
 \item For openings \(2,\ldots,8\), keep \(a_1=0\) and \(b_1=1\).
@@ -138,70 +272,78 @@ groups, favouring positions where Red can wait before advancing those
 two pieces. The position after \(1,2\) is marked as well.
 \end{itemize}
 
-The eight marks cover every first move by Blue. To reconstruct Red's
-strategy from here, take any legal move to a marked position whenever
-it is Red's turn. The induction guarantees that such a move always exists
-after Blue plays. Reading these marks one round deeper gives the reply
-table above.
+These eight marks cover every opening. On each later turn Red plays
+to a marked position. Reading the marks one round deeper gives the
+replies in the table above.
 
-\subsection*{Reproducing the calculation}
+\subsection*{How long can Blue hold out?}
 
-The verifier packs one bit per position. A 1 means that the player to
-move loses in the restricted search. At a stored legal position a Red
-win is therefore marked by a 1 on Blue's turn and a 0 on Red's turn.
+On \emph{any} board where Red can force a win, let \(L\) be the total
+number of moves when Red wins as quickly as possible and Blue delays
+as long as possible. We can bound \(L\) without a search.
 
-Each legal move to a stored position contributes the bit at its
-destination. An illegal move contributes 0. An omitted \emph{legal}
-move contributes 1 for Blue and 0 for Red. Set the current bit to 1
-exactly when all eight contributions are 0. This implements the two
-marking rules using just bitwise operations.
+Blue starts by playing lanes \(1,2,\ldots,m\) in that order. On Blue's
+\(i\)-th turn the target is \((i,1)\). Red has made only \(i-1\) moves,
+so Red cannot have reached it. Against any winning Red strategy,
+every blue piece therefore gets at least one move.
 
-The \href{verify.py}{Python verifier} includes the exact group choices,
-cutoffs and packed bit operations. Its largest packed table occupies less
-than 7 GiB. To reproduce the calculation, save the file as
-\texttt{verify.py} and run these commands on 64-bit Linux with Python 3,
-GCC, OpenMP and about 10 GiB of available memory.
+When Blue runs out of moves, each unfinished blue piece has a red piece
+immediately above it. Two unfinished pieces at the same height would
+need two red pieces in the same row. Thus among Blue's positive heights
+only \(m\) can repeat. In increasing order the \(i\)-th height is at
+least \(i\). Blue has made at least \(1+2+\cdots+m\) moves, and Red
+has made just as many.
+
+Conversely, both sides cannot make \(m^2\) moves each, since both
+would have to occupy \((m,m)\). Thus
+\answer{m(m+1)\le L\le 2(m^2-1)}
+For \(n=9\) this gives \(72\le L\le126\). The exact value is undetermined
+here. The lengths for \(n=3,5,7\) fit \(2(n^2-3n+3)\), which would
+predict 114 moves.
+
+\subsection*{Reproducing the calculations}
+
+The \href{verify.py}{Python verifier} uses one bit per stored position.
+A 1 means the player to move loses in the search. A collision gets a 0.
+Each legal move contributes its child's bit. Set the current bit to 1
+exactly when all contributions are 0.
+
+\textbf{Sides 2 through 8.} The verifier checks all openings using the
+full recurrence. To test whether the winner can finish by move \(d\),
+give the other player the win if play reaches move \(d+1\). This amounts
+to declaring every valid position at that depth terminal. The winner
+succeeds at the listed deadline and, for \(d\ge2\), fails two moves
+earlier. This proves the exact length because Blue can win only on odd
+moves and Red only on even ones.
+
+\textbf{Side 9.} In the restricted search, a marked position has bit
+1 on Blue's turn and 0 on Red's turn. An omitted legal move contributes
+1 for Blue and 0 for Red. This implements the two marking rules above.
+The largest packed table occupies less than 7 GiB.
+
+Save the file as \texttt{verify.py}. Use 64-bit Linux with Python 3,
+GCC and OpenMP. Allow about 3 GiB of available memory for the table
+through side 8 and 10 GiB for the separate proof on side 9.
 
 \begin{verbatim}
 python -m pip install numpy cffi setuptools
 \end{verbatim}
+
+Check the first seven rows of the table with
+
+\begin{verbatim}
+python verify.py --table
+\end{verbatim}
+
+Then check all eight openings on the \(9\times9\) board with
+
 \begin{verbatim}
 python verify.py
 \end{verbatim}
 
 The verifier first compares the bit operations with NumPy and checks
-small boards by direct minimax. The full run ends with
-\texttt{VERIFIED: Red wins against all eight openings.}
-To look up the response in the diagram, run
+small boards by direct minimax. To look up Red's response in the diagram, run
 \verb|python verify.py --reply 12221|. It returns lane 3.
 A search that finds no marked reply is inconclusive.
-
-\subsection*{How long can Blue hold out?}
-
-Suppose Red tries to win as quickly as possible and Blue tries to delay
-defeat. Let \(L\) count both players' moves. There is a lower bound that
-needs no computation.
-
-Blue can start by playing lanes \(1,2,\ldots,8\) in that order.
-On Blue's \(i\)-th turn the target is \((i,1)\). Red has made only
-\(i-1\) moves, so Red cannot have reached it. Every blue piece therefore
-gets at least one move.
-
-When Blue finally has no move, each unfinished blue piece has a red
-piece immediately above it. Two unfinished pieces at the same height
-would need two red pieces in the same row. Thus among Blue's eight
-positive heights, only 8 can repeat. In increasing order the \(i\)-th
-height is at least \(i\). Blue has made at least \(1+2+\cdots+8=36\)
-moves, and Red has made just as many.
-
-Conversely, both sides cannot make 64 moves each, since both would have
-to occupy \((8,8)\). Red wins on an even move, so
-\answer{72\le L\le126}
-
-This proof leaves the exact value of \(L\) undetermined. The smaller
-odd boards of sides 3, 5 and 7 take 6, 26 and 62 moves respectively.
-The pattern \(2(n^2-3n+3)\) would give 114 here. The win on the
-\(9\times9\) board also agrees with the conjecture that Blue wins on
-even boards and Red on odd boards. A proof for all sizes is still needed.
 \end{solution}
 % END PROBLEM

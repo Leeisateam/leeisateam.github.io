@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""A reproducible computer-assisted proof for Crossing Lanes on the 9 x 9 board.
+"""Check Crossing Lanes on square boards of sides 2 through 9.
 
 Use Python 3, numpy, cffi, setuptools, and GCC with OpenMP on 64-bit Linux.
 Run in a writable directory so that CFFI can cache its numerical kernel.
 Plan for 10 GiB of available memory for the large computations. The optional
 --case small check uses much less. No game database or external files are needed.
 
-Run without arguments to verify the opening theorem. Use --reply 12221
+Use --table for the full searches through side 8 (about 3 GiB available).
+Run without arguments for the 9 x 9 opening proof. Use --reply 12221
 to find a winning Red move after Blue 1, Red 2, Blue 2, Red 2, Blue 1.
 This recomputes only the part of the proof at or beyond that position.
 
@@ -285,13 +286,16 @@ def root_table(grid, pool, x, y):
     return np.concatenate(x), np.concatenate(y), result
 
 
-def retrograde(m, layers, memory_mib, log=False, observe=None, reverse=False):
+def retrograde(m, layers, memory_mib, log=False, observe=None, reverse=False,
+               *, terminal_height=None):
     """Apply the same checked recurrence to any collection of retained pairs.
 
     Each layer supplies (t, side, rows, fixed, links). The lists rows and
     fixed partition each player's vector codes into groups. links[h] lists
     the groups of rows to keep against fixed group h. Adjacent layers share
     one list of vectors, since only the moving player changes a coordinate.
+    For a deadline test only, declare the starting layer terminal: neither
+    player can move there. The 9 x 9 proofs always use the normal rules.
     """
     threads = int(os.environ["OMP_NUM_THREADS"])
     total_tiles = memory_mib * 32
@@ -304,6 +308,9 @@ def retrograde(m, layers, memory_mib, log=False, observe=None, reverse=False):
     peak, volume = 0, 0
     start = time.monotonic()
     for t, side, rows, fixed, links in layers:
+        terminal = 2 * t + side == terminal_height
+        if terminal:
+            assert not previous
         if reverse:
             rows = [np.ascontiguousarray(v[::-1]) for v in rows]
             fixed = [np.ascontiguousarray(v[::-1]) for v in fixed]
@@ -366,7 +373,7 @@ def retrograde(m, layers, memory_mib, log=False, observe=None, reverse=False):
             for j in dst:
                 codes = rows[j]
                 lib.build(ip(codes), len(codes), m, ip(offsets[offset:]),
-                          ip(index), ip(powers), 512 * p, int(side == 0))
+                          ip(index), ip(powers), 512 * p, int(side == 0 and not terminal))
                 end = offset + 512 * blocks(codes)
                 offsets[offset + len(codes):end] = 0
                 new_grid[h, j] = out[:, offset//512:end//512]
@@ -384,6 +391,51 @@ def retrograde(m, layers, memory_mib, log=False, observe=None, reverse=False):
     if log:
         print(f"  {volume:,} bits evaluated including padding, peak {peak/32:.1f} MiB of tiles")
     return root_table(grid, pool, rows, fixed)
+
+
+def table_row(n, duration, reverse=False):
+    """Compute all winning Blue openings and verify the proposed game length."""
+    if not 2 <= n <= 8:
+        raise ValueError("Full tables are intended for sides 2 to 8. Use the opening proof for 9.")
+    m = n - 1
+    codes = np.arange(n**m, dtype=np.int32)
+    sums = decode(m, codes).sum(axis=0, dtype=np.uint8)
+    vectors = [codes[sums == t] for t in range(m*m + 1)]
+    # One square of tiles at the widest layer is enough. Each MiB fits 32 tiles.
+    memory_mib = (max(map(blocks, vectors))**2 + 31) // 32
+
+    def layers(last):
+        # One group per player, retaining every pair. Stop just after Blue
+        # opens, so the final column tells us which openings leave Red lost.
+        for height in range(last, 0, -1):
+            t, side = divmod(height, 2)
+            yield t, side, [vectors[t]], [vectors[t + side]], [[0]]
+
+    def openings(deadline=None):
+        # If the game goes past d moves, the player who made move d+1 wins.
+        stop = None if deadline is None else deadline + 1
+        last = 2*m*m if stop is None else stop
+        red, blue, loss = retrograde(m, layers(last), memory_mib, reverse=reverse,
+                                     terminal_height=stop)
+        lanes = {n**i: i + 1 for i in range(m)}
+        assert red.tolist() == [0] and sorted(blue.tolist()) == sorted(lanes)
+        return sorted(lanes[code] for code in blue[loss[:, 0] != 0])
+
+    wins = openings()
+    blue_wins = bool(wins)
+    assert (duration % 2 == 1) == blue_wins
+    assert bool(openings(duration)) == blue_wins
+    if duration >= 2:
+        assert bool(openings(duration - 2)) != blue_wins
+    return wins
+
+
+def check_table(reverse=False):
+    for n, duration in enumerate((1, 6, 11, 26, 35, 62, 69), start=2):
+        wins = table_row(n, duration, reverse)
+        winner = "Blue" if wins else "Red"
+        unit = "move" if duration == 1 else "moves"
+        print(f"n={n}: {winner}, winning Blue openings {wins}, {duration} {unit}", flush=True)
 
 
 def pin_layers(m):
@@ -668,8 +720,10 @@ def reply(history, last=64, reverse=False):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Verify the 9 x 9 Crossing Lanes calculation.")
+    ap = argparse.ArgumentParser(description="Verify the Crossing Lanes calculations.")
     mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--table", action="store_true",
+                      help="Check all openings and optimal durations for n = 2 through 8.")
     mode.add_argument("--case", choices=("pin", "corner", "both", "small"), default="both")
     mode.add_argument("--reply", metavar="MOVES",
                       help="Find certified Red replies to an odd-length sequence such as 12221.")
@@ -685,6 +739,9 @@ def main():
         except ValueError as err:
             ap.error(str(err))
     test_small()
+    if args.table:
+        check_table(args.reverse)
+        return
     if args.reply is not None:
         moves = reply(args.reply, args.last, args.reverse)
         if moves:
