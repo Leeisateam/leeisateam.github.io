@@ -915,7 +915,7 @@
     function fallback() {
       if (activeSearch !== job) return;
       release(job);
-      if (job.kind === "ponder") {
+      if (job.kind === "ponder" || job.kind === "ponderHint") {
         // Never run speculative work on the main thread.
         workerUnavailable = true;
         activeSearch = null;
@@ -958,8 +958,6 @@
   }
 
   function nextPonderPosition(current) {
-    if (workerUnavailable || document.hidden || !live() || config.mode !== "solo" ||
-        current.turn !== config.human) return null;
     const lanes = engine.legalMoves(current);
     const preferred = evaluationCache.get(current)?.lane;
     if (lanes.includes(preferred)) {
@@ -1009,12 +1007,18 @@
         return;
       }
     }
-    // During a solo match, search each possible bot reply in the background.
-    // Actual moves, hints, and visible analysis always pre-empt speculation.
-    const child = nextPonderPosition(current);
-    if (child) {
-      startSearch("ponder", child);
-      return;
+    // Give every possible bot reply priority, then use the same worker
+    // to prepare a full hint without revealing it until requested.
+    if (!workerUnavailable && config.mode === "solo" && hasMove && canPlay()) {
+      const child = nextPonderPosition(current);
+      if (child) {
+        startSearch("ponder", child);
+        return;
+      }
+      if (!result || result.quick) {
+        startSearch("ponderHint");
+        return;
+      }
     }
     if (analysisPanel.open) {
       const missing = positions.find(position => !evaluationCache.has(position));
@@ -1051,7 +1055,12 @@
       showHint(view(), cached);
       return;
     }
-    startSearch("hint");
+    // These searches already use the full hint budget and collect all best moves.
+    if (activeSearch?.position === view() && ["ponderHint", "analysis"].includes(activeSearch.kind)) {
+      activeSearch.kind = "hint";
+    } else {
+      startSearch("hint");
+    }
     renderStatus(view(), engine.legalMoves(view()));
   }
 
@@ -1351,7 +1360,7 @@
       idleWorker.terminate();
       idleWorker = null;
     }
-    if (document.hidden && (botTimer || ["bot", "ponder", "history", "review"].includes(activeSearch?.kind))) cancelWork();
+    if (document.hidden && (botTimer || ["bot", "ponder", "ponderHint", "history", "review"].includes(activeSearch?.kind))) cancelWork();
     else if (!document.hidden) schedule();
   });
 
