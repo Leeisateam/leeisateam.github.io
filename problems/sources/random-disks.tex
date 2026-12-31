@@ -1,0 +1,339 @@
+% BEGIN PROBLEM
+\problem{2600}{When Random Disks Meet}{Probability,Geometry,Conditional Probability,Expected Value,Variance,Generating Functions}
+\begin{statement}
+% description: Choose random hyperplane sections of a ball. Find the mean, variance and distribution of the number of intersecting pairs.
+Let \(n,d\ge 2\) be integers. Choose \(d\) points independently and
+uniformly on the surface of a \(d\)-dimensional unit ball. Almost surely,
+they determine a unique affine hyperplane. Its intersection with the
+solid ball is a \((d-1)\)-dimensional disk, which we call a hyper-disk.
+For \(d=2\) this is a chord, and for \(d=3\) it is a filled circular disk.
+
+Construct \(n\) such hyper-disks \(D_1,\ldots,D_n\) independently in the
+same ball. Let \(X\) be the number of unordered pairs \(\{i,j\}\)
+with \(i\ne j\) for which \(D_i\cap D_j\ne\varnothing\).
+
+\textbf{(a)} Find \(\Prob(X=0)\) for \({n=2},\,{d=3}\).
+
+\textbf{(b)} Find \(\mathbb E[X]\) and \(\operatorname{Var}(X)\)
+for arbitrary \(n\) and \(d\).
+
+\textbf{(c)} Find \(\Prob(X=k)\) for each integer \(0\le k\le\binom n2\),
+giving the distribution of \(X\) for arbitrary \(n\) and \(d\).
+
+\subsection*{Related problems}
+\begin{itemize}
+\item A \href{https://math.stackexchange.com/questions/5033002}{question about two planes in a ball}
+asks for the probability that the disks in (a) meet. It considers
+the three-point model, but the posted calculation assumes uniform
+distances from the centre to the planes.
+\item A \href{https://math.stackexchange.com/questions/4599610}{solution for the mean area of one disk}
+derives the distribution of the distance from the centre to its plane.
+The proof of \href{https://arxiv.org/html/2007.07783#Thmtheorem6}{Theorem~6} in
+\href{https://doi.org/10.1080/10586458.2021.1980459}{\emph{The Beauty of Random Polytopes Inscribed in the 2-Sphere}}
+also relates faces of a convex hull to spherical caps.
+\item \href{https://mathbench.ai/en/items/MB15-OWN-P087}{MathBench, MB15-OWN-P087}
+asks for a large-\(n\) limit involving part (c) with \({d=3}\) and \({k=0}\).
+The line where two planes meet hits the ball exactly when it hits the sphere.
+\item \href{https://mathoverflow.net/questions/284124}{The distribution of the number of chord intersections}
+on MathOverflow asks part (c) for \(d=2\).
+\end{itemize}
+\end{statement}
+\hint{For (a), add \(m\) independent uniform surface points to the
+three that define the first disk. When do the original three form a
+face of the convex hull?}
+\begin{solution}
+% solution-part-disclosures
+Write \(N=\binom n2\) and \(X=\sum_{i<j} I_{ij}\), where \(I_{ij}\)
+is \(1\) if \(D_i\) and \(D_j\) meet and \(0\) otherwise.
+
+\subsection*{(a) Two disks in three dimensions}
+\subsubsection*{The radius of one disk}
+Choose one of the two unit normals \(U\) to the first plane by a fair
+coin toss and write the plane as \(U\cdot x=T\). By rotational symmetry,
+\(U\) is uniform on \(S^2\) and independent of \(T\). Indeed, restricting
+\(T\) to any set of positive probability preserves the uniform law of \(U\).
+The disk radius is \(R=r(T)\), where \(r(t)=\sqrt{1-t^2}\).
+
+Let \(A\) be the fraction of the sphere's area on the side
+\(U\cdot x\ge T\). A spherical zone of height \(h\) has area \(2\pi h\),
+so \(A=(1-T)/2\). Add \(m\ge 1\) independent uniform surface points.
+The probability they all land on this side is \(\mathbb E[A^m]\).
+
+All \(V=m+3\) points are vertices of their convex hull, since the
+tangent plane at each point separates it from the others. Almost surely
+no four are coplanar, so every face is a triangle. If the hull has
+\(E\) edges and \(F\) faces, then \(3F=2E\). Euler's formula gives
+\(F=2V-4\).
+
+The original triple forms a face exactly when all the new points lie on
+one side of its plane. In that case just one of the two choices of
+normal selects the occupied side. By exchangeability of the triples,
+\[
+ \mathbb E[A^m]
+ =\frac{2(m+3)-4}{2\binom{m+3}{3}}
+ =\frac{6}{(m+2)(m+3)}
+ =\int_0^1 a^m\,6a(1-a)\,da .
+\]
+This also holds for \(m=0\). Polynomials are dense in the continuous
+functions on \([0,1]\), so these moments determine the law. Thus
+\[
+ A\sim\operatorname{Beta}(2,2),\qquad
+ f_T(t)=\frac34(1-t^2)\quad(-1<t<1).
+\]
+The mean radius is therefore
+\[
+ \mathbb E[R]=\frac34\int_{-1}^{1}(1-t^2)^{3/2}\,dt
+ =\frac{9\pi}{32}.
+\]
+
+\subsubsection*{When do two disks meet?}
+Consider two planes with parameters \((u,s)\), \((v,t)\). Put
+\(c=u\cdot v\). Almost surely \(|c|<1\). Points in the first disk have
+the form \(su+y\) with \(y\perp u\) and \(\|y\|\le r(s)\).
+Since the projection of \(v\) onto \(u^\perp\) has length
+\(\sqrt{1-c^2}\), the disks meet precisely when
+\[
+ |t-sc|\le r(s)\sqrt{1-c^2}
+ \quad\Longleftrightarrow\quad
+ \boxed{\;st-r(s)r(t)\le c\le st+r(s)r(t).\;}
+\]
+Both endpoints lie in \([-1,1]\) by Cauchy--Schwarz. This test works in
+every dimension. In three dimensions, even with \(u,s,t\) fixed,
+\(u\cdot U_2\) is uniform on \([-1,1]\) by the same zone formula.
+Halving the interval length gives
+\[
+ \Prob(D_1\cap D_2\ne\varnothing\mid D_1,R_2)=R_1R_2.
+\]
+The radii are independent, so the probability that the disks meet is
+\(\mathbb E[R_1R_2]=(\mathbb E[R])^2\). Taking the complement gives
+\answer{\Prob(X=0)=1-\frac{81\pi^2}{1024}.}
+
+\subsection*{(b) Mean and variance in any dimension}
+\subsubsection*{The angle distribution}
+As in (a), orient each hyperplane independently by a fair coin toss.
+Its normal \(U\) is uniform on the unit sphere \(S^{d-1}\) and
+independent of the signed offset \(T\).
+Write \(T=\cos A_1\) and let \(A_2\) be the corresponding angle for a
+second, independently oriented section. The angle between the normals
+is \(\Phi\). Define
+\[
+ Z_j=\int_0^\pi\sin^j x\,dx,
+ \qquad h_j(x)=\frac{\sin^j x}{Z_j}\quad(0<x<\pi).
+\]
+The three angles are independent. With \(J=d(d-2)\) and \(L=d-2\),
+their respective densities are \(h_J,h_J,h_L\).
+The last one follows from the sphere's polar area element.
+
+Here is a direct derivation of the first density. For a normal \(u\)
+and angle \(a\), write the \(d\) sampled points as
+\[
+ x_i=\cos a\,u+\sin a\,v_i,\qquad v_i\in S^{d-2}\subset u^\perp .
+\]
+Use a local orthonormal frame in \(u^\perp\). Each of the \(d-2\)
+tangent directions of \(v_i\) scales by \(\sin a\). The remaining
+unit tangent at \(x_i\), perpendicular to these directions, is
+\(w_i=-\sin a\,u+\cos a\,v_i\). Since \(u\cdot dv_i=-v_i\cdot du\),
+\[
+ w_i\cdot dx_i=da+v_i\cdot du.
+\]
+Projecting onto these last \(d\) directions leaves a block triangular
+Jacobian with absolute determinant
+\[
+ (\sin a)^{d(d-2)}
+ \left|\det\begin{pmatrix}1&v_1^{\mathsf T}\\[-2pt]
+                 \vdots&\vdots\\1&v_d^{\mathsf T}\end{pmatrix}\right|,
+\]
+where each row uses \(d-1\) frame coordinates of \(v_i\).
+Affine dependence is a null event, and the two orientations have
+constant multiplicity. Integrating out the \(v_i\) leaves a factor
+independent of \(u,a\), proving the law. For \(d=2\) the two section
+points have opposite signs on \(S^0\) and the same calculation gives
+a uniform angle.
+
+\subsubsection*{Four ways to miss}
+Substitute \(s=\cos a,\ t=\cos b,\ c=\cos\phi\) in the pair test from (a).
+The two endpoints are \(\cos(a+b)\) and \(\cos(a-b)\). Thus the test is
+\[
+ |a-b|\le\phi\le\min\{a+b,2\pi-a-b\}.
+\]
+Equivalently, the three angles satisfy the triangle inequalities and
+their sum is at most \(2\pi\). For \(0\le x\le\pi\), put
+\[
+ F(x)=\Prob(A_2+\Phi<x)
+     =\int_0^x h_J(b)\int_0^{x-b}h_L(\phi)\,d\phi\,db.
+\]
+
+% diagram-alt: The central quadrilateral in the square of angles b and phi represents intersections. The lower left and upper right corners each have mass F(a), and the other two each have mass F(pi minus a).
+\begin{tikzpicture}[x=8cm,y=8cm,every node/.style={font=\Large,text=BookGray},
+    book axis/.style={thick,BookGray,-{Stealth}}]
+  \fill[BookBlue!4] (0,0) rectangle (1,1);
+  \draw[book region,draw=BookBlue,thick] (0,.4)--(.4,0)--(1,.6)--(.6,1)--cycle;
+  \draw[book boundary] (0,0) rectangle (1,1);
+  \draw[book axis] (0,0)--(1.13,0) node[right] {\(b\)};
+  \draw[book axis] (0,0)--(0,1.11) node[above] {\(\phi\)};
+  \node[below left] at (0,0) {\(0\)};
+  \node[below] at (.4,0) {\(a\)};
+  \node[left] at (0,.4) {\(a\)};
+  \node[above] at (.6,1) {\(\pi-a\)};
+  \node[right] at (1,.6) {\(\pi-a\)};
+  \node[left] at (0,1) {\(\pi\)};
+  \node[below] at (1,0) {\(\pi\)};
+  \node[BookBlue] at (.5,.5) {meet};
+  \node at (.135,.13) {\(F(a)\)};
+  \node at (.865,.87) {\(F(a)\)};
+  \node at (.22,.82) {\(F(\pi-a)\)};
+  \node at (.78,.18) {\(F(\pi-a)\)};
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{The four corners represent misses for \(a=2\pi/5\).
+The labels give probability masses. Only for \(d=2\) is the density uniform.}
+
+With \(A_1=a\) fixed, the lower left corner has mass \(F(a)\).
+Reflecting both coordinates about \(\pi/2\) gives the opposite corner.
+Reflecting one coordinate at a time maps the two remaining corners
+to the triangle \(b+\phi<\pi-a\). Each reflection preserves the
+density. The conditional chance of a hit is therefore
+\[
+ q(a)=1-2F(a)-2F(\pi-a).
+\]
+
+\subsubsection*{Counting pairs that share a disk}
+Set
+\[
+ p_d=\int_0^\pi h_J(a)q(a)\,da,\qquad
+ w_d=\int_0^\pi h_J(a)q(a)^2\,da .
+\]
+Here \(p_d\) is the probability that a given pair meets. Given
+\(D_1\), the tests \(I_{12}\) and \(I_{13}\) are independent
+and each succeeds with probability \(q(A_1)\). Thus
+\[
+ \mathbb E[I_{12}I_{13}]=w_d,\qquad
+ \operatorname{Cov}(I_{12},I_{13})=w_d-p_d^2.
+\]
+
+Tests on disjoint pairs of indices are independent. Each triple of
+indices gives three unordered pairs of tests sharing a disk, and
+each covariance enters the variance twice. Hence
+\answer{\begin{aligned}
+ \mathbb E[X]&=Np_d,\\
+ \operatorname{Var}(X)&=Np_d(1-p_d)+6\binom n3(w_d-p_d^2).
+\end{aligned}}
+
+These formulas require only finite elementary operations for any fixed
+integer \(d\). Expand \(\sin^j x=(e^{ix}-e^{-ix})^j/(2i)^j\).
+All integrands, including those produced by the inner integrations,
+are sums of \(x^r e^{imx}\) with integer \(m\). For \(m\ne0\) one
+integration by parts reduces the degree, and for \(m=0\) one integrates
+a monomial. For example,
+\[
+ p_4=\frac13+\frac{10577281}{1764000\pi^2}.
+\]
+In dimension two, \(F(x)=x^2/(2\pi^2)\), so
+\(q(a)=2a(\pi-a)/\pi^2\). This gives \(p_2=1/3,\ w_2=2/15\), hence
+\[
+ \boxed{\mathbb E[X]=\frac N3,\qquad
+ \operatorname{Var}(X)=\frac{n(n-1)(n+3)}{45}.}
+\]
+
+\subsection*{(c) The distribution of the number of intersecting pairs}
+The probability generating function of \(X\) is
+\[
+ \mathbb E[z^X]=\mathbb E\!\left[\prod_{i<j}
+      \bigl(1+(z-1)I_{ij}\bigr)\right].
+\]
+The coefficient of \(z^k\) is \(\Prob(X=k)\). The tests can be
+dependent, so we keep the whole product inside the expectation.
+Replace each test by a polynomial taking values in \([0,1]\).
+This lets us compute all mixed moments by rational arithmetic and
+bound the total error using just one pair of sections.
+
+For independent oriented sections \((U_i,T_i)\), write
+\[
+ C_{ij}=U_i\cdot U_j,\qquad
+ Y_{ij}=\frac{1-T_i^2-T_j^2-C_{ij}^2+2T_iT_jC_{ij}}4.
+\]
+The numerator is \(r(T_i)^2r(T_j)^2-(C_{ij}-T_iT_j)^2\), so
+\(-1\le Y_{ij}\le1\). By (a), the disks meet when \(Y_{ij}\ge 0\).
+The continuous angle distribution in (b) gives \(\Prob(Y_{ij}=0)=0\),
+so \(I_{ij}=\mathbf1_{\{Y_{ij}>0\}}\) almost surely.
+
+\subsubsection*{The polynomial rule}
+For \(M\ge1\), put
+\[
+ B_M(y)=\frac12+\frac y2\sum_{j=0}^{M-1}
+                   \frac{\binom{2j}{j}}{4^j}(1-y^2)^j .
+\]
+Let \(\mathcal L_d\) act on polynomials in all the \(T_i\) and the
+coordinates \(U_{i\ell}\), leaving \(z\) untouched. Expand into monomials,
+use the following rule separately for each \(i\), then multiply
+the results for different \(i\). An odd exponent gives zero. Otherwise,
+with \(\alpha=(d-1)^2/2\) and \((x)_j=x(x+1)\cdots(x+j-1)\),
+\[
+ \mathcal L_d\!\left(T_i^{2a}\prod_{\ell=1}^d U_{i\ell}^{\,2b_\ell}\right)
+ =\frac{(1/2)_a}{(\alpha+1/2)_a}
+  \frac{\prod_{\ell=1}^d(1/2)_{b_\ell}}{(d/2)_{\sum_\ell b_\ell}},
+ \qquad (x)_0=1 .
+\]
+This rule computes expectation. Indeed \(T_i^2\sim
+\operatorname{Beta}(1/2,\alpha)\) by the angular law in (b). To get the
+second factor write a standard Gaussian vector as \(\rho U_i\).
+Its radius is independent of its direction by rotational symmetry.
+A standard Gaussian coordinate has \(2b\)-th moment \(2^b(1/2)_b\)
+and \(\mathbb E[\rho^{2b}]=2^b(d/2)_b\) by polar integration.
+Division gives the formula.
+
+Define the polynomial
+\[
+ G_{n,d,M}(z)=\mathcal L_d\!\left[
+    \prod_{i<j}\bigl(1+(z-1)B_M(Y_{ij})\bigr)\right]
+\]
+and the rational error bound
+\[
+ e_{n,d,M}=\frac{N}{2}\mathcal L_d\!\left[(1-Y_{12}^2)^M\right].
+\]
+Writing \([z^k]\) for coefficient extraction, we obtain
+\answer{\Prob(X=k)=\lim_{M\to\infty}[z^k]G_{n,d,M}(z).}
+For every \(M\), the approximation satisfies
+\[
+ \left|\Prob(X=k)-[z^k]G_{n,d,M}(z)\right|
+ \le e_{n,d,M}\longrightarrow0.
+\]
+The probability is zero for integers \(k\) outside \([0,N]\).
+Each step is finite, though the polynomial expansions can be large
+even for modest \(n\).
+
+\subsubsection*{Why the error bound works}
+For \(0<|y|\le1\), the binomial series gives
+\[
+ \sum_{j=0}^\infty c_j(1-y^2)^j=\frac1{|y|},
+ \qquad c_j=4^{-j}\binom{2j}{j}.
+\]
+Thus \(0\le B_M(y)\le1\). Since \(c_{M+j}\le c_j\), factoring
+\((1-y^2)^M\) out of the tail gives
+\[
+ \left|\mathbf1_{\{y>0\}}-B_M(y)\right|\le\tfrac12(1-y^2)^M .
+\]
+The bound holds at zero as well. Given all section parameters, toss
+independent coins with success probabilities \(B_M(Y_{ij})\).
+The generating function of the total number of heads, after averaging,
+is \(G_{n,d,M}\). A coin disagrees with its actual test with probability
+equal to the absolute difference above. A union bound over all \(N\)
+coins bounds the probability that the two counts differ by
+\(e_{n,d,M}\). Dominated convergence gives the limit since
+\(\Prob(Y_{12}=0)=0\). The geometric tests retain their original dependence.
+
+\subsubsection*{A finite formula for chords}
+When \(d=2\), the cyclic order of the \(2n\) endpoints gives a uniform matching of
+\(2n\) positions. Scan from a fixed cut, stepping up at the first
+endpoint of a chord and down at its second. The path stays nonnegative
+and ends at zero. At a down-step from height \(h\), choosing which open
+chord to close creates \(0,1,\ldots,h-1\) crossings with chords still
+open, once each. In fact each more recently opened chord crosses it.
+Each crossing is counted exactly when the first of its two chords closes.
+Thus, summing over all such paths \(P\) of length \(2n\),
+\[
+ \boxed{\Prob(X=k)=\frac{[z^k]}{(2n-1)!!}
+ \sum_P\prod_{\substack{\text{down-steps of }P\\\text{from height }h}}
+ (1+z+\cdots+z^{h-1}).}
+\]
+\end{solution}
+% END PROBLEM
