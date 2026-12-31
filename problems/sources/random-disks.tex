@@ -1,24 +1,31 @@
 % BEGIN PROBLEM
 \problem{2600}{When Random Disks Meet}{Probability,Geometry,Conditional Probability,Expected Value,Variance,Generating Functions}
 \begin{statement}
-% description: Choose random hyperplane sections of a ball. Find the mean, variance and distribution of the number of intersecting pairs.
-Let \(n,d\ge 2\) be integers. Choose \(d\) points independently and
-uniformly on the surface of a \(d\)-dimensional unit ball. Almost surely,
-they determine a unique affine hyperplane. Its intersection with the
-solid ball is a \((d-1)\)-dimensional disk, which we call a hyper-disk.
-For \(d=2\) this is a chord, and for \(d=3\) it is a filled circular disk.
+% description: Slice a ball at random. How many pairs of slices intersect?
+Choose three points independently and uniformly at random on the surface
+of a solid ball. Imagine slicing the ball with the plane through those
+three points. The slice is a filled disk.
 
-Construct \(n\) such hyper-disks \(D_1,\ldots,D_n\) independently in the
-same ball. Let \(X\) be the number of unordered pairs \(\{i,j\}\)
-with \(i\ne j\) for which \(D_i\cap D_j\ne\varnothing\).
+The same idea works in any dimension \(d\ge 2\). Choose \(d\) points
+independently and uniformly at random on the surface of a \(d\)-dimensional
+unit ball. With probability one, exactly one hyperplane passes through
+them. We call the resulting slice a \emph{hyper-disk}. In two dimensions,
+the hyperplane is a line and the slice is a chord of a circle.
 
-\textbf{(a)} Find \(\Prob(X=0)\) for \({n=2},\,{d=3}\).
+Make \(n\) such slices in the same ball, where \(n\ge 2\). Choose the
+points independently for each slice. Let \(X\) be the number of pairs of
+hyper-disks that intersect. Count each pair once, no matter how many
+points the two hyper-disks share.
 
-\textbf{(b)} Find \(\mathbb E[X]\) and \(\operatorname{Var}(X)\)
-for arbitrary \(n\) and \(d\).
+\textbf{(a)} In three dimensions, what is the probability that two
+random disks miss each other?
 
-\textbf{(c)} Find \(\Prob(X=k)\) for each integer \(0\le k\le\binom n2\),
-giving the distribution of \(X\) for arbitrary \(n\) and \(d\).
+\textbf{(b)} For any \(n\) and \(d\), find the expected value and
+variance of \(X\).
+
+\textbf{(c)} For any \(n\) and \(d\), find the full probability
+distribution of \(X\). In other words, for each possible value of \(k\),
+what is the probability that exactly \(k\) pairs intersect?
 \end{statement}
 \hint{For (a), add \(m\) independent uniform surface points to the
 three that define the first disk. When do the original three form a
