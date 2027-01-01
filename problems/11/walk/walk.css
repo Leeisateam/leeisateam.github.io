@@ -1,0 +1,115 @@
+main.shell { max-width: 1030px; padding-top: 21px; }
+.back { color: var(--cyan); text-decoration: none; font-size: .93rem; }
+.back:hover { text-decoration: underline; }
+.hero { margin: 16px 0 22px; align-items: center; }
+.hero h1 { font-size: clamp(1.9rem, 5vw, 2.65rem); }
+.settings, .settings label, .row, .controls, .examples, .legend {
+  display: flex;
+  align-items: center;
+}
+.settings { gap: 20px; }
+.settings label { gap: 9px; color: var(--muted); font-size: .88rem; }
+.settings select {
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid #426277;
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.07fr 1fr;
+  gap: 16px;
+}
+.layout > section {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--panel);
+  padding: clamp(16px, 1.6vw, 21px);
+}
+.layout .board-panel {
+  grid-row: span 2;
+  display: grid;
+  align-content: center;
+  background: #0d1720;
+}
+.board {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #426277;
+  width: 100%;
+  aspect-ratio: 1;
+}
+#board { width: 100%; height: 100%; display: block; }
+#token { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.legend { justify-content: center; flex-wrap: wrap; column-gap: 24px; padding-top: 16px; font-size: .86rem; }
+.legend span:first-child { color: var(--green); }
+.legend span:nth-child(2) { color: var(--amber); }
+.legend span:last-child { color: #c2d4e0; }
+.row { justify-content: space-between; gap: 8px; }
+h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.015em; }
+#length { color: var(--muted); font-size: .87rem; }
+dl { display: grid; grid-template-columns: 1fr 1.25fr 1fr; margin: 16px 0 0; }
+dl div + div { border-left: 1px solid var(--line); padding-left: 19%; }
+dt { color: var(--muted); font-size: .82rem; }
+dd { margin: 4px 0; font-size: 1.55rem; font-weight: 650; }
+dd, table, #sample { font-variant-numeric: tabular-nums; }
+#turns { color: var(--cyan); }
+#position { width: 100%; margin: 2px 0 10px; height: 32px; cursor: pointer; accent-color: var(--cyan); }
+.controls { gap: 8px; }
+.controls button { flex: 1; }
+.examples { gap: 0 14px; margin-top: 14px; flex-wrap: wrap; color: var(--muted); font-size: .86rem; }
+.examples button { padding: 7px 0; background: none; color: var(--cyan); border: none; text-underline-offset: 4px; }
+.examples button:hover, .examples button[aria-pressed=true] { text-decoration: underline; color: white; }
+.note { color: #b6ccd9; font-size: .87rem; margin: 10px 0 0; line-height: 1.55; }
+.compare .button { min-height: 39px; padding: 8px 11px; }
+table { width: 100%; margin-top: 9px; border-collapse: collapse; font-size: .93rem; }
+th, td { text-align: right; padding: 7px 0; font-weight: 550; }
+thead th { font-weight: 450; color: var(--muted); font-size: .82rem; }
+th:first-child { text-align: left; }
+tbody tr { border-top: 1px solid var(--line); }
+tr.active { color: var(--cyan); }
+td span {
+  display: inline-block;
+  position: relative;
+  width: 100%;
+  background: linear-gradient(to right, #8ce1bd2a var(--percent), transparent var(--percent));
+  padding: 4px 0;
+  border-radius: 4px;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr 1.16fr; }
+  .layout .board-panel { grid-row: auto; }
+  .compare { grid-column: 1 / -1; }
+  .settings { gap: 10px; }
+}
+@media (max-width: 790px) {
+  main.shell { max-width: 540px; padding-top: 18px; }
+  .hero { align-items: start; flex-direction: column; margin: 12px 0 15px; gap: 14px; }
+  .settings, .settings select { width: 100%; min-width: 0; }
+  .settings label { flex: 1; min-width: 0; }
+  .layout { grid-template-columns: 1fr; gap: 12px; }
+  .layout .board-panel { padding: 12px; }
+  .board { max-width: 360px; margin: auto; }
+  .legend { padding-top: 10px; font-size: .8rem; }
+  dl { margin-top: 12px; }
+  .controls .button { padding: 9px; }
+  dl div + div { padding-left: 12%; }
+}
+@media (max-width: 400px) {
+  .settings label { flex-direction: column; gap: 4px; align-items: start; }
+  .examples { column-gap: 10px; }
+  .examples span { width: 100%; }
+  .controls { gap: 5px; }
+  .controls .button, .compare .button { font-size: .78rem; padding: 7px; }
+  dt, thead th { font-size: .75rem; }
+  dd { font-size: 1.2rem; }
+  h2 { font-size: 1.04rem; }
+  .legend { column-gap: 9px; font-size: .75rem; }
+}

@@ -1,0 +1,759 @@
+% BEGIN PROBLEM
+\problem{3800}{(48) Winding Around the Middle Square}{Probability,Random Walks,Markov Chains,Expected Value,Generating Functions,Asymptotics}
+% The rating reflects the discovery of the two matching energy estimates in (g).
+% Book tags: Discrete-time random walk,Hitting Times,Generating Functions,Expected Value,Limit Theorems
+% Python checks for all three pieces: symbolic determinants on 3x3, and
+% Fourier inversion versus first-return dynamic programming on 3x3 and 5x5
+% for k=0,...,12 and the mean (absolute differences below 1e-11).
+% Interval quadrature split at x=16 gives J approximately 0.76016965.
+\begin{statement}
+% description: A chess piece walks at random until it returns to its corner. How many times does it wind around the forbidden middle square?
+A king starts in the bottom-left corner of an \(n\times n\) chessboard,
+where \(n\ge3\) is odd. At each step it chooses uniformly among its legal
+moves. It may never land on the middle square. The walk ends the first
+time it returns to its starting square.
+
+Join successive square centres by straight segments. Let \(W_n\) be the
+signed number of turns the path makes around the centre of the board,
+counting anticlockwise turns positively. The number of laps is
+\(K_n=|W_n|\). Opposite turns cancel.
+
+\begin{figure}
+\includegraphics[alt={Two five-by-five boards. On the left the king circles the centre anticlockwise and returns to the corner. On the right it adds a smaller clockwise circuit before returning.}]{winding-example.svg}
+\caption{Both kings start at S. The king on the right
+goes round once in each direction.}
+\end{figure}
+
+\href{walk/}{Try the interactive board.} Step through a path or simulate
+a thousand walks at a time.
+
+We will also use a knight and a four-way piece that moves one square
+up, down, left or right. The same rules apply. A knight's move joins
+its endpoints directly, and crossing an earlier segment does not end the walk.
+
+\textbf{The smallest board}
+
+\textbf{(a) [1500]} On a \(3\times3\) board, find the distribution and
+mean of \(K_3\) for the four-way piece and for the knight.
+
+\textbf{(b) [2200]} What are the distribution and mean for the king?
+Is there a largest possible number of laps?
+
+\textbf{Any board}
+
+\textbf{(c) [2500]} Give one method that finds \(\Prob(K_n=k)\) for
+every integer \(k\ge0\) and works for all three pieces.
+
+\textbf{(d) [2300]} Use the same method to find \(\mathbb E[K_n]\)
+for all three pieces. Give an exact expression that can be evaluated
+without truncating the walk.
+
+\textbf{Large boards}
+
+For (e)--(h), take the king and let \(n\) tend to infinity through odd
+integers.
+
+\textbf{(e) [2600]} Find the limiting distribution of \(K_n\).
+
+\textbf{(f) [3500]} Find an asymptotic equivalent for \(\Prob(K_n>0)\).
+
+\textbf{(g) [3800]} Among walks with at least one net lap, find the
+limiting distribution of \(W_n/\log n\). A characteristic function
+is an acceptable answer.
+
+\textbf{(h) [3700]} Find \(\lim_{n\to\infty}\mathbb E[K_n]\).
+How does it compare with the mean of the distribution in (e)?
+
+\textbf{A comparison}
+
+\textbf{(i) [3200]} On large boards, rank the three pieces by their
+chance of making at least one net lap and by their mean number of laps.
+Find the limiting ratios in both rankings. Can you still distinguish
+the pieces by the limiting laws in (e) or (g)?
+\end{statement}
+\hint{\textbf{Small boards.} Draw the graph of legal moves. For the
+king, observe the walk only when it visits the starting corner or one
+of its two neighbours.
+
+\textbf{Any board.} Draw a ray from the centre. Weight a crossing by
+\(z\) in one direction and \(z^{-1}\) in the other.
+
+\textbf{Large boards.} First estimate the chance of escaping the corner.
+Use \(\log r\) as the radial coordinate near the corner and again near
+the centre. How much of a circle lies on the board in each case?}
+\begin{solution}
+% solution-part-disclosures
+\subsection*{(a) Two cycles with different winding numbers}
+
+Both graphs are cycles on eight vertices. The four-way piece follows the
+perimeter. The knight follows a star, and its only choices at each vertex
+are to continue around the star or go back.
+
+% diagram-alt: The four-way circuit follows the perimeter. The knight visits the same eight sites in jumps of three places around the perimeter. Its interior crossings are not vertices.
+\begin{tikzpicture}[scale=2.1,every node/.style={scale=1.5},>=Stealth]
+ \foreach \offset/\piece in {0/Four-way,4.5/Knight}{
+  \begin{scope}[xshift=\offset cm]
+   \fill[BookGray!12] (-.5,-.5) rectangle (.5,.5);
+   \foreach \p in {-1.5,-.5,.5,1.5}
+    \draw[BookGray!45] (\p,-1.5)--(\p,1.5) (-1.5,\p)--(1.5,\p);
+   \node[below left,inner sep=1.5pt] at (-1,-1) {\(s\)};
+   \node at (0,-1.85) {\piece};
+   \node at (0,0) {\(o\)};
+  \end{scope}
+ }
+ \draw[book boundary] (-1,-1) rectangle (1,1);
+ \draw[book boundary,-{Stealth[length=8pt]}] (-1,-1)--(-.27,-1);
+ \begin{scope}[xshift=4.5cm]
+  \draw[book boundary] (-1,-1)--(1,0)--(-1,1)--(0,-1)--(1,1)
+       --(-1,0)--(1,-1)--(0,1)--cycle;
+  \draw[book boundary,-{Stealth[length=8pt]}] (-1,-1)--(-.48,-.74);
+ \end{scope}
+ \foreach \offset in {0,4.5}{
+  \begin{scope}[xshift=\offset cm]
+   \foreach \x/\y in {-1/-1,0/-1,1/-1,1/0,1/1,0/1,-1/1,-1/0}
+    \fill[BookBlue] (\x,\y) circle (1.55pt);
+  \end{scope}
+ }
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{Follow each circuit from \(s\) in the arrow's
+direction. Only the dots are vertices.}
+
+Cut the cycle at \(s\) and label the resulting path \(0,1,\ldots,8\)
+in the direction of the first move. We start at \(1\) after that move.
+Hitting \(0\) cancels all progress. Hitting \(8\) completes the circuit.
+The probability of hitting \(8\) first from \(j\) is \(j/8\), since this
+function has the right endpoint values and equals the average of its
+neighbours at every interior vertex.
+
+The four-way circuit winds once. The knight advances three places round
+the perimeter at each step, changing the angle by \(3\pi/4\). Its eight
+steps therefore make three laps. With \(j=1\) for the four-way piece
+and \(j=3\) for the knight,
+\[
+ \boxed{\Prob(K_3=0)=\frac78,\qquad
+ \Prob(K_3=j)=\frac18,\qquad \mathbb E[K_3]=\frac j8.}
+\]
+
+\subsection*{(b) The king can keep going}
+
+The king can visit the bottom midpoint \(A\), go round the diamond of
+side midpoints as many times as it likes and then step back to \(s\).
+Every such path has positive probability.
+
+% diagram-alt: The bottom and left midpoints A and B are joined by a short diagonal and by a long three-edge route through the other midpoints. A ray crosses the long route once.
+\begin{tikzpicture}[scale=2.75,every node/.style={scale=1.5},>=Stealth]
+ \foreach \p in {-1.5,-.5,.5,1.5}
+   \draw[BookGray!35] (\p,-1.5)--(\p,1.5) (-1.5,\p)--(1.5,\p);
+ \draw[book boundary] (-1,-1) rectangle (1,1);
+ \draw[book boundary] (0,-1)--(1,0)--(0,1)--(-1,0)--cycle;
+ \draw[thick,dashed,BookOrange,->] (0,0)--(22.5:1.5);
+ \foreach \x/\y in {-1/-1,0/-1,1/-1,1/0,1/1,0/1,-1/1,-1/0}
+   \fill[BookBlue] (\x,\y) circle (1.55pt);
+ \node[below left,inner sep=1pt] at (-1,-1) {\(s\)};
+ \node[below] at (0,-1) {\(A\)};
+ \node[left] at (-1,0) {\(B\)};
+ \node[below left,inner sep=1pt] at (0,0) {\(o\)};
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{From \(A\) to \(B\), the long way round
+crosses the ray once anticlockwise. The short way misses it.}
+
+Starting at \(A\), wait for the next visit to \(\{s,A,B\}\).
+A move to \(s\) has probability \(1/4\), as does a direct move to \(B\).
+What is the probability of reaching \(B\) the long way?
+
+The king reaches the right midpoint directly or via the bottom-right
+corner with probability \(1/4+(1/4)(1/2)=3/8\). Along the chain of
+four midpoints from \(A\) to \(B\), the two interior midpoints are
+equally likely to progress or retreat once we ignore returns to the
+same midpoint. A detour via a corner has the same angular effect as the
+direct edge, because the triangle between them misses the centre.
+Thus the chance of completing the long route is
+\((3/8)(1/3)=1/8\), by the same interval calculation as in (a).
+
+The remaining probability \(3/8\) returns to \(A\) with no net change.
+Ignore such retries. From either \(A\) or \(B\) the three possibilities
+are now to stop, switch by the short route, or switch by the long route,
+with probabilities \(2/5,2/5,1/5\).
+
+Let \(F_A(z)\) and \(F_B(z)\) be the expected values of \(z\) raised
+to the remaining signed crossing count from the indicated midpoint,
+for \(|z|=1\). A long switch contributes \(+1\) from \(A\) and \(-1\)
+from \(B\). Therefore
+\[
+ F_A=\frac25+\frac{2+z}{5}F_B,\qquad
+ F_B=\frac25+\frac{2+z^{-1}}5 F_A.
+\]
+The king's first move chooses \(A\) or \(B\) equally. Solving gives
+\[
+ \mathbb E[z^{W_3}]=\frac{F_A+F_B}{2}
+ =-\frac12+\frac{6}{5-(z+z^{-1})/2}.
+\]
+Set \(q=5-2\sqrt6\). Summing two geometric series gives
+\[
+ \frac{6}{5-(z+z^{-1})/2}
+ =\frac{\sqrt6}{2}\sum_{j\in\mathbb Z}q^{|j|}z^j.
+\]
+Collecting equal absolute windings and using
+\(\sum_{k\ge1}kq^k=q/(1-q)^2=1/8\) yields
+\[
+ \boxed{\begin{aligned}
+ \Prob(K_3=0)&=\frac{\sqrt6-1}{2},\\
+ \Prob(K_3=k)&=\sqrt6\,q^k\quad(k\ge1),\\
+ \mathbb E[K_3]&=\frac{\sqrt6}{8}.
+ \end{aligned}}
+\]
+
+\subsection*{(c) One matrix for all three pieces}
+Put \(m=(n-1)/2\), delete \(o=(0,0)\) from \(\{-m,\ldots,m\}^2\), and
+join pairs of vertices related by a legal move. Keep the component
+\(V\) of \(s=(-m,-m)\). Write \(d_x\) for the degree of \(x\) and
+\(U=V\setminus\{s\}\). Use the appropriate row to choose the set \(S\) of steps before
+removing moves off the board or onto \(o\). Signs are independent.
+\[
+ \begin{array}{c|l}
+ \text{Piece}& S \\ \hline
+ \text{King}&\{-1,0,1\}^2\setminus\{o\}\\
+ \text{Knight}&\{(\pm1,\pm2),(\pm2,\pm1)\}\\
+ \text{Four-way}&\{(\pm1,0),(0,\pm1)\}
+ \end{array}
+\]
+Every step vector has coprime coordinates, so no segment
+passes through \(o\).
+
+Draw a ray from \(o\) at angle \(\pi/8\). Its irrational slope keeps it
+off all vertices. Let \(c_{xy}\) be \(+1\) for an anticlockwise crossing by
+\(xy\), \(-1\) for a clockwise crossing and \(0\) otherwise. Following a
+continuous argument along the path shows that \(W_n=\sum c_{xy}\).
+Multiplying the weights \(z^{c_{xy}}\) along the walk therefore
+records its winding, even if it crosses its own trail. Define
+\[
+ D(z)_{xy}=\begin{cases}
+ d_x&x=y,\\
+ -z^{c_{xy}}&x\sim y,\\
+ 0&\text{otherwise},
+ \end{cases}
+ \qquad
+ F(z)=1-\frac{\det D(z)}{d_s\det D(z)_{UU}}.
+\]
+The principal submatrix retains the original degrees.
+
+For \(|z|=1\), let \(f(x)\) be the expected product of edge weights
+\(z^{c_{xy}}\) up to hitting \(s\), with \(f(s)=1\). First-step conditioning
+gives \(D(z)f=0\) on \(U\). The quadratic form
+\[
+ u^*D(z)u=\sum_{\{x,y\}}|u(x)-z^{c_{xy}}u(y)|^2
+\]
+is positive definite on \(u(s)=0\), since zero energy propagates the
+value zero along every edge. Eliminating \(U\) by the Schur complement gives
+\[
+ d_s\bigl(1-\mathbb E[z^{W_n}]\bigr)
+ =(D(z)f)(s)=\frac{\det D(z)}{\det D(z)_{UU}}.
+\]
+Thus \(F(z)=\mathbb E[z^{W_n}]\). On this fixed board the return time has an exponential
+tail, since from every vertex there is a uniformly positive chance to
+hit \(s\) in at most \(|V|\) steps. It bounds \(|W_n|\), so the identity
+extends to an annulus about the unit circle.
+
+Reflection in \(y=x\) reverses the winding and preserves the walk's law.
+Hence \(\phi(\theta)=F(e^{i\theta})=\mathbb E[\cos(\theta W_n)]\).
+Fourier inversion, counting zero only once, gives
+\answer{\Prob(K_n=k)=\frac{2-\mathbf{1}_{\{k=0\}}}{\pi}
+ \int_0^\pi\phi(\theta)\cos(k\theta)\,d\theta.}
+
+\subsection*{(d) Summing every possible lap count}
+Use the characteristic function \(\phi\) from (c).
+For each integer \(j\ge1\),
+\[
+ \frac{1-\cos(j\theta)}{1-\cos\theta}
+ =\left|\sum_{r=0}^{j-1}e^{ir\theta}\right|^2.
+\]
+The average over \([0,\pi]\) is \(j\), since the cross terms pair into
+cosines of nonzero integer frequencies. This holds for \(j=0\) too.
+Substitute \(j=K_n\) and apply Tonelli's theorem to get
+\answer{\mathbb E[K_n]=\frac1\pi\int_0^\pi
+ \frac{1-\phi(\theta)}{1-\cos\theta}\,d\theta.}
+
+\subsubsection*{An algebraic alternative}
+For fixed \(n\), both integrals can also be evaluated using just the
+poles of a rational function. Let \(P\) contain \(0\)
+and all poles of \(F\) in \(|z|<1\), each listed once. Then
+\[
+ \begin{aligned}
+ \Prob(K_n=k)&=(2-\mathbf{1}_{\{k=0\}})
+  \sum_{p\in P}\operatorname{Res}_{z=p}\bigl(z^{k-1}F(z)\bigr),\\
+ \mathbb E[K_n]&=2\sum_{p\in P}\operatorname{Res}_{z=p}
+  \frac{F(z)}{(1-z)^2}.
+ \end{aligned}
+\]
+Indeed, integrate \(z^{k-1}F(z)\,dz/(2\pi i)\) on a circle just inside the unit
+circle to extract \(\Prob(W_n=-k)\). For the mean, sum under the
+integral using uniform convergence of \(\sum_{k\ge1}kz^{k-1}\) there.
+
+
+\subsection*{(e) Most walks make no net laps}
+
+A walk contained in the quarter-disk of radius \(n/5\) about the starting
+corner cannot wind round the centre. It suffices to show that the chance
+of escaping this quarter-disk before returning tends to zero.
+
+Here is a short energy argument. Give a function \(u\) on the vertices
+the energy
+\[
+ \mathcal E_0(u)=\sum_{\{x,y\}}|u(x)-u(y)|^2
+\]
+with each undirected edge counted once. Let \(e(x)\) be the probability
+of hitting \(s\) before reaching \(|x-s|\ge n/5\), with \(e(s)=1\)
+and \(e=0\) on the outer set. At any other site \(e\) equals the average
+of its neighbours, so it minimises this quadratic form for these boundary
+values. Expanding the squares gives
+\[
+ \mathcal E_0(e)=\sum_x e(x)\sum_{y\sim x}(e(x)-e(y))
+ =\sum_{y\sim s}(1-e(y)).
+\]
+By the first step this is \(d_s\) times the escape probability.
+
+Write \(L=\log n\). Try the function
+\[
+ u(x)=\max\left\{0,\,1-\frac{\log(1+|x-s|)}{\log(1+n/5)}\right\}.
+\]
+In a shell \(r\le |x-s|<r+1\) there are \(O(1+r)\) sites. Each step
+changes \(u\) by \(O(1/((1+r)L))\), since all jumps have bounded length.
+Thus \(\mathcal E_0(e)\le\mathcal E_0(u)=O(1/L)\) by the harmonic sum.
+For every piece this proves
+\[
+ \boxed{\Prob(K_n>0)=O(1/\log n),\qquad K_n\xrightarrow{\mathbb P}0.}
+\]
+The limiting distribution puts all its mass at zero. This argument
+does not bound the number of laps made by a walk that escapes.
+
+\subsection*{(f) The sharp probability of nonzero winding}
+
+For the king we will prove
+\[
+ \boxed{\Prob(K_n>0)\sim\frac{\pi}{2\log n}.}
+\]
+We keep the step set \(S\) visible so that we can compare the pieces
+in (i). By symmetry,
+\[
+ \sum_{u\in S}u=0,\qquad
+ \sum_{u\in S}uu^{\mathsf T}=2\kappa I,\qquad
+ \kappa=\tfrac12\sum_{u\in S}u_1^2.
+\]
+Write \(d\) for the eventual degree of \(s\) and \(\alpha=\pi/2\)
+for the angle at the corner. For the king \(\kappa=d=3\).
+
+\subsubsection*{Putting a phase on each edge}
+
+For edge weights \(P_{xy}\) of modulus one with
+\(P_{yx}=\overline{P_{xy}}\), set
+\[
+ \begin{aligned}
+ D_Pu(x)&=\sum_{y\sim x}(u(x)-P_{xy}u(y)),\\
+ \mathcal E_P(u)&=u^*D_Pu
+ =\sum_{\{x,y\}}|u(x)-P_{xy}u(y)|^2.
+ \end{aligned}
+\]
+We continue to write \(D_0,\mathcal E_0\) for the ordinary case with
+all phases equal to \(1\). The minimiser \(f\) subject to \(f(s)=1\)
+solves \(D_Pf=0\) off \(s\). As in (c), it is an expected product of
+phases up to hitting \(s\), so \(|f|\le1\). Its energy is
+\((D_Pf)(s)\). In particular the ray weights
+\(P_{xy}=e^{i\theta c_{xy}}\) from (c) give
+\[
+ C_n(\theta):=d_s(1-\phi(\theta))
+ =\min_{u(s)=1}\mathcal E_P(u).
+\]
+By (c), \(d_s\Prob(K_n>0)\) is the average of \(C_n\) on \([0,\pi]\).
+The trial in (e) misses the ray on every edge touching its support
+for large \(n\), so \(C_n(\theta)=O(1/L)\) uniformly.
+
+We will show \(LC_n(\theta)\to\kappa\alpha\) for each fixed
+\(0<\theta\le\pi\). The reason is that a low-energy function starting
+at \(1\) must fall almost to zero across the board. Following a circuit
+round the centre would otherwise give two incompatible values at the
+same site.
+
+\subsubsection*{Two consequences of small energy}
+
+Suppose a bounded function \(v\) satisfies \(\mathcal E_0(v)=O(1/L)\).
+Fill the hole \(o\) with the value at \((1,0)\), and let \(\mu_v\)
+be the average over the filled grid. We claim
+\[
+ \sum_x |v(x)-\mu_v|=O(n^2/\sqrt L),\qquad
+ \max_{|x-s|\le2\sqrt L}|v(x)-v(s)|=o(1).                         \tag{1}
+\]
+Indeed, the sum of squared differences over unit horizontal and
+vertical grid edges is \(O(1/L)\). For edges at the hole, route the
+difference from \((1,0)\) around the eight neighbours of \(o\).
+For the king and four-way piece this suffices. For the knight, replace
+each remaining horizontal grid edge by the following path in local
+coordinates.
+\[
+ (0,0)\longrightarrow(2,1)\longrightarrow(0,2)\longrightarrow(1,0).
+\]
+Reverse and reflect to put the extra column on whichever side fits.
+Choose the two extra rows on a side that fits and avoids the central
+row. This is possible for \(m\ge4\), by moving away from the central
+row when near it and inwards near the board edge. Rotate for vertical
+edges. These paths prove connectivity for large boards and have bounded
+length and overlap, giving the comparison by Cauchy--Schwarz.
+
+Compare every ordered pair of grid points by moving horizontally
+and then vertically. Each grid edge is used by \(O(n^3)\) pairs.
+Averaging over the destination and summing over the starting point gives
+\[
+ \sum_x|v(x)-\mu_v|\le
+ O(n)\sum_{\text{grid edges }xy}|v(x)-v(y)|
+ =O(n^2/\sqrt L).
+\]
+Near \(s\), use paths of length \(O(\sqrt L)\) and Cauchy--Schwarz
+to bound the differences by \(O(L^{-1/4})\). This proves (1).
+
+\subsubsection*{Why a fixed phase forces the magnitude down}
+
+For the ray minimiser \(f\), take \(v=|f|\). The reverse triangle
+inequality gives \(\mathcal E_0(v)\le C_n(\theta)\).
+Consider the square circuits \(\max(|x_1|,|x_2|)=j\) for integers
+\(n/8\le j\le n/4\). For a knight use the bounded detours above
+along each side. These detours stay far from \(o\) and preserve winding.
+Every circuit has length \(O(n)\) and the circuits together use each
+edge only \(O(1)\) times, counting multiplicities.
+
+Let \(E_j\) be the sum of the squared phase differences along such
+a circuit. Starting at any original square vertex \(x\) on it,
+telescope the differences after multiplying each by the product of
+the preceding phases. A complete turn contributes a factor \(e^{i\theta}\).
+Cauchy--Schwarz gives
+\[
+ |1-e^{i\theta}|^2 |f(x)|^2\le O(n) E_j.
+\]
+Each square has \(O(n)\) sites. Summing their squared magnitudes over
+all these squares gives \(O_\theta(n^2/L)\). They cover a positive
+fraction of the board, so (1) implies \(\mu_{|f|}=o(1)\).
+
+\subsubsection*{Measuring the drop from the corner}
+
+To get the leading constant, smooth the logarithm from (e) at both
+ends. Let \(a=\sqrt L\), \(b=n/10\) and choose a smooth nonincreasing
+function \(\eta\) on \([0,\infty)\) equal to \(1\) up to \(1\) and \(0\)
+from \(2\) onwards. Put
+\[
+ \begin{aligned}
+ \omega(r)&=\eta(r/b)-\eta(r/a),\\
+ Q(r)&=\int_0^r \omega(v)\,\frac{dv}{v},&
+ \ell&=Q(\infty)=\log(b/a)\sim L.
+ \end{aligned}
+\]
+The two scaled transition intervals give the last equality by
+substitution. Between them \(Q'=1/r\). Near zero and beyond \(2b\)
+the function is constant. In polar coordinates
+\(\Delta Q=\omega'(r)/r\). For \(r=|x-s|\) set \(g(x)=1-Q(r)/\ell\).
+
+The following estimate will be useful again in (g).
+\[
+ D_0g(x)=\frac{\kappa}{\ell}\frac{\omega'(r)}{r}+e_g(x),
+ \qquad \sum_x|e_g(x)|=o(1/L).                                    \tag{2}
+\]
+Take the main term to be zero at \(r=0\). Only
+\(a-3\le r\le2b+3\) needs consideration. The derivatives of \(Q\)
+of orders \(j=1,2,3\) are \(O(r^{-j})\). At a site with all steps
+present, Taylor expansion through second order and the step sums give
+\[
+ D_0g=-\kappa\Delta g+O(1/(Lr^3)).
+\]
+Within two squares of a board side, the allowed moves remain symmetric
+tangentially. The normal derivative of \(g\) is \(O(1/(Lr^2))\) because
+the normal displacement from the side is bounded. Thus the error there
+is \(O(1/(Lr^2))\). Each unit shell has \(O(1)\) such sites and \(O(r)\)
+others. Summing the errors gives \(O(1/(La))=o(1/L)\).
+
+In a sector of angle \(\beta\), rescaling the two transition regions
+by \(a\) and \(b\) gives Riemann sums
+\[
+ \sum_{a\le r\le2a}\frac{\omega'(r)}r=\beta+o(1),\qquad
+ \sum_{b\le r\le2b}\frac{\omega'(r)}r=-\beta+o(1).                  \tag{3}
+\]
+Indeed, the area element contributes \(r\,dr\,d\psi\) and the radial
+integral is the change in \(\omega\). The absolute sums are bounded.
+
+For \(|v|\le1\) of ordinary energy \(O(1/L)\), we may therefore use
+\(v(s)\) as the weight on the inner region by (1). On the outer region
+use \(\mu_v\), since each weight \(\omega'(r)/r\) is \(O(n^{-2})\).
+With \(\beta=\alpha\), (2) gives
+\[
+ \sum_x\overline{v(x)}D_0g(x)=
+ \frac{\kappa\alpha}{L}\bigl(\overline{v(s)}-\overline{\mu_v}\bigr)
+ +o(1/L).                                                        \tag{4}
+\]
+In particular \(\mathcal E_0(g)\sim\kappa\alpha/L\), since \(g\)
+has energy \(O(1/L)\) by the shell bound in (e) and vanishes on a
+positive fraction of the board.
+
+Now \(g\) has the same energy for the ray weights, since its support
+is far from the ray. For the lower bound use \(v=|f|\) in (4),
+recalling that \(v(s)=1\) and \(\mu_v=o(1)\). Cauchy--Schwarz on
+the edge differences gives
+\[
+ \frac{\kappa\alpha}{L}+o(1/L)
+ \le \sqrt{\mathcal E_0(v)\mathcal E_0(g)}
+ \le \sqrt{C_n(\theta)\mathcal E_0(g)}.
+\]
+Together with \(C_n(\theta)\le\mathcal E_0(g)\) this proves the claimed
+pointwise limit. Bounded convergence in the angular average, where
+\(\theta=0\) has measure zero, gives
+\[
+ \boxed{\Prob(K_n>0)\sim\frac{\kappa\alpha}{d\log n}.}
+\]
+
+\subsection*{(g) How much winding survives cancellation?}
+
+Put \(L=\log n\). We will show that, conditional on \(K_n>0\),
+\(W_n/L\) converges in distribution to a random variable \(Y\) with
+\[
+ \boxed{\mathbb E[e^{itY}]=
+ \frac{1}{1+(2t/\pi)\tanh(t/(2\pi))}.}
+\]
+Recall \(C_n(\theta)=d_s(1-\mathbb E[e^{i\theta W_n}])\).
+The conditional characteristic function is exactly
+\[
+ 1-\frac{C_n(t/L)}{d_s\Prob(K_n>0)}.
+\]
+Part (f) gives the denominator. When \(\theta=t/L\), the circuit
+argument in (f) no longer forces the minimiser's magnitude to be
+small on average. We will determine the spatial average of a new
+minimiser by measuring its energy twice, once near the corner and
+once near the centre.
+
+\subsubsection*{Spreading the phase around the centre}
+
+Let \(A_{xy}\) be the continuous change of polar angle along \(xy\)
+about \(o\). Set \(\lambda=\theta/(2\pi)\). The weights
+\(P_{xy}=e^{i\lambda A_{xy}}\) give exactly the same \(C_n(\theta)\)
+as the ray weights, since the product on any closed path is
+\(e^{i\theta W_n}\). A step at distance \(r\) from \(o\) changes the
+angle by \(O(1/r)\). Summing over shells gives
+\(\sum_{\{x,y\}} A_{xy}^2=O(L)\). The constant trial \(u=1\) yields
+\[
+ C_n(\theta)\le\lambda^2\sum_{\{x,y\}}A_{xy}^2=O(\theta^2 L).
+\]
+Together with the corner trial in (f) this shows that for every real \(t\)
+\[
+ L C_n(t/L)\le C\min(1,t^2)                                      \tag{5}
+\]
+for a constant \(C\) independent of \(t,n\).
+
+Now fix \(t\), set \(\theta=t/L\), and take the functions
+\(\omega,Q\) and scales \(a,b,\ell\) from (f). Smooth the angular
+weights as well by taking
+\[
+ B_{xy}=\int_{xy}\omega(|z|)\,d\arg z,\qquad
+ P'_{xy}=e^{i\lambda B_{xy}}.
+\]
+The angle is monotone on a straight segment, so \(|B_{xy}|\le|A_{xy}|\).
+Only edges within radius \(2a+3\) or beyond \(b-3\) can change.
+Thus \(\sum_{\{x,y\}}(A_{xy}-B_{xy})^2=O(1+\log a)=o(L)\).
+For \(|u|\le1\), the triangle inequality gives
+\[
+ \left|\sqrt{\mathcal E_P(u)}-\sqrt{\mathcal E_{P'}(u)}\right|
+ \le|\lambda|\left(\sum_{\{x,y\}}(A_{xy}-B_{xy})^2\right)^{1/2}
+ =o(L^{-1/2}).
+\]
+Both minima are \(O_t(1/L)\) by the constant trial. Applying the
+bound to both minimisers shows that the minima differ by \(o(1/L)\).
+
+\subsubsection*{A second test function}
+
+Use the corner test \(g\) from (f) and a radial function \(h\)
+about \(o\).
+\[
+ g(x)=1-\frac{Q(|x-s|)}{\ell},\qquad
+ h(x)=p(Q(|x|)),\qquad
+ p(u)=\frac{\cosh(\lambda u)}{\cosh(\lambda\ell)}.
+\]
+Both equal \(1\) at \(s\). For \(h\) the condition \(p'(0)=0\)
+prevents a leading contribution from the missing centre.
+
+% diagram-alt: A quarter-disk at the starting corner and a full disk around the centre are disjoint. Against logarithmic radius, the corner test decreases linearly while the central test curves upwards to one.
+\begin{tikzpicture}[scale=1.5,transform shape,>=Stealth]
+ \draw[thin,BookGray] (0,0) rectangle (4,4);
+ \fill[BookBlue!10] (0,0)--(.8,0) arc(0:90:.8)--cycle;
+ \filldraw[book boundary,fill=BookBlue!10] (2,2) circle (.8);
+ \draw[book boundary] (.8,0) arc(0:90:.8);
+ \draw[thick,dashed,BookOrange] (0,0)--(45:.8) (2,2)--(2.8,2);
+ \fill[BookBlue] (0,0) circle (1.5pt) node[below left] {\(s\)};
+ \node[left] at (2,2) {\(o\)};
+ \node[above] at (2.4,2) {\(2b\)};
+ \node at (2,3.34) {Centre \(h\)};
+ \node[right] at (.9,.37) {Corner \(g\)};
+ \begin{scope}[shift={(5.6,.52)},x=4.6cm,y=2.9cm]
+  \draw[thin,BookGray,->] (0,0)--(1.18,0) node[right] {\(Q/\ell\)};
+  \draw[thin,BookGray,->] (0,0)--(0,1.2);
+  \draw[BookGray,dotted] (0,1)--(1,1)--(1,0);
+  \node[left] at (0,1) {\(1\)};
+  \node[below left] at (0,0) {\(0\)};
+  \node[below] at (1,0) {\(1\)};
+  \draw[book boundary] (0,1)--(1,0);
+  \draw[thick,dashed,BookOrange] plot[domain=0:1,samples=60] (\x,{cosh(1.5*\x)/cosh(1.5)});
+  \node[above right] at (.17,.83) {\(g\)};
+  \node[above left] at (.82,.79) {\(h\)};
+ \end{scope}
+\end{tikzpicture}
+\par\small\textcolor{BookGray}{Left, the two sectors of radius \(2b\)
+(schematic). Right, their profiles for \(\lambda\ell=1.5\).
+The central profile starts with zero slope.}
+
+The hyperbolic cosine comes from the angular contribution to the
+energy. For \(r=|x|\), the vector field with line integrals \(B_{xy}\)
+is \(X=\nabla^\perp Q=(-\partial_2Q,\partial_1Q)\). It is tangent to
+circles, has zero divergence and satisfies \(|X|=|\nabla Q|\). Hence
+\[
+ \Delta h-\lambda^2|X|^2h
+ =(p''-\lambda^2p)|\nabla Q|^2+p'(Q)\Delta Q
+ =p'(Q)\frac{\omega'(r)}{r}.
+\]
+Precisely because \(p''=\lambda^2p\), only the two transition regions
+remain in the last expression.
+
+To justify this calculation for the walk, expand the following
+function of \(\tau\) through second order at \(\tau=0\) for a step \(u\).
+\[
+ \exp\!\left(i\lambda\int_0^\tau X(x+zu)\cdot u\,dz\right) h(x+\tau u).
+\]
+Only \(a-3\le r\le2b+3\) needs consideration, and here all steps
+are present for large \(n\). The derivatives of \(Q\) of orders
+\(j=1,2,3\) are \(O(r^{-j})\) and those of \(h\) are
+\(O_t(1/(Lr^j))\). Thus the remainder at \(\tau=1\) is
+\(O_t(1/(Lr^3))\). The first derivatives cancel on summing over
+steps. Using \(\sum_{u\in S}uu^{\mathsf T}=2\kappa I\) for the
+second derivatives gives
+\[
+ \begin{aligned}
+ D_{P'}h
+ &=-\kappa\bigl(\Delta h+2i\lambda X\cdot\nabla h
+   +i\lambda(\operatorname{div}X)h-\lambda^2|X|^2h\bigr)
+   +O_t(1/(Lr^3))\\
+ &=-\kappa p'(Q)\frac{\omega'(r)}r+O_t(1/(Lr^3)).
+ \end{aligned}
+\]
+As in (2), the sum of absolute errors is \(O_t(1/(La))=o(1/L)\).
+
+\subsubsection*{Measuring the energy twice}
+
+Let \(f\) minimise \(\mathcal E_{P'}\) with \(f(s)=1\).
+The triangle inequality and \(\lambda^2\sum B_{xy}^2=O_t(1/L)\)
+give \(\mathcal E_0(f)=O_t(1/L)\). Write \(\mu=\mu_f\) as in (1).
+For either test \(v=g,h\), Hermitian symmetry gives
+\[
+ \sum_x\overline{f(x)}D_{P'}v(x)
+ =\sum_x\overline{D_{P'}f(x)}v(x)
+ =\mathcal E_{P'}(f),
+\]
+since \(D_{P'}f\) vanishes off \(s\) and \(v(s)=1\).
+
+For \(g\), all the weights touching its support equal \(1\).
+Equation (4) therefore gives
+\[
+ LC_n(t/L)=\kappa\alpha(1-\overline\mu)+o(1).
+\]
+For \(h\), we have \(p'(Q)=O_t(L^{-2})\) on the inner region,
+since \(Q=O(1)\) there. On the outer region,
+\(p'(Q)=\lambda\tanh(\lambda\ell)+O_t(L^{-2})\).
+Use (1) to replace \(f\) by \(\mu\) on this outer region in the
+weighted sum, just as in (4). Equation (3) with \(\beta=2\pi\)
+and \(\ell/L\to1\) gives
+\[
+ \begin{aligned}
+ LC_n(t/L)
+ &=2\pi\kappa L\lambda\tanh(\lambda\ell)\,\overline\mu+o(1)\\
+ &=\kappa t\tanh(t/(2\pi))\,\overline\mu+o(1).
+ \end{aligned}
+\]
+Eliminating the unknown average yields
+\[
+ LC_n(t/L)\longrightarrow
+ H(t):=\kappa\alpha\,\frac{t\tanh(t/(2\pi))}
+                              {\alpha+t\tanh(t/(2\pi))}.         \tag{6}
+\]
+Since \(Ld_s\Prob(K_n>0)\to\kappa\alpha\), the conditional
+characteristic function tends to \(1-H(t)/(\kappa\alpha)\).
+This is the function stated at the start of (g). It is continuous at
+zero, so the continuity theorem for characteristic functions proves
+convergence in distribution.
+
+\subsection*{(h) A positive mean in the limit}
+
+Weak convergence alone does not give convergence of the means.
+Instead substitute \(\theta=t/L\) in (d) to get
+\[
+ \mathbb E[K_n]=\frac1{\pi d_s}\int_0^{\pi L}
+ \frac{L C_n(t/L)}{L^2(1-\cos(t/L))}\,dt.
+\]
+Since \(1-\cos u\ge2u^2/\pi^2\) for \(0\le u\le\pi\), (5) bounds
+the integrand, extended by zero, by an integrable constant multiple
+of \(\min(1,t^{-2})\). By dominated convergence, (6) and the substitution
+\(t=2\pi x\),
+\[
+ \begin{aligned}
+ \lim_{n\to\infty}\mathbb E[K_n]
+ &=\frac2{\pi d}\int_0^\infty\frac{H(t)}{t^2}\,dt
+ =\frac{2\kappa J}{\pi d},\\
+ J&=\int_0^\infty\frac{\tanh x}{x(1+4x\tanh x)}\,dx
+ \approx0.76016965.
+ \end{aligned}
+\]
+For the king, \(\kappa=d=3\), so
+\[
+ \boxed{\lim_{n\to\infty}\mathbb E[K_n]=\frac{2J}{\pi}
+ \approx0.483939.}
+\]
+The distribution in (e) has mean zero. To see where the positive
+limit comes from, divide by the probability in (f).
+\[
+ \mathbb E[K_n\mid K_n>0]\sim\frac{4J}{\pi^2}\log n.
+\]
+The walks with nonzero winding become rarer in exactly the proportion
+that their mean number of laps grows.
+
+\subsection*{(i) Which features of the piece matter?}
+
+The comparison comes down to the ratio \(\kappa/d\).
+The numerator measures the sum of squared horizontal displacements
+over the full move set, divided by two. The denominator counts legal
+first moves on a sufficiently large board. For instance, a knight has
+four steps of horizontal magnitude \(1\) and four of magnitude \(2\),
+giving \(\kappa=(4+16)/2=10\), but only two moves out of the corner.
+
+The proofs above apply to all three step sets. All are symmetric with
+bounded jumps, and the short paths in (f) handle the missing unit
+edges for the knight. With \(J\) as in (h), the results are
+\[
+ \begin{array}{c|cc|cc}
+ \text{Piece}&\kappa&d&
+ \lim\limits_{n\to\infty}(\log n)\Prob(K_n>0)&
+ \lim\limits_{n\to\infty}\mathbb E[K_n]\\ \hline
+ \text{Knight}&10&2&5\pi/2&10J/\pi\approx2.419695\\
+ \text{King}&3&3&\pi/2&2J/\pi\approx0.483939\\
+ \text{Four-way}&1&2&\pi/4&J/\pi\approx0.241970
+ \end{array}
+\]
+Both rankings have the same limiting ratios.
+\[
+ \boxed{\text{Knight}:\text{King}:\text{Four-way}=10:2:1.}
+\]
+Yet the two limiting distributions are identical across the three
+pieces. All converge to zero laps in (e). In (g) the factor
+\(\kappa\alpha\) cancels from the conditional characteristic function.
+Thus, once we condition on nonzero winding and rescale, even the
+knight's longer jumps leave no trace in the limiting law.
+
+\subsection*{Related problems}
+\begin{itemize}
+\item A \href{https://mathoverflow.net/q/97782}{first-return problem on a square torus}
+also asks for a winding distribution.
+\item Timothy Budd's \href{https://arxiv.org/abs/1709.04042}{\emph{Winding of simple walks on the square lattice}}
+counts walks by winding angle. His
+\href{https://mathoverflow.net/q/242887}{question on the infinite lattice}
+concerns winding up to the first visit to the origin.
+\end{itemize}
+\end{solution}
+% END PROBLEM

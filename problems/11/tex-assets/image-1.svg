@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="520" height="284" viewBox="0 0 520 284" role="img" aria-labelledby="title desc">
+  <title id="title">One lap and two opposite circuits that cancel</title>
+  <desc id="desc">Two kings start at S in the lower left. Both follow the mint trail anticlockwise around the forbidden centre. The first returns to S. The second makes a smaller clockwise circuit in amber before returning to S.</desc>
+  <style>
+    text { font-family: Inter, system-ui, sans-serif; text-anchor: middle; font-weight: 650 }
+    .path { fill: none; stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round }
+    .mint { color: #8ce1bd }
+    .amber { color: #ffb16d }
+    .trail { stroke: currentColor }
+    .arrows { fill: currentColor }
+    @media (prefers-reduced-motion: no-preference) {
+      .trail { stroke-dasharray: 100; animation: trace 2.35s linear both }
+      .amber .trail { animation-duration: 1.55s; animation-delay: 2.35s }
+      .arrows { animation: light .15s ease-out both; animation-delay: var(--at) }
+      @keyframes trace { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }
+      @keyframes light { from { opacity: .25 } to { opacity: 1 } }
+    }
+  </style>
+  <defs>
+    <pattern id="squares" width="88" height="88" patternUnits="userSpaceOnUse">
+      <path fill="#19354a" d="M0 0H88V88H0Z"/>
+      <path fill="#294a62" d="M44 0H88V44H44ZM0 44H44V88H0Z"/>
+    </pattern>
+    <radialGradient id="glow">
+      <stop stop-color="#ff846d" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ff846d" stop-opacity=".09"/>
+    </radialGradient>
+    <g id="board">
+      <rect width="220" height="220" rx="10" fill="url(#squares)" stroke="#406078"/>
+      <rect x="89" y="89" width="42" height="42" rx="6" fill="url(#glow)" stroke="#ff9c8c" stroke-opacity=".7"/>
+      <path d="M102 102L118 118M102 118L118 102" stroke="#ffb3a6" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <g id="start">
+      <circle cx="22" cy="198" r="14" fill="#ecf6fa" stroke="#0d1720" stroke-width="2"/>
+      <text x="22" y="204.3" font-size="17" fill="#0d1720">S</text>
+    </g>
+    <path id="tip" d="M-6-8L9 0-6 8-3 0Z"/>
+    <path id="one" pathLength="100" d="M22 198H154L198 154V66L154 22H66L22 66V198"/>
+    <path id="out" pathLength="100" d="M22 198H154L198 154V66L154 22H66L22 66V154H66"/>
+    <path id="back" pathLength="100" d="M66 154V66H154V154H66L22 198"/>
+    <g id="outer-arrows">
+      <use class="arrows" xlink:href="#tip" transform="translate(110 198)" style="--at:.28s"/>
+      <use class="arrows" xlink:href="#tip" transform="translate(198 110) rotate(-90)" style="--at:.84s"/>
+      <use class="arrows" xlink:href="#tip" transform="translate(110 22) rotate(180)" style="--at:1.39s"/>
+      <use class="arrows" xlink:href="#tip" transform="translate(22 110) rotate(90)" style="--at:1.96s"/>
+    </g>
+  </defs>
+  <rect width="520" height="284" fill="#0d1720"/>
+  <g transform="translate(24 16)">
+    <use xlink:href="#board"/>
+    <g class="mint">
+      <g class="path">
+        <use xlink:href="#one" stroke="currentColor" opacity=".17"/>
+        <use xlink:href="#one" class="trail"/>
+      </g>
+      <use xlink:href="#outer-arrows"/>
+    </g>
+    <use xlink:href="#start"/>
+    <text x="110" y="252" fill="#ecf6fa" font-size="21">1 lap</text>
+  </g>
+  <g transform="translate(276 16)">
+    <use xlink:href="#board"/>
+    <g class="mint">
+      <g class="path">
+        <use xlink:href="#out" stroke="currentColor" opacity=".17"/>
+        <use xlink:href="#out" class="trail"/>
+      </g>
+      <use xlink:href="#outer-arrows"/>
+    </g>
+    <g class="amber">
+      <g class="path">
+        <use xlink:href="#back" stroke="currentColor" opacity=".17"/>
+        <use xlink:href="#back" class="trail"/>
+      </g>
+      <use class="arrows" xlink:href="#tip" transform="translate(66 110) rotate(-90)" style="--at:2.46s"/>
+      <use class="arrows" xlink:href="#tip" transform="translate(110 66)" style="--at:2.79s"/>
+      <use class="arrows" xlink:href="#tip" transform="translate(154 110) rotate(90)" style="--at:3.12s"/>
+      <use class="arrows" xlink:href="#tip" transform="translate(110 154) rotate(180)" style="--at:3.45s"/>
+      <use class="arrows" xlink:href="#tip" transform="translate(48 172) rotate(135)" style="--at:3.71s"/>
+    </g>
+    <use xlink:href="#start"/>
+    <text x="110" y="252" fill="#ecf6fa" font-size="21">0 laps</text>
+  </g>
+</svg>
