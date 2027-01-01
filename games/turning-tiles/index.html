@@ -66,8 +66,8 @@
         <button class="button" id="sound" aria-pressed="false" aria-label="Sound effects" title="Turn sound on" hidden>
           <svg aria-hidden="true"><use href="#i-mute"/></svg>
         </button>
-        <button class="button" id="how" aria-haspopup="dialog">
-          <svg aria-hidden="true"><use href="#i-book"/></svg>How to play
+        <button class="button" id="how" aria-haspopup="dialog" aria-controls="rules">
+          <svg aria-hidden="true"><use href="#i-book"/></svg>Rules
         </button>
         <button class="button primary" id="new" aria-haspopup="dialog">
           <svg aria-hidden="true"><use href="#i-plus"/></svg>New game
@@ -224,7 +224,7 @@
 
   <dialog id="rules" aria-labelledby="rules-title">
     <div class="heading">
-      <h2 id="rules-title">How to play</h2>
+      <h2 id="rules-title">Rules</h2>
       <button class="close" data-close aria-label="Close rules"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <ol>

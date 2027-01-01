@@ -441,7 +441,7 @@ output { text-align: right; font-weight: 750; }
   .intro { gap: 10px; }
   h1 img { width: min(40vw, 180px); }
   .intro .button { padding-inline: 10px; }
-  .intro svg { display: none; }
+  #newBtn svg { display: none; }
   aside { display: flex; gap: 12px; }
   .history { min-height: 237px; }
   .rank { right: calc(100% + 5px); width: 17px; }

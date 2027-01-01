@@ -35,7 +35,13 @@
 <div class="wrap">
 <header class="game-header">
   <div class="brand"><div class="brandmark"><img data-sprite="runner" alt=""><img data-sprite="chaser" alt=""></div><div><h1>Ice <span>Tag</span></h1><div class="subtitle">One sheet of ice. One fiery pursuer.</div></div></div>
-  <div class="header-actions"><button id="rulesBtn" class="btn clear" aria-label="How to play">? <span class="rules-label">Rules</span></button><button class="btn primary" id="setupBtn" aria-label="New game and settings"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>New game</span></button></div>
+  <div class="header-actions">
+    <button id="rulesBtn" class="btn clear" aria-haspopup="dialog" aria-controls="rulesDialog">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a10 10 0 0 0-10-1v14a10 10 0 0 1 10 1 10 10 0 0 1 10-1V5a10 10 0 0 0-10 1v14"/></svg>
+      Rules
+    </button>
+    <button class="btn primary" id="setupBtn" aria-label="New game and settings"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>New game</span></button>
+  </div>
 </header>
 <noscript><p class="no-js-note">Enable JavaScript to play Ice Tag. You can still <a href="../../problems/1/">read the rules and mathematical problem</a>.</p></noscript>
 <main class="layout">
@@ -91,7 +97,7 @@
   <div class="dialog-actions"><button class="btn clear" data-close="setupDialog">Cancel</button><button class="btn primary" id="startBtn">Start game</button></div>
 </dialog>
 <dialog id="rulesDialog" aria-labelledby="rulesHeading">
-  <div class="dialog-top"><h2 id="rulesHeading">How to play</h2><button class="close-x" data-close="rulesDialog" aria-label="Close">×</button></div>
+  <div class="dialog-top"><h2 id="rulesHeading">Rules</h2><button class="close-x" data-close="rulesDialog" aria-label="Close">×</button></div>
   <div class="dialog-body">
     <div class="rules-grid">
       <div class="rule-role"><img data-sprite="runner" alt=""><h3>Rockhopper</h3><p><strong>Run away!</strong> Move up to 2 steps on ice. Stay away from Amber!</p></div>
