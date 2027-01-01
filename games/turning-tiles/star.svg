@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="rim" x1=".1" x2=".9" y2="1">
+      <stop stop-color="#fffbd2"/><stop offset=".18" stop-color="#ffd372"/><stop offset=".39" stop-color="#ac5110"/>
+      <stop offset=".6" stop-color="#ffe58d"/><stop offset=".79" stop-color="#c7701b"/><stop offset="1" stop-color="#713115"/>
+    </linearGradient>
+    <radialGradient id="night" fy=".1">
+      <stop stop-color="#41537f"/><stop offset="1" stop-color="#121124"/>
+    </radialGradient>
+    <radialGradient id="flare">
+      <stop stop-color="white"/><stop offset=".33" stop-color="#fffacc"/><stop offset="1" stop-color="#ffba32"/>
+    </radialGradient>
+    <g id="spoke">
+      <path d="M60 60 45 45 60 3 75 45Z" fill="#fffde1"/>
+      <path d="M60 60V3L75 45Z" fill="#ffbd32"/>
+    </g>
+    <g id="small">
+      <path d="M60 60 48 42 60 17 72 42Z" fill="#ffdb60"/>
+      <path d="M60 60V17L72 42Z" fill="#d87915"/>
+    </g>
+    <g id="star">
+      <use href="#small" transform="rotate(45 60 60)"/>
+      <use href="#small" transform="rotate(135 60 60)"/>
+      <use href="#small" transform="rotate(225 60 60)"/>
+      <use href="#small" transform="rotate(315 60 60)"/>
+      <use href="#spoke"/><use href="#spoke" transform="rotate(90 60 60)"/>
+      <use href="#spoke" transform="rotate(180 60 60)"/><use href="#spoke" transform="rotate(270 60 60)"/>
+    </g>
+  </defs>
+  <circle cx="60" cy="64" r="50" fill="#844314" stroke="#140f1e" stroke-width="4"/>
+  <circle cx="60" cy="59" r="50" fill="url(#rim)" stroke="#ffeea1" stroke-width="2"/>
+  <circle cx="60" cy="59" r="42" fill="url(#night)" stroke="#8d4b19" stroke-width="3"/>
+  <circle cx="60" cy="59" r="39" fill="none" stroke="#ffd976" stroke-width="2"/>
+  <use href="#star" stroke="#6e3312" stroke-width="4" stroke-linejoin="round"/>
+  <use href="#star"/>
+  <path d="m60 39 6 15 15 6-15 6-6 15-6-15-15-6 15-6Z" fill="url(#flare)"/>
+  <circle cx="60" cy="60" r="5" fill="#fff"/>
+</svg>

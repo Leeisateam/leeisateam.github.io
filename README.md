@@ -1,9 +1,9 @@
 # Leeisateam
 
-A static website with Ice Tag, Ice Duel, and Crossing Lanes in the public games
-catalog. You can open it from an extracted folder or serve the same files on
-GitHub Pages. The games run in the browser with no build step, backend, or
-external dependencies.
+A static website with Ice Tag, Ice Duel, Crossing Lanes, and Turning Tiles
+in the public games catalog. You can open it from an extracted folder or
+serve the same files on GitHub Pages. The games run in the browser with
+no build step, backend, or external dependencies.
 
 ## Open locally
 
@@ -43,6 +43,7 @@ preserving any query parameters and fragment.
 | `assets/ice-art.js` | Shared ice, water and character sprites |
 | `games/ice-duel/` | Ice Duel and its local search engine |
 | `games/crossing-lanes/` | Crossing Lanes |
+| `games/turning-tiles/` | Turning Tiles, its preset boards and computer player |
 
 Each game’s `index.html` contains its interface, `game.css` styles its board
 and controls, `game.js` handles interaction and match state, and `engine.js`
@@ -171,3 +172,42 @@ Run the cross-tab match storage tests with
 `node --test scripts/match-storage.test.js`.
 
 Run the Ice Duel engine tests with `node --test games/ice-duel/engine.test.js`.
+
+## Turning Tiles
+
+The [single-token rules](https://arxiv.org/html/2310.01983v1#S1) use one
+shared star. Slide it in a straight line through one or more adjacent tiles
+of your colour. Each tile you enter flips to black. The last player to move wins.
+
+Blue starts on the preset boards. Each size has 12 pairs of layouts in
+`games/turning-tiles/boards.js`. The first layout in each pair favours Blue
+and the second favours Red. Solo play chooses the layout where your side
+can force a win. Select the board number in **New game** to browse layouts.
+The browser remembers your highest solo win on each preset, including wins
+with hints. **Two players** and **AI vs AI** offer all 24 layouts per size.
+When both sides are computers, you can pause or advance one move at a time.
+
+Choose **Custom** to paint a rectangular board with 3 to 9 rows and columns.
+Set a starting player, leave any unused tiles black and put the star beside
+at least one tile of the starting colour. Undo in the editor takes back a
+whole brush stroke or a change to the dimensions.
+
+**Hint** suggests a move. **Compare moves** shows how many replies each
+destination allows and who can force a win. Choose **Play it out** to
+explore the selected move on a practice board. Follow the gold arrows or
+try your own moves for both sides. Your saved match stays unchanged.
+
+Select a past move to study that position. After a match, **Review**
+identifies missed wins. Use **Retry** on your own turn to replace later
+moves with a new continuation.
+
+Easy takes an immediate win when available and otherwise picks randomly.
+Normal looks ahead to the opponent’s replies. Expert uses alpha-beta
+search, preferring quicker wins or longer defences. On hard boards it can
+also prove a result by pairing possible landings with distinct replies.
+When served over HTTP(S), a worker can search deeper. Direct file access
+and browsers that block workers use a smaller local search. Unproved
+outcomes appear as uncertain.
+
+Run the rules, computer player and layout tests with
+`node --test games/turning-tiles/engine.test.js`.

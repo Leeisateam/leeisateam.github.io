@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#04091c"/><stop offset=".35" stop-color="#111b41"/>
+      <stop offset=".65" stop-color="#36366a"/><stop offset=".82" stop-color="#ca7985"/><stop offset="1" stop-color="#635780"/>
+    </linearGradient>
+    <radialGradient id="west">
+      <stop stop-color="#9cebf7"/><stop offset=".17" stop-color="#4daacf"/>
+      <stop offset=".56" stop-color="#165193"/><stop offset="1" stop-color="#0a285a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="east">
+      <stop stop-color="#ffbf87"/><stop offset=".23" stop-color="#fb7673"/>
+      <stop offset=".55" stop-color="#973b69"/><stop offset="1" stop-color="#54174e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffebb7" stop-opacity=".85"/><stop offset=".35" stop-color="#ffb460" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#ff6576" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mist">
+      <stop stop-color="#b7faff" stop-opacity=".76"/><stop offset="1" stop-color="#4ab5ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffffdf"/><stop offset="1" stop-color="#ffbd69"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".2" y2="1">
+      <stop stop-color="#fffde3"/><stop offset="1" stop-color="#7bdafa"/>
+    </linearGradient>
+    <linearGradient id="peaks" x2="1" y2="0">
+      <stop stop-color="#245289"/><stop offset=".4" stop-color="#131e4a"/>
+      <stop offset=".64" stop-color="#232354"/><stop offset="1" stop-color="#512449"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="1" y2="0">
+      <stop stop-color="#102955"/><stop offset=".35" stop-color="#0d2246"/>
+      <stop offset=".65" stop-color="#171636"/><stop offset="1" stop-color="#301c41"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#617ea8"/><stop offset=".09" stop-color="#315581"/>
+      <stop offset=".35" stop-color="#182d5b"/><stop offset="1" stop-color="#071029"/>
+    </linearGradient>
+    <linearGradient id="dark" x2="0" y2="1">
+      <stop stop-color="#07102c" stop-opacity="0"/><stop offset=".64" stop-color="#050921" stop-opacity=".73"/><stop offset="1" stop-color="#050921"/>
+    </linearGradient>
+    <path id="spark" d="M0-8Q.8-.8 7 0 .8.8 0 8-.8.8-7 0-.8-.8 0-8Z"/>
+    <pattern id="stars" patternUnits="userSpaceOnUse" width="311" height="237">
+      <g fill="#cfecff">
+        <circle cx="24" cy="17" r=".8"/><circle cx="82" cy="56" r="1.2"/><circle cx="56" cy="140" r="1"/>
+        <circle cx="279" cy="105" r="1.4"/><circle cx="133" cy="201" r="1.1"/><circle cx="209" cy="47" r="1.3"/>
+        <circle cx="107" cy="151" r=".7"/><circle cx="68" cy="146" r=".7"/><circle cx="111" cy="211" r="1"/>
+        <circle cx="19" cy="105" r=".7"/><circle cx="199" cy="28" r=".8"/><circle cx="123" cy="97" r="1.6"/>
+        <circle cx="303" cy="204" r="1"/><circle cx="244" cy="29" r=".9"/><circle cx="194" cy="181" r="1.3"/>
+      </g>
+      <g fill="#ffecba">
+        <circle cx="65" cy="68" r="1.2"/><circle cx="146" cy="112" r="1.3"/><circle cx="36" cy="198" r="1.5"/>
+        <circle cx="198" cy="152" r="1"/><circle cx="285" cy="88" r="1.3"/><circle cx="98" cy="9" r="1.1"/>
+        <circle cx="169" cy="24" r="1.2"/><circle cx="291" cy="147" r=".8"/><circle cx="224" cy="210" r="1"/>
+      </g>
+    </pattern>
+    <g id="dial" fill="none" stroke="currentColor">
+      <circle r="103" opacity=".38"/><circle r="109" stroke-dasharray="1 7" stroke-width="4" opacity=".46"/>
+      <circle r="149" opacity=".23"/>
+      <path d="M-185 0H185M0-192V192M-114-114 114 114M-114 114 114-114" opacity=".24"/>
+      <circle r="212" opacity=".16"/>
+      <g fill="currentColor" stroke="none">
+        <use href="#spark" y="-149"/><use href="#spark" x="-149"/>
+        <use href="#spark" x="149"/><use href="#spark" y="149"/>
+        <circle cx="-73" cy="73" r="3"/><circle cx="73" cy="-73" r="3"/>
+        <circle cx="73" cy="73" r="3"/><circle cx="-73" cy="-73" r="3"/>
+      </g>
+    </g>
+    <g id="tower">
+      <path fill="#091430" d="M-33 0v-68h-9v-7h6v-57h-8v-7h11q1-27 27-40l4-14v-24h4v24l4 14q26 13 27 40h11v7h-8v57h6v7h-9V0Z"/>
+      <path fill="#243459" d="M-33-139q1-28 28-40-14 17-15 40Zm18 0q1-24 13-40l-2 40Z"/>
+      <path fill="currentColor" d="M6-179q26 12 27 40h-5q0-20-22-40ZM36-130v55h-3v-55ZM31-68h2V0h-2Z"/>
+      <path stroke="currentColor" stroke-width="2" d="M-42-138H44M-42-74H42M-36-67H33" opacity=".65"/>
+      <path id="window" fill="#ffca7e" d="M-4-84v-29q4-10 8 0v29Z"/>
+      <use href="#window" x="-19"/><use href="#window" x="19"/>
+      <path stroke="#cca174" stroke-width="2" d="M-16-46v12M0-48v14m16-12v12"/>
+      <circle cy="-199" r="4" fill="#ffdc83"/>
+      <use href="#spark" y="-217" fill="#ffe8a6"/>
+    </g>
+    <path id="fir" d="M-1 0V-8L-17-6-9-13-12-12-5-19-13-16-6-23-9-22-4-29-9-27-2-37-6-36 0-53 6-37 3-38 10-26 4-29 10-21 7-22 14-14 6-18 16-9 11-11 18-6 1-8V0Z"/>
+    <g id="pines">
+      <use href="#fir" transform="translate(0 3) scale(1.4)"/><use href="#fir" x="13"/>
+      <use href="#fir" transform="translate(33) scale(.7)"/><use href="#fir" transform="translate(52) scale(1.1)"/>
+      <use href="#fir" transform="translate(72) scale(1.6)"/><use href="#fir" transform="translate(97 2) scale(.9)"/>
+    </g>
+    <g id="ripples" fill="currentColor">
+      <path d="M-59 2H76L-12 4ZM-42 8H42L11 10ZM-22 14H94L60 16ZM-48 20H35L-4 23ZM-31 28H58L-4 30ZM-16 38H69L10 41Z"/>
+      <path opacity=".5" d="M-86 48H-4l-13 2ZM-36 57H44L3 59ZM-5 68H72L24 70ZM-70 80H24l-40 2ZM4 86H70L31 89ZM-65 98H34L-2 101Z"/>
+    </g>
+  </defs>
+  <!-- The sky and the two ends of the horizon. -->
+  <path fill="url(#sky)" d="M0 0H1600V960H0Z"/>
+  <ellipse cx="88" cy="619" rx="705" ry="600" fill="url(#west)"/>
+  <ellipse cx="1560" cy="643" rx="762" ry="612" fill="url(#east)"/>
+  <path d="M0 0H1600V620H0Z" fill="url(#stars)" opacity=".65"/>
+  <path d="M0 0H1600V620H0Z" fill="url(#stars)" transform="translate(70 36) scale(.64)" opacity=".7"/>
+  <g fill="none" stroke="#fff4c1" stroke-width="1" opacity=".21">
+    <path d="m2 75 82 33 52-46 77 102 55-65 65 3M1316 129l66 28 62-62 26 66 75 49 55-47"/>
+    <path d="M0 320Q170 140 440 180T839 92Q966 12 1231 32T1600 311"/>
+  </g>
+  <g fill="#ffe8ac">
+    <use href="#spark" x="84" y="108"/><use href="#spark" x="136" y="62"/><use href="#spark" x="213" y="164"/>
+    <use href="#spark" x="268" y="99"/><use href="#spark" x="1382" y="157"/><use href="#spark" x="1444" y="95"/>
+    <use href="#spark" x="1470" y="161"/><use href="#spark" x="1545" y="210"/>
+  </g>
+  <g transform="translate(130 300)">
+    <circle r="209" fill="url(#mist)"/>
+    <use href="#dial" color="#bbf6ff" transform="rotate(-12)"/>
+    <path fill="url(#ice)" d="M33-66a73 73 0 1 0 34 94A62 62 0 0 1 33-66Z"/>
+    <path d="M-64 22Q-45 72 11 69" stroke="#85d3ff" fill="none" stroke-width="2"/>
+    <g fill="#e9ffff">
+      <use href="#spark" transform="translate(27 -14) scale(1.65)"/>
+      <use href="#spark" x="57" y="-31"/><circle cx="12" cy="7" r="2"/>
+    </g>
+  </g>
+  <g transform="translate(1475 345)">
+    <circle r="278" fill="url(#halo)"/>
+    <use href="#dial" color="#ffde95" transform="rotate(12)"/>
+    <circle r="75" stroke="#ffdc8a" opacity=".6" fill="none"/>
+    <circle r="66" fill="url(#sun)"/>
+    <g stroke="#ffdd87" stroke-width="2" opacity=".65">
+      <circle r="82" stroke-dasharray="1 7.05" stroke-width="6" fill="none"/>
+      <circle r="92" stroke-dasharray="1.5 34.63" stroke-width="12" fill="none"/>
+    </g>
+  </g>
+  <!-- Wind-swept clouds along the two shores. -->
+  <g fill="#89d3ff" opacity=".44">
+    <path d="M0 330q42 0 69 21 67-4 92 8l177 9H0Zm0-18 90 14-90-4Z"/>
+    <path d="M21 424q110-10 147-4 55-19 104-14 45-10 98-1l69 19ZM0 466q45-6 55 0t52 3l154 12-261 2Z"/>
+  </g>
+  <path fill="#20619a" opacity=".75" d="M0 349q43 0 66 7 42-2 90 9l87 5H0Zm0 26 156 5-156 4Z"/>
+  <g fill="#ffae84" opacity=".82">
+    <path d="M1600 354q-38-3-62 10-20-2-47 9l-121 6h230ZM1600 394l-94 4 94 3Z"/>
+    <path d="M1597 427q-40 0-74 10-49-6-86 6-50-4-86 5l-93 6h342Zm-342-76q52-13 91-8 44-1 69 6l54 3Z"/>
+  </g>
+  <path fill="#cf5270" opacity=".77" d="M1600 358q-29 0-62 10-23 0-41 7l-74 3h177Zm0 72q-51 3-72 11-37-5-79 5l-64 6h215Z"/>
+  <path fill="#ffdfab" opacity=".42" d="M1388 485h212v8Zm10 15 141 4h-196Zm-1388 26 154 9h152l-63 4-253-4Z"/>
+  <!-- Far summits. -->
+  <path fill="url(#peaks)" opacity=".65" d="M0 425 71 482 94 513 139 540 176 521 210 524 280 459 338 545 474 476 624 625 1136 585 1208 471 1250 486 1298 524 1334 509 1373 544 1405 567 1457 504 1478 498 1524 432 1600 500V785H0Z"/>
+  <path fill="#98e8ff" opacity=".56" d="M0 425l71 57 23 31 45 27-58-23-20-27-19-4ZM195 540l85-81-18 42-27 10Z"/>
+  <path fill="#ffbb98" opacity=".58" d="M1405 567l52-63 21-6 46-66-23 58 5 11-41 20Zm-107-43 36-15 39 35-41-15Z"/>
+  <path fill="url(#peaks)" d="M0 495 34 528 58 533 76 554 114 566 125 592 156 602 237 583 290 545 392 596 457 555 577 659H1180L1251 599 1344 566 1385 628 1421 596 1453 590 1489 516 1517 506 1559 448 1600 477V741H0Z"/>
+  <path fill="#122e62" opacity=".75" d="M0 527l38 34 60 17 37 40 84 17 51 90H0Z"/>
+  <path fill="#ff8a78" opacity=".7" d="M1489 516l28-10 42-58-20 62-24 37 2-16-21 10-38 42Z"/>
+  <path d="M0 577l88 66 38-9 74 31 38-7 51 27 78-18 67 18 698-13 163-42 44 24 39-32 43 23 55-57 57 10 67-64v211H0Z" fill="url(#ridge)"/>
+  <path d="M0 722Q122 705 235 719L470 704 1181 719 1408 709 1600 721V960H0Z" fill="url(#lake)"/>
+  <ellipse cx="172" cy="739" rx="207" ry="110" fill="url(#mist)"/>
+  <ellipse cx="1420" cy="746" rx="260" ry="142" fill="url(#east)"/>
+  <use href="#ripples" x="183" y="745" color="#8dddfb"/>
+  <use href="#ripples" x="1406" y="742" color="#ffb075"/>
+  <g fill="#0b1b3e">
+    <path d="M0 647Q96 659 173 699L235 714 302 717 336 724H0ZM1600 647L1476 683 1410 709 1307 719 1254 726H1600Z"/>
+    <use href="#pines" transform="translate(138 714) scale(.6)"/>
+    <use href="#pines" transform="translate(230 730) scale(.56)"/>
+    <use href="#pines" transform="translate(1332 725) scale(.64)"/>
+  </g>
+  <!-- Observatory spires and foreground pines. -->
+  <g color="#61acdd">
+    <use href="#tower" transform="translate(19 644) scale(.74)"/>
+    <use href="#tower" transform="translate(61 664) scale(.83)"/>
+    <use href="#tower" transform="translate(110 681) scale(.5)"/>
+  </g>
+  <g color="#ef946e">
+    <use href="#tower" transform="translate(1584 667) scale(-1.03 1.03)"/>
+    <use href="#tower" transform="translate(1529 658) scale(-.76 .76)"/>
+    <use href="#tower" transform="translate(1488 682) scale(-.46 .46)"/>
+  </g>
+  <g fill="#081430">
+    <path d="M0 610 90 644 125 653 144 677 194 700 207 718 232 729 261 736H0ZM1600 623 1531 629 1506 653 1448 671 1435 700 1395 716 1360 721 1330 735H1600Z"/>
+    <use href="#pines" transform="translate(128 689) scale(.61)"/>
+    <use href="#pines" transform="translate(1395 718) scale(.82)"/>
+  </g>
+  <path d="M0 713q54 22 110 84l40 16 27 39 165 49 621 1 292-29 92-37 111-10 58-42 84-33v209H0Z" fill="#080f2a"/>
+  <path d="M0 690l50 52 37 3 9 30 28 28 63 33 30 49 67 28 118 47H0Zm1600 0-50 23-37 67-50 32-43 4-51 41-79 15-76 88h386Z" fill="#03091c"/>
+  <g fill="#04091d">
+    <use href="#fir" transform="translate(12 805) scale(2.5 3.3)"/>
+    <use href="#fir" transform="translate(43 791) scale(1.5 1.9)"/>
+    <use href="#fir" transform="translate(67 782) scale(1.26 2.1)"/>
+    <use href="#pines" transform="translate(82 814) scale(.79 .95)"/>
+    <use href="#pines" transform="translate(136 861) scale(.92 1)"/>
+    <use href="#fir" transform="translate(1576 795) scale(2 3.5)"/>
+    <use href="#fir" transform="translate(1555 814) scale(1.8 2.35)"/>
+    <use href="#fir" transform="translate(1536 793) scale(1.4 2.2)"/>
+    <use href="#pines" transform="translate(1468 821) scale(.9 .99)"/>
+    <use href="#pines" transform="translate(1400 854) scale(1.05 1.2)"/>
+  </g>
+  <path d="M0 787H1600V960H0Z" fill="url(#dark)"/>
+  <g fill="#ffd68b">
+    <use href="#spark" x="41" y="749"/><use href="#spark" x="1564" y="781"/>
+    <circle cx="74" cy="779" r="2"/><circle cx="29" cy="732" r="1.5"/>
+    <circle cx="129" cy="834" r="1.5"/><circle cx="102" cy="817" r="1"/>
+    <circle cx="1517" cy="803" r="2"/><circle cx="1548" cy="750" r="1.5"/>
+    <circle cx="1577" cy="769" r="1.5"/><circle cx="1496" cy="819" r="1.5"/>
+  </g>
+</svg>

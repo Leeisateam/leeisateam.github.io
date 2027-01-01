@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 606 90" fill-rule="evenodd">
+  <defs>
+    <linearGradient id="pearl" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".47" stop-color="#eefaff"/>
+      <stop offset=".49" stop-color="#c6dafa"/><stop offset="1" stop-color="#8cb1eb"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fffcd3"/><stop offset=".47" stop-color="#ffe49e"/>
+      <stop offset=".49" stop-color="#ffd575"/><stop offset="1" stop-color="#eb9c43"/>
+    </linearGradient>
+    <path id="T" d="M0-2Q10 0 17 0H45Q52 0 62-2L64 15 55 6H38V51Q38 57 46 60H16Q24 57 24 51V6H7L-2 15Z"/>
+    <path id="U" d="M0 0H26Q20 3 20 10V37Q20 53 34 53 48 53 48 37V10Q48 3 41 0H62Q55 3 55 10V36Q55 61 31 61 6 61 6 37V10Q6 3 0 0Z"/>
+    <path id="R" d="M0 0H28Q52 0 52 16 52 27 39 31L53 52Q56 57 63 60H52Q42 60 38 53L26 34H21V51Q21 57 28 60H0Q7 57 7 51V9Q7 3 0 0ZM21 5V29H25Q37 29 37 17 37 5 25 5Z"/>
+    <path id="N" d="M0 0H18L50 38V10Q50 3 43 0H64Q57 3 57 10V62L14 15V50Q14 57 22 60H0Q7 57 7 50V10Q7 4 0 0Z"/>
+    <path id="I" d="M0 0H29Q22 3 22 10V50Q22 57 29 60H0Q7 57 7 50V10Q7 3 0 0Z"/>
+    <path id="G" d="M55 2 56 18Q48 5 34 5 16 5 16 30 16 55 35 55 40 55 44 53V41Q44 35 35 32H64Q58 35 58 41V55Q48 61 33 61 1 61 1 31 1-1 35-1 43-1 55 2Z"/>
+    <path id="L" d="M0 0H30Q22 3 22 10V54H36Q44 54 51 42L47 60H0Q8 57 8 51V9Q8 3 0 0Z"/>
+    <path id="E" d="M0 0H46L48 14Q43 6 36 6H21V26H33Q39 26 43 20V38Q39 32 33 32H21V54H36Q44 54 51 43L47 60H0Q7 57 7 51V9Q7 3 0 0Z"/>
+    <path id="S" d="M43 1 44 16Q37 4 26 4 16 4 16 12 16 18 30 24 47 31 47 42 47 61 21 61 10 61 3 58L1 41Q10 56 22 56 34 56 34 47 34 40 20 34 3 27 3 16 3-1 26-1 36-1 43 1Z"/>
+    <path id="glint" d="M0-15Q1-1 12 0 1 1 0 15-1 1-12 0-1-1 0-15Z"/>
+    <g id="turning">
+      <use href="#T" transform="translate(6 -9) scale(1.08 1.15)"/>
+      <use href="#U" x="75"/><use href="#R" x="137"/><use href="#N" x="199"/>
+      <use href="#I" x="264"/><use href="#N" x="294"/><use href="#G" x="358"/>
+    </g>
+    <g id="tiles">
+      <use href="#T" transform="translate(463 -9) scale(1.08 1.15)"/>
+      <use href="#I" x="535"/><use href="#L" x="565"/><use href="#E" x="616"/><use href="#S" x="669"/>
+    </g>
+  </defs>
+  <g transform="translate(1 26) scale(.84 .87)" stroke-linejoin="round">
+    <g fill="#040b1a" stroke="#040b1a" stroke-width="6" transform="translate(0 4)">
+      <use href="#turning"/><use href="#tiles"/>
+    </g>
+    <use href="#turning" y="4" fill="#38578c" stroke="#38578c" stroke-width="1.4"/>
+    <use href="#tiles" y="4" fill="#8d421e" stroke="#8d421e" stroke-width="1.4"/>
+    <use href="#turning" fill="url(#pearl)" stroke="#edfcff" stroke-width="1.1"/>
+    <use href="#tiles" fill="url(#gold)" stroke="#ffebac" stroke-width="1.1"/>
+    <path d="m441 10 5 16 9 5-9 5-5 16-5-16-9-5 9-5Z" fill="url(#gold)"/>
+    <use href="#glint" x="441" y="31" fill="#ffffe5"/>
+    <use href="#glint" x="175" y="0" fill="#fff"/>
+    <use href="#glint" x="517" y="-9" fill="#fff"/>
+  </g>
+</svg>

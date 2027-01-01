@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+  <defs><path id="s" d="M0-7Q1-1 6 0 1 1 0 7-1 1-6 0-1-1 0-7Z"/></defs>
+  <g fill="none" stroke="#fff0c7">
+    <circle cx="182" cy="60" r="49" opacity=".32"/>
+    <circle cx="182" cy="60" r="55" opacity=".24" stroke-width="3" stroke-dasharray="1 5"/>
+    <circle cx="182" cy="60" r="74" opacity=".16"/>
+    <ellipse cx="182" cy="60" rx="97" ry="27" transform="rotate(-35 182 60)" opacity=".3"/>
+  </g>
+  <g fill="#ffeab2">
+    <use href="#s" x="117" y="24"/><use href="#s" x="222" y="83"/>
+    <use href="#s" x="150" y="97"/><use href="#s" x="57" y="8"/>
+    <circle cx="224" cy="28" r="2"/><circle cx="145" cy="39" r="2"/>
+    <circle cx="104" cy="104" r="1.5"/><circle cx="74" cy="62" r=".8"/>
+    <circle cx="117" cy="49" r="1.3"/><circle cx="203" cy="106" r="1"/>
+    <circle cx="97" cy="11" r=".9"/><circle cx="153" cy="16" r="1"/>
+    <circle cx="55" cy="97" r="1.4"/><circle cx="95" cy="47" r="1.6"/>
+    <circle cx="89" cy="28" r=".7"/><circle cx="16" cy="24" r="1.5"/>
+  </g>
+</svg>

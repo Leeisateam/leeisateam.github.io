@@ -249,6 +249,13 @@ main.shell { padding-block: 38px 60px; }
 }
 .lanes-art img { filter: drop-shadow(0 7px 7px #08062e99); }
 
+.tiles-art { background: #0a1632 url("../games/turning-tiles/horizon.svg") center / cover; }
+.tiles-art img { filter: drop-shadow(0 8px 8px #020615a6); }
+
+/* Keep the four games in balanced rows on tablet-sized screens. */
+@media (min-width: 620px) and (max-width: 1174px) {
+  .game-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 800px) {
   .shell { width: calc(100% - 40px); }
 }

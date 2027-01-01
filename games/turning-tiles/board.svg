@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 156">
+  <defs>
+    <linearGradient id="blue" x2=".25" y2="1">
+      <stop stop-color="#60b3ff"/><stop offset="1" stop-color="#1745ba"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".25" y2="1">
+      <stop stop-color="#ff866b"/><stop offset="1" stop-color="#bd2043"/>
+    </linearGradient>
+    <g id="moon">
+      <rect x="-13" y="-13" width="26" height="26" rx="4" fill="url(#blue)" stroke="#6ab7ff" stroke-width=".7"/>
+      <path d="M0-8A8 8 0 1 0 8 1 6.5 6.5 0 0 1 0-8Z M4-7 5-5 7-4 5-3 4-1 3-3 1-4 3-5Z" fill="#c7efff"/>
+    </g>
+    <g id="sun">
+      <rect x="-13" y="-13" width="26" height="26" rx="4" fill="url(#red)" stroke="#ff9c87" stroke-width=".7"/>
+      <g fill="#ffda96"><circle r="4.3"/>
+        <path id="ray" d="M-1.5-5 0-10 1.5-5ZM-1.5 5 0 10 1.5 5Z"/>
+        <use href="#ray" transform="rotate(45)"/><use href="#ray" transform="rotate(90)"/><use href="#ray" transform="rotate(135)"/>
+      </g>
+    </g>
+    <g id="arrow">
+      <rect x="-12.5" y="-12.5" width="25" height="25" rx="4" fill="url(#blue)" stroke="#ffe395" stroke-width="1.5"/>
+      <path d="M-8 0 0-9 8 0H3V8H-3V0Z" fill="#fff6d3" stroke="#3b3b63" stroke-width=".8"/>
+    </g>
+    <g id="star">
+      <circle r="13" fill="#151a31" stroke="#ffe296" stroke-width="2"/>
+      <path d="M-9-9 0-5 9-9 5 0 9 9 0 5-9 9-5 0Z" fill="#e78c29"/>
+      <path d="M0-16 4-4 16 0 4 4 0 16-4 4-16 0-4-4Z" fill="#fffce5" stroke="#f2be58"/>
+      <path d="M0-16 4-4 0 0ZM16 0 4 4 0 0ZM0 16-4 4 0 0ZM-16 0-4-4 0 0Z" fill="#ffbf36"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="154" height="154" rx="13" fill="#23304d" stroke="#e2bc76" stroke-width="2"/>
+  <rect x="5" y="5" width="146" height="146" rx="8" fill="#040b19" stroke="#957447"/>
+  <g transform="translate(78 78)">
+    <use href="#moon" x="-56" y="-56"/><use href="#sun" x="-28" y="-56"/><use href="#sun" y="-56"/><use href="#moon" x="28" y="-56"/><use href="#sun" x="56" y="-56"/>
+    <use href="#sun" x="-56" y="-28"/><use href="#sun" x="-28" y="-28"/><use href="#arrow" y="-28"/><use href="#sun" x="28" y="-28"/><use href="#moon" x="56" y="-28"/>
+    <use href="#sun" x="-56"/><use href="#arrow" transform="translate(-28) rotate(-90)"/><use href="#arrow" transform="translate(28) rotate(90)"/><use href="#sun" x="56"/>
+    <use href="#moon" x="-56" y="28"/><use href="#sun" x="-28" y="28"/><use href="#arrow" transform="translate(0 28) rotate(180)"/><use href="#sun" x="28" y="28"/><use href="#sun" x="56" y="28"/>
+    <use href="#sun" x="-56" y="56"/><use href="#moon" x="-28" y="56"/><use href="#sun" y="56"/><use href="#sun" x="28" y="56"/><use href="#moon" x="56" y="56"/>
+    <use href="#star"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="light" x1=".35" y1="0" x2=".65" y2="1">
+      <stop stop-color="#e4faff"/><stop offset="1" stop-color="#8edcff"/>
+    </linearGradient>
+    <path id="moon" d="M32 6a26 26 0 1 0 25.7 30A21 21 0 0 1 32 6Z"/>
+    <path id="star" d="M0-9Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-9Z"/>
+  </defs>
+  <use href="#moon" y="2" fill="#143379" stroke="#71caff" stroke-width="1.2"/>
+  <use href="#moon" fill="url(#light)" stroke="#1b538e" stroke-width="1"/>
+  <path d="M10 32a24 24 0 0 0 31 22A29 29 0 0 1 10 32Z" fill="#63bafe"/>
+  <use href="#star" x="43" y="21" fill="#e4faff"/>
+  <circle cx="53" cy="12" r="1.7" fill="#cef8ff"/>
+</svg>
