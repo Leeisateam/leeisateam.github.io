@@ -1,4 +1,5 @@
 /* Ice Tag board, controls, and dialogs. */
+:root{overflow-y:auto}
 button{cursor:pointer;color:inherit}
 button:disabled{cursor:not-allowed;opacity:.46}
 button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
@@ -66,11 +67,13 @@ button.iconBtn{font-size:19px;min-width:42px;padding:9px 12px}
 .tile.active-chaser:not(.shared) .piece.chaser{animation:flame 1.8s ease-in-out infinite}
 .tile.caught:after{content:"";position:absolute;inset:0;border:3px solid #ff7154;box-shadow:inset 0 0 12px #ff6134;z-index:4}
 @keyframes flame{0%,100%{filter:drop-shadow(0 1px 1px #2d1429ae) drop-shadow(0 0 2px #ff733c70)}50%{filter:drop-shadow(0 1px 1px #2d1429ae) drop-shadow(0 0 6px #ffad5e99);transform:translateY(-2%)}}
-.board-footer{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.board-footer{padding:10px 18px;display:flex;align-items:center;gap:18px;border-top:1px solid var(--line)}
+.board-footer .match-save-area{padding:0}
+.board-footer .match-save-note{margin:4px 0}
 .legend{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:12px;flex-wrap:wrap}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .swatch{width:19px;height:19px;display:inline-block;border:1px solid #a2bbcc70;border-radius:3px;background-size:cover;image-rendering:pixelated;flex-shrink:0}
-.key-help{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.key-help{font-size:12px;color:var(--muted);line-height:1.55}
 .engine-guide{color:var(--cyan);font-size:13px;font-weight:650;text-underline-offset:3px;padding-block:5px}
 .engine-guide:hover{color:var(--text)}
 .guide-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -120,7 +123,7 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;background:#233e50;border
 .ai-note{display:flex;gap:8px;align-items:start;padding-top:12px;margin-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.45}
 .ai-note .engine-mark{color:#b4dbeb;font-weight:750}
 .controls-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
-.dpad{display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,33px);gap:4px;justify-content:center;margin:0 auto;width:max-content}
+.dpad{display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px;flex:none}
 .dpad button{border:1px solid #476c80;background:#233f54;border-radius:7px;font-size:18px;font-weight:700;padding:0}
 .dpad button:hover:not(:disabled){background:#3b6179}
 .dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
@@ -174,6 +177,63 @@ select{width:100%;padding:11px 13px;border-radius:8px;background:#142d40;border:
 @media(max-width:380px){.brandmark{display:none}h1{font-size:23px}.header-actions .btn{font-size:11px;padding:6px 8px}.metrics-inline{gap:8px}}
 @media(max-width:730px) and (pointer:coarse){
   .board-footer .key-help{display:none}
+}
+/* Let the board and the move log share the height left under the headers.
+   Keep natural minimums so short windows can still reach every control. */
+@media(min-width:731px){
+  body{display:flex;flex-direction:column;min-height:100svh}
+  .polar-night{display:flex;flex:1}
+  .wrap{
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    max-height:clamp(860px,100vw,1020px);
+    margin-block:0;
+    padding-block:clamp(8px,4svh - 20px,18px);
+  }
+  .game-header{margin-bottom:clamp(8px,4svh - 20px,17px)}
+  .layout{flex:1 0 auto;align-items:stretch}
+  .board-card{display:grid;grid-template-rows:auto minmax(270px,1fr) auto}
+  .board-stage{container-type:size;display:flex;align-items:center}
+  .board-shell{width:min(100%,100cqh)}
+  .sidebar{gap:clamp(8px,3svh - 13px,14px)}
+  .panel{padding-block:clamp(8px,3svh - 13px,17px);flex:none}
+  .history-panel{display:flex;flex-direction:column;flex:1 0 auto}
+  .move-log{contain:size;flex:1;min-height:42px;max-height:none}
+  .log-item{padding-block:5px}
+}
+@media(min-width:731px) and (max-height:840px){
+  .board-top{padding-block:6px}
+  .board-stage{padding-block:3px 14px}
+  .board-shell{--coord:16px}
+  .board-footer{padding-block:8px}
+  .board-footer .match-save-area{display:inline-block;margin-right:10px}
+  .engine-guide{display:inline-block;padding-block:0}
+  .panel-title{margin-bottom:6px}
+  .turn-identity,.steps{margin-block:5px}
+  .turn-buttons,.score-note,.integrity{margin-top:6px}
+  .score-stat{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 9px}
+  .score-stat strong{font-size:23px;margin:0}
+  .ai-note{margin-top:6px;padding-top:6px}
+}
+@media(min-width:731px) and (max-height:700px){
+  .brandmark img,.brandmark img+img{width:42px}
+  .brand>div:last-child{display:flex;align-items:center;gap:14px}
+  h1{font-size:30px}
+  .subtitle{margin:0}
+  .panel{padding-block:6px}
+  .panel .btn{padding-block:5px;min-height:32px}
+  .turn-identity{min-height:0}
+  .turn-identity h2{font-size:18px}
+  .portrait{width:44px;height:44px}
+  .portrait img{width:42px;height:42px}
+  .steps{min-height:20px}
+  .score-stat{padding-block:3px}
+  .integrity{display:flex;align-items:center;gap:10px}
+  .integrity-top{margin-bottom:0;gap:6px}
+  .meter{flex:1}
+  .move-log{min-height:36px}
+  .ai-note{font-size:11px;margin-top:4px;padding-top:4px}
 }
 @media(max-width:600px){
   .tile.target2 .target{border-width:1px;min-width:5px;min-height:5px}

@@ -6,6 +6,7 @@
   font-display: swap;
 }
 :root {
+  overflow-y: auto;
   --muted-strong: #d2d9eb;
   --recent: #ffe680;
   --hint: #65ffd6;
@@ -37,9 +38,9 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   --display: "Space Grotesk", system-ui, sans-serif;
   --rim: 19px;
   --rail: clamp(318px, 27vw, 364px);
-  /* Include the shared header height in the viewport height budget. */
-  --size: clamp(474px, 100vh - 294px, 614px);
-  --size: clamp(474px, 100svh - 294px, 614px);
+  /* Leave room for navigation, title and padding, then the board controls. */
+  --game-height: calc(100svh - 208px);
+  --size: clamp(328px, var(--game-height) - 102px, 614px);
   --gap: 24px;
   background: var(--bg);
   isolation: isolate;
@@ -326,7 +327,7 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 .side-heading h2 { font: 700 1.16rem var(--display); letter-spacing: -.025em; }
 #move-count { color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
 .history-scroll {
-  height: clamp(104px, var(--size) - 480px, 134px); overflow: auto; overscroll-behavior: contain;
+  overflow: auto; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: #6368a6 var(--board);
   background: var(--board); border: 1px solid #393964; border-radius: 10px;
 }
@@ -463,11 +464,17 @@ body:has(.modal[open]) { overflow: hidden; }
 .editor-feedback { min-height: 1.4em; margin: 0 0 12px; color: var(--hint); }
 .save-warning { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 
-@media (min-width: 861px) and (min-height: 720px) {
-  .play-card { position: sticky; top: 14px; }
+@media (min-width: 721px) and (min-height: 561px) {
+  /* The tools can grow to many pages after a game. Keep the board in view. */
+  .sidebar { position: relative; max-height: var(--game-height); overflow-y: auto; scrollbar-width: thin; }
+  .history-scroll { height: clamp(70px, var(--game-height) - 590px, 134px); }
+
+  /* Start at the column width and let the square shrink for hints or AI controls. */
+  .play-card { display: flex; flex-direction: column; container-type: inline-size; max-height: var(--game-height); }
+  .board-well { flex: 0 1 100cqw; aspect-ratio: 1; align-self: center; min-height: 256px; }
 }
-@media (min-width: 861px) and (max-height: 855px), (min-width: 861px) and (max-width: 985px) {
-  .arcade { --size: clamp(434px, 100svh - 263px, 580px); --gap: 18px; }
+@media (min-width: 721px) and (max-height: 928px), (min-width: 721px) and (max-width: 985px) {
+  .arcade { --game-height: calc(100svh - 180px); --size: clamp(328px, var(--game-height) - 90px, 614px); --gap: 18px; }
   .wrap { padding-block: 12px; }
   .game-hero { margin-bottom: 14px; }
   .brand { width: min(100%, 380px); }
@@ -481,7 +488,7 @@ body:has(.modal[open]) { overflow: hidden; }
   .players { padding: 0 12px 12px; gap: 6px; }
   .player { min-height: 44px; padding: 6px 10px; }
   .history-card { padding: 10px 13px 14px; }
-  .history-scroll { height: clamp(72px, var(--size) - 423px, 136px); }
+  .history-scroll { height: clamp(70px, var(--game-height) - 492px, 175px); }
   .side-heading { margin-bottom: 8px; }
   .history-nav { margin-top: 9px; }
   .analysis-card summary, .engine-guide { min-height: 45px; }
@@ -489,7 +496,42 @@ body:has(.modal[open]) { overflow: hidden; }
   .board-actions .button { min-height: 43px; }
   .match-save-note { margin-top: 11px; }
 }
-@media (max-width: 860px) {
+@media (min-width: 721px) and (max-height: 750px) {
+  .arcade { --game-height: calc(100svh - 165px); }
+  .wrap { padding-block: 8px; }
+  .game-hero { margin-bottom: 10px; }
+  .brand { width: 340px; }
+  .sidebar { gap: 10px; }
+  .turn-bar { min-height: 64px; padding-block: 7px; }
+  .match-info { padding-block: 6px; }
+  .players { padding-bottom: 9px; }
+  .player { min-height: 40px; padding-block: 4px; }
+  .analysis-card summary, .engine-guide { min-height: 38px; }
+  .history-scroll { height: clamp(70px, var(--game-height) - 442px, 140px); }
+}
+@media (min-width: 721px) and (min-height: 561px) and (max-height: 680px) {
+  .arcade { --game-height: calc(100svh - 142px); }
+  .brand p { display: none; }
+  .sidebar { gap: 8px; }
+  .players { grid-template-columns: 1fr 1fr; padding-inline: 8px; }
+  .player { display: grid; grid-template-columns: auto 1fr; gap: 0 5px; padding-inline: 5px; }
+  .player-token { width: 20px; grid-row: span 2; }
+  .player-name { gap: 4px; }
+  .player-name strong { font-size: .9rem; }
+  .player-mobility, .player-name span { text-align: left; font-size: .75rem; }
+  .history-card { padding-block: 7px 10px; }
+  .history-scroll { height: clamp(70px, var(--game-height) - 384px, 146px); }
+  .side-heading { margin-bottom: 5px; }
+  .history-nav { margin-top: 6px; }
+  .analysis-card summary, .engine-guide { min-height: clamp(26px, 33svh - 160px, 38px); }
+  .hint-note { margin-top: 10px; padding: 6px; font-size: .85rem; }
+}
+@media (min-width: 721px) and (max-width: 860px), (min-width: 721px) and (max-height: 650px) {
+  .wrap { width: min(100% - 28px, var(--size) + var(--gap) + var(--rail)); }
+  .board-actions { gap: 8px; }
+  .board-actions .button { font-size: .875rem; gap: 5px; padding-inline: 6px; }
+}
+@media (max-width: 720px) {
   .arcade { --rim: 16px; }
   .wrap { width: min(100% - 28px, 574px); padding-top: 15px; }
   .game-hero { flex-direction: column; margin-bottom: 17px; gap: 10px; }
@@ -564,14 +606,14 @@ body:has(.modal[open]) { overflow: hidden; }
 }
 
 /* On short phones, keep the turn and board together and the statistics below. */
-@media (max-width: 860px) and (max-height: 790px), (min-width: 455px) and (max-width: 860px) {
+@media (max-width: 720px) and (max-height: 790px), (min-width: 455px) and (max-width: 720px) {
   .match-card { display: contents; }
   .turn-bar { grid-row: 1; border-radius: 13px; border: 1px solid var(--line); min-height: 62px; overflow: hidden; }
   .play-card { grid-row: 2; }
   .match-info { border-radius: 14px 14px 0 0; background: var(--panel); }
   .players { margin-top: -14px; border-radius: 0 0 14px 14px; background: var(--panel); }
 }
-@media (max-width: 860px) and (max-height: 675px) {
+@media (max-width: 720px) and (max-height: 675px) {
   .wrap { padding-top: 7px; }
   .game-hero { gap: 6px; margin-bottom: 13px; }
   .brand { max-width: 276px; }
